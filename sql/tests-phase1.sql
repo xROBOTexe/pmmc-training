@@ -42,12 +42,13 @@ begin
     assert sqlerrm like '%NOT_ADMIN%', 'expected NOT_ADMIN, got ' || sqlerrm;
   end;
 
-  -- 3. Admin creates tournament + stage, seeds pending/approved/rejected teams
+  -- 3. Admin creates tournament + stage; seed teams as postgres then switch back to authenticated
   perform set_config('request.jwt.claim.sub', v_admin::text, true);
   assert public.staff_whoami() = 'admin', 'whoami should be admin';
   v_trn := public.staff_create_event('tournament', 'Test Cup Phase1', 32);
   v_st := public.staff_create_stage(v_trn, 1, 'Week 1', 2, 1, null);
 
+  reset role;
   insert into pmmc.registrations (id, event_id, team_name, team_tag, status) values
     (v_r1, v_trn, 'Alpha', 'ALP', 'approved'),
     (v_r2, v_trn, 'Bravo', 'BRV', 'approved'),
@@ -56,8 +57,11 @@ begin
     (v_r1, 1, 'Alpha1', '510000001');
 
   -- 4. Draw only uses approved teams (2 approved -> 1 group of 2, pending team excluded)
+  set local role authenticated;
+  perform set_config('request.jwt.claim.sub', v_admin::text, true);
   v_cnt := public.staff_draw_groups(v_st);
   assert v_cnt = 1, 'expected 1 group';
+  reset role;
   assert not exists (select 1 from pmmc.group_teams where registration_id = v_r3), 'pending team must not be drawn';
 
   -- 5. No team in two groups of one stage
@@ -70,6 +74,8 @@ begin
   end;
 
   -- 6. Publish groups -> visible to anon without UIDs
+  set local role authenticated;
+  perform set_config('request.jwt.claim.sub', v_admin::text, true);
   perform public.staff_publish_groups(v_st);
   perform set_config('request.jwt.claim.sub', '', true);
   set local role anon;
