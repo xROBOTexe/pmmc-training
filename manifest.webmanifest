@@ -1,0 +1,12 @@
+{
+  "name": "PMMC Training & Results",
+  "short_name": "PMMC",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0d0f14",
+  "theme_color": "#0d0f14",
+  "icons": [
+    { "src": "logo.png?v=2", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png?v=2", "sizes": "512x512", "type": "image/png" }
+  ]
+}
