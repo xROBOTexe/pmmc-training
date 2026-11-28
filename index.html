@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PMMC Training - Inscription</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{--bg:#0d0f14;--card:#161a22;--line:#2a3040;--txt:#eef1f6;--mut:#9aa3b5;--acc:#f5b301;--err:#ff6b6b;--ok:#3ddc97}
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+  .wrap{max-width:720px;margin:0 auto;padding:24px 16px 48px}
+  header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+  h1{font-size:26px;margin:0;letter-spacing:.5px} h1 span{color:var(--acc)}
+  .lang button{background:none;border:1px solid var(--line);color:var(--mut);padding:6px 10px;border-radius:6px;cursor:pointer}
+  .lang button.on{border-color:var(--acc);color:var(--acc)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
+  label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
+  input,select{width:100%;padding:11px 12px;background:#0f1218;border:1px solid var(--line);border-radius:8px;color:var(--txt);font-size:16px}
+  input:focus,select:focus{outline:none;border-color:var(--acc)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px} @media(max-width:520px){.row{grid-template-columns:1fr}}
+  h2{font-size:17px;margin:0 0 4px} .small{font-size:13px;color:var(--mut)}
+  .check{display:flex;gap:10px;align-items:flex-start;margin-top:14px} .check input{width:20px;height:20px;margin-top:2px;flex:none}
+  .check label{margin:0;color:var(--txt);font-size:15px}
+  button.go{width:100%;margin-top:18px;padding:14px;background:var(--acc);color:#111;border:0;border-radius:10px;font-size:17px;font-weight:700;cursor:pointer}
+  button.go:disabled{opacity:.5;cursor:wait}
+  .msg{margin-top:14px;padding:12px;border-radius:8px;display:none} .msg.err{display:block;background:#3a1717;color:var(--err)} .msg.ok{display:block;background:#123326;color:var(--ok)}
+  .hp{position:absolute;left:-9999px}
+  .notice{font-size:13px;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>PMMC <span>Training</span></h1>
+    <div class="lang"><button type="button" data-l="fr" class="on">FR</button> <button type="button" data-l="en">EN</button></div>
+  </header>
+
+  <form id="f" novalidate>
+    <div class="card">
+      <h2 data-t="team"></h2>
+      <label for="event" data-t="event"></label>
+      <select id="event" required></select>
+      <div class="row">
+        <div><label for="team" data-t="teamName"></label><input id="team" maxlength="30" required></div>
+        <div><label for="tag" data-t="teamTag"></label><input id="tag" maxlength="6" required pattern="[A-Za-z0-9]{2,6}"></div>
+      </div>
+      <input class="hp" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    </div>
+
+    <div class="card" id="players"></div>
+
+    <div class="card">
+      <p class="notice" id="notice"></p>
+      <div class="check"><input type="checkbox" id="adults"><label for="adults" data-t="adults"></label></div>
+      <div class="check"><input type="checkbox" id="consent"><label for="consent" data-t="consent"></label></div>
+      <button class="go" id="go" type="submit" data-t="submit"></button>
+      <div class="msg" id="msg"></div>
+    </div>
+  </form>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+(function(){
+  const C = window.PMMC_CONFIG;
+  const T = {
+    fr:{team:"Equipe",event:"Training",teamName:"Nom de l'equipe",teamTag:"Tag (2 a 6 lettres/chiffres)",
+      player:"Joueur",sub:"Remplacant (optionnel)",ign:"Pseudo en jeu (IGN)",uid:"UID du jeu (chiffres)",
+      adults:"Je confirme que tous les joueurs ont 18 ans ou plus.",
+      consent:"J'accepte que ces informations (nom d'equipe, tag, pseudos et UID) soient enregistrees pour organiser les Trainings PMMC.",
+      submit:"Inscrire l'equipe",sending:"Envoi...",
+      notice:"Test d'inscription PMMC. Nous enregistrons uniquement le nom d'equipe, le tag, les pseudos et UID pour organiser les Trainings. Donnees hebergees dans l'UE (Francfort) et supprimees apres la phase de test. Pas d'email, pas de telephone, pas d'adresse IP. Contact : ",
+      noEvent:"Aucun Training ouvert pour le moment.",
+      ok:"Equipe inscrite. Rendez-vous sur Discord pour les horaires.",
+      EVENT_CLOSED:"Ce Training est ferme.",EVENT_FULL:"Ce Training est complet.",NOT_ADULT:"Tous les joueurs doivent avoir 18 ans ou plus.",
+      TEAM_TAKEN:"Ce nom d'equipe ou ce tag est deja inscrit.",UID_TAKEN:"Cet UID est deja inscrit : ",DUP_UID_IN_FORM:"Le meme UID est utilise deux fois.",
+      BAD_PLAYER:"Verifiez le joueur ",BAD_TEAM:"Verifiez le nom et le tag de l'equipe.",BAD_PLAYERS:"Il faut 4 joueurs (plus 1 remplacant optionnel).",
+      fill:"Remplissez le nom d'equipe, le tag et les 4 joueurs (IGN + UID de 5 a 12 chiffres).",tick:"Cochez les deux cases.",generic:"Erreur. Reessayez dans un instant."},
+    en:{team:"Team",event:"Training",teamName:"Team name",teamTag:"Tag (2 to 6 letters/digits)",
+      player:"Player",sub:"Substitute (optional)",ign:"In-game name (IGN)",uid:"Game UID (digits)",
+      adults:"I confirm all players are 18 or older.",
+      consent:"I agree that this information (team name, tag, in-game names and UIDs) is stored to run PMMC Trainings.",
+      submit:"Register team",sending:"Sending...",
+      notice:"PMMC registration test. We only store team name, tag, in-game names and UIDs to run Trainings. Hosted in the EU (Frankfurt) and deleted after the test phase. No email, no phone, no IP address. Contact: ",
+      noEvent:"No Training open right now.",
+      ok:"Team registered. Check Discord for the schedule.",
+      EVENT_CLOSED:"This Training is closed.",EVENT_FULL:"This Training is full.",NOT_ADULT:"All players must be 18 or older.",
+      TEAM_TAKEN:"This team name or tag is already registered.",UID_TAKEN:"This UID is already registered: ",DUP_UID_IN_FORM:"The same UID is used twice.",
+      BAD_PLAYER:"Check player ",BAD_TEAM:"Check the team name and tag.",BAD_PLAYERS:"You need 4 players (plus 1 optional substitute).",
+      fill:"Fill in team name, tag and the 4 players (IGN + UID of 5 to 12 digits).",tick:"Tick both boxes.",generic:"Error. Try again in a moment."}
+  };
+  let L = "fr";
+  const $ = id => document.getElementById(id);
+  const sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_PUBLISHABLE_KEY, {auth:{persistSession:false}});
+
+  // player inputs
+  const P = $("players");
+  for (let i=1;i<=5;i++){
+    P.insertAdjacentHTML("beforeend",
+      `<h2 style="margin-top:${i>1?16:0}px" data-p="${i}"></h2><div class="row">
+       <div><label data-t="ign"></label><input id="ign${i}" maxlength="20"></div>
+       <div><label data-t="uid"></label><input id="uid${i}" inputmode="numeric" maxlength="12"></div></div>`);
+  }
+
+  function render(){
+    document.documentElement.lang = L;
+    document.querySelectorAll("[data-t]").forEach(e => e.textContent = T[L][e.dataset.t]);
+    document.querySelectorAll("[data-p]").forEach(e => e.textContent = e.dataset.p==="5" ? T[L].sub : `${T[L].player} ${e.dataset.p}`);
+    $("notice").textContent = T[L].notice + (C.CONTACT_EMAIL || "");
+    document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("on", b.dataset.l===L));
+  }
+  document.querySelectorAll(".lang button").forEach(b => b.onclick = () => { L=b.dataset.l; render(); });
+  render();
+
+  function show(kind, text){ const m=$("msg"); m.className="msg "+kind; m.textContent=text; }
+
+  async function loadEvents(){
+    const { data, error } = await sb.rpc("pmmc_open_events");
+    const s = $("event"); s.innerHTML = "";
+    if (error || !data || !data.length){ show("err", T[L].noEvent); $("go").disabled = true; return; }
+    data.forEach(e => s.insertAdjacentHTML("beforeend", `<option value="${e.id}"></option>`));
+    [...s.options].forEach((o,i) => o.textContent = data[i].name);
+  }
+  loadEvents();
+
+  $("f").onsubmit = async ev => {
+    ev.preventDefault();
+    if ($("website").value) return; // bot
+    const team = $("team").value.trim(), tag = $("tag").value.trim();
+    const players = [];
+    for (let i=1;i<=5;i++){
+      const ign = $("ign"+i).value.trim(), uid = $("uid"+i).value.trim();
+      if (i===5 && !ign && !uid) continue;
+      if (ign.length<2 || !/^[0-9]{5,12}$/.test(uid)) return show("err", T[L].fill);
+      players.push({ign, uid});
+    }
+    if (team.length<2 || !/^[A-Za-z0-9]{2,6}$/.test(tag)) return show("err", T[L].fill);
+    if (!$("adults").checked || !$("consent").checked) return show("err", T[L].tick);
+
+    $("go").disabled = true; $("go").textContent = T[L].sending;
+    const { error } = await sb.rpc("register_training", {
+      p_event: $("event").value, p_team: team, p_tag: tag, p_players: players,
+      p_adults: true, p_notice: C.NOTICE_VERSION });
+    $("go").disabled = false; $("go").textContent = T[L].submit;
+    if (!error){ show("ok", T[L].ok); $("f").reset(); return; }
+    const [code, extra] = String(error.message||"").split(":");
+    show("err", T[L][code] ? T[L][code] + (extra||"") : T[L].generic);
+  };
+})();
+</script>
+</body>
+</html>
