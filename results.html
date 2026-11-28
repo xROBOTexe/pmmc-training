@@ -44,8 +44,11 @@
   </div>
 
   <div class="card">
-    <div class="bar" style="justify-content:space-between;margin-bottom:10px">
-      <h2 style="margin:0" data-t="matchTitle"></h2>
+    <div class="card-head" style="margin-bottom:10px">
+      <div class="bar">
+        <img id="mapThumb" src="assets/img/map-erangel.webp" alt="" width="72" height="40" style="border-radius:8px;border:1px solid var(--line);object-fit:cover;display:none">
+        <h2 style="margin:0" data-t="matchTitle"></h2>
+      </div>
       <select id="ma" style="width:100%;max-width:260px"></select>
     </div>
     <div class="tw"><table><thead><tr><th>#</th><th data-t="team"></th><th>Tag</th><th data-t="placePts"></th><th>Kills</th><th>Total</th></tr></thead><tbody id="maBody"></tbody></table></div>
@@ -135,7 +138,11 @@
 
   async function onMatch(){
     const mid = $("ma").value;
-    if (!mid){ $("maBody").innerHTML = `<tr><td colspan="6" class="mut">${esc(T[L].none)}</td></tr>`; return; }
+    const th = $("mapThumb");
+    if (!mid){ if (th) th.style.display="none"; $("maBody").innerHTML = `<tr><td colspan="6" class="mut">${esc(T[L].none)}</td></tr>`; return; }
+    const mTxt = (($("ma").selectedOptions[0] || {}).textContent || "").toLowerCase();
+    const mapKey = ["erangel","miramar","sanhok","vikendi"].find(k => mTxt.includes(k));
+    if (th){ if (mapKey){ th.src = `assets/img/map-${mapKey}.webp`; th.alt = mapKey; th.style.display = "block"; } else th.style.display = "none"; }
     const { data } = await sb.rpc("pmmc_public_match", { p_match: mid });
     $("maBody").innerHTML = (data || []).map(r => `<tr>
       <td>#${r.placement}</td><td>${esc(r.team_name)}</td><td>${esc(r.team_tag)}</td>
