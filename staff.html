@@ -36,12 +36,19 @@
   </div>
 
   <div id="app" class="hide">
+    <div class="stat-grid" id="dashStats">
+      <div class="stat-card"><div class="stat-val" id="stPending">—</div><div class="stat-lbl">Equipes en attente</div></div>
+      <div class="stat-card"><div class="stat-val" id="stOpenEv">—</div><div class="stat-lbl">Evenements ouverts</div></div>
+      <div class="stat-card"><div class="stat-val" id="stDraftM">—</div><div class="stat-lbl">Matchs a publier</div></div>
+    </div>
+
     <nav class="tabs" id="tabs">
       <button type="button" data-tab="events" class="on">Evenements</button>
       <button type="button" data-tab="teams">Equipes</button>
       <button type="button" data-tab="groups">Groupes</button>
       <button type="button" data-tab="results">Resultats</button>
       <button type="button" data-tab="qualified">Qualifies</button>
+      <button type="button" data-tab="audit" id="tabAuditBtn" class="hide">Audit</button>
       <button type="button" data-tab="organisers" id="tabOrgBtn" class="hide">Organisateurs</button>
     </nav>
 
@@ -136,12 +143,22 @@
           <div><button class="pri" type="submit">Creer match</button></div>
         </form>
         <p class="mut" id="resStatus"></p>
+        <div class="bar" style="margin:10px 0">
+          <input type="file" id="aiFiles" accept="image/*" multiple class="hide">
+          <button type="button" id="aiReadBtn">Lire les captures (IA)</button>
+          <span class="mut" id="aiStatus"></span>
+        </div>
+        <div class="thumb-strip hide" id="aiThumbs"></div>
         <div class="tw">
           <table>
             <thead><tr><th>Equipe</th><th>Place</th><th>Kills par joueur</th><th>Kills</th><th>Pts</th></tr></thead>
             <tbody id="resBody"></tbody>
           </table>
         </div>
+        <label class="check hide" id="aiVerifyWrap" style="margin-top:12px">
+          <input type="checkbox" id="aiVerified">
+          <span>J'ai verifie ce match (obligatoire apres lecture IA)</span>
+        </label>
         <div class="bar" style="margin-top:14px">
           <button type="button" id="saveDraftBtn">Enregistrer brouillon</button>
           <button type="button" class="pri" id="pubMatchBtn">Publier</button>
@@ -167,6 +184,21 @@
           <div><label for="qaReg">Equipe approuvee</label><select id="qaReg"></select></div>
           <div><button class="pri" type="submit">Qualifier manuellement</button></div>
         </form>
+      </div>
+    </section>
+
+    <!-- AUDIT TAB (ADMIN ONLY) -->
+    <section id="tab-audit" class="hide">
+      <div class="card">
+        <div class="bar" style="justify-content:space-between;margin-bottom:12px">
+          <h2 style="margin:0">Journal d'audit</h2>
+          <div class="bar">
+            <input id="audAct" placeholder="Filtrer action (ex: results)" style="width:auto;min-width:190px">
+            <select id="audUsr" style="width:auto;min-width:180px"><option value="">Tous les utilisateurs</option></select>
+            <button type="button" id="audGo">Filtrer</button>
+          </div>
+        </div>
+        <div class="tw"><table><thead><tr><th>Date</th><th>Utilisateur</th><th>Action</th><th>Cible</th><th>Nouveau</th></tr></thead><tbody id="audBody"></tbody></table></div>
       </div>
     </section>
 
@@ -219,7 +251,8 @@
     BAD_PLACEMENTS: "Placements invalides : chaque place de 1 a N doit etre unique sans trou.",
     BAD_KILLS: "Kills invalides (0 a 30 par joueur).",
     TOO_MANY_KILLS: "Total des kills trop eleve pour ce lobby.",
-    EMPTY_GROUP: "Ce groupe ne contient aucune equipe."
+    EMPTY_GROUP: "Ce groupe ne contient aucune equipe.",
+    AI_LIMIT_REACHED: "Limite quotidienne de 60 lectures IA atteinte."
   };
   const errText = e => {
     const code = String(e.message || e || "").split(":")[0].trim();
@@ -229,14 +262,23 @@
 
   function setTab(name){
     document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
-    ["events","teams","groups","results","qualified","organisers"].forEach(t => $("tab-" + t).classList.toggle("hide", t !== name));
+    ["events","teams","groups","results","qualified","audit","organisers"].forEach(t => $("tab-" + t).classList.toggle("hide", t !== name));
     if (name === "teams") loadRegs();
     if (name === "groups") loadGroupStages();
     if (name === "results") loadResStages();
     if (name === "qualified") loadQualified();
+    if (name === "audit" && role === "admin") loadAudit();
     if (name === "organisers" && role === "admin") loadOrganisers();
   }
   $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => setTab(b.dataset.tab));
+
+  async function loadDashboardCounts(){
+    const { data } = await sb.rpc("staff_dashboard_counts");
+    if (!data) return;
+    $("stPending").textContent = data.pending_teams ?? 0;
+    $("stOpenEv").textContent = data.open_events ?? 0;
+    $("stDraftM").textContent = data.draft_matches ?? 0;
+  }
 
   async function boot(){
     const { data: { session } } = await sb.auth.getSession();
@@ -249,8 +291,10 @@
     role = r;
     $("who").textContent = `${session.user.email} (${role})`;
     $("tabOrgBtn").classList.toggle("hide", role !== "admin");
+    $("tabAuditBtn").classList.toggle("hide", role !== "admin");
     $("login").classList.add("hide"); $("app").classList.remove("hide"); $("logout").classList.remove("hide");
     await loadEvents();
+    loadDashboardCounts();
   }
 
   $("lf").onsubmit = async e => {
@@ -456,7 +500,95 @@
 
   // Results & PMCI Qualified
   const PMGC_PTS = [0, 10, 6, 5, 4, 3, 2, 1, 1];
-  let curMatchData = null;
+  let curMatchData = null, matchSource = "manual";
+
+  function syncPubBtn(){
+    const isPub = curMatchData && curMatchData.match.status === "published";
+    const needVerify = matchSource === "ai" && !$("aiVerified").checked;
+    $("pubMatchBtn").disabled = isPub || needVerify;
+  }
+  $("aiVerified").onchange = syncPubBtn;
+
+  $("aiReadBtn").onclick = () => {
+    if (!$("resMa").value) return show("err", "Selectionnez un match d'abord.");
+    $("aiFiles").value = "";
+    $("aiFiles").click();
+  };
+
+  $("aiFiles").onchange = async () => {
+    const files = [...($("aiFiles").files || [])].slice(0, 4);
+    if (!files.length) return;
+    for (const f of files) {
+      if (f.size > 4 * 1024 * 1024) return show("err", f.name + " depasse 4 Mo.");
+    }
+    $("aiThumbs").innerHTML = "";
+    $("aiThumbs").classList.remove("hide");
+    const images = await Promise.all(files.map(f => new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => {
+        const url = String(r.result || "");
+        const img = document.createElement("img"); img.src = url; img.alt = f.name;
+        $("aiThumbs").appendChild(img);
+        res({ mimeType: f.type || "image/png", data: url.split(",")[1] || "" });
+      };
+      r.onerror = rej;
+      r.readAsDataURL(f);
+    })));
+
+    $("aiReadBtn").disabled = true;
+    $("aiStatus").textContent = "Analyse IA en cours...";
+    try {
+      const { data: { session } } = await sb.auth.getSession();
+      const resp = await fetch(`${C.SUPABASE_URL}/functions/v1/read-scoreboard`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": C.SUPABASE_PUBLISHABLE_KEY,
+          "Authorization": "Bearer " + (session ? session.access_token : "")
+        },
+        body: JSON.stringify({ match_id: $("resMa").value, images })
+      });
+      const out = await resp.json();
+      if (!resp.ok) throw new Error(out.error || "AI_READ_FAILED");
+      applyAiResults(out.rows || []);
+      matchSource = "ai";
+      $("aiVerifyWrap").classList.remove("hide");
+      $("aiVerified").checked = false;
+      syncPubBtn();
+      $("aiStatus").textContent = `Pre-rempli par IA (reste aujourd'hui : ${out.remaining_today ?? "?"}/60). Verifiez les cases orange/rouge.`;
+    } catch (err) {
+      show("err", errText(err));
+      $("aiStatus").textContent = "";
+    } finally {
+      $("aiReadBtn").disabled = false;
+    }
+  };
+
+  function applyAiResults(aiRows){
+    $("resBody").querySelectorAll(".ai-ok,.ai-warn,.ai-bad").forEach(el => el.classList.remove("ai-ok","ai-warn","ai-bad"));
+    const unmatched = [];
+    aiRows.forEach(r => {
+      if (!r.matched_registration_id) { unmatched.push(r); return; }
+      const tr = $("resBody").querySelector(`tr[data-reg="${r.matched_registration_id}"]`);
+      if (!tr) return;
+      const sel = tr.querySelector(".pl-sel");
+      if (r.placement) sel.value = String(r.placement);
+      const teamWarn = (r.unsure || []).some(u => u === "placement" || u === "team" || u === "team_tag_seen") || r.confidence < 0.8;
+      sel.classList.add(teamWarn ? "ai-warn" : "ai-ok");
+      (r.players || []).forEach((p, idx) => {
+        if (!p.matched_player_id) return;
+        const inp = tr.querySelector(`input[data-pid="${p.matched_player_id}"]`);
+        if (!inp) return;
+        inp.value = String(p.kills ?? 0);
+        const pWarn = (r.unsure || []).includes("kills_" + idx) || p.confidence < 0.8;
+        inp.classList.add(pWarn ? "ai-warn" : "ai-ok");
+      });
+    });
+    if (unmatched.length) {
+      show("err", unmatched.length + " ligne(s) non reconnue(s) : completez manuellement (rouge).");
+    }
+    recalcMatchUI();
+  }
 
   async function loadResStages(){
     const ev = $("resEv").value;
@@ -516,11 +648,18 @@
     const { data, error } = await sb.rpc("results_get", { p_match: mid });
     if (error) return show("err", errText(error));
     curMatchData = data;
+    matchSource = "manual";
+    $("aiVerifyWrap").classList.add("hide");
+    $("aiVerified").checked = false;
+    $("aiThumbs").classList.add("hide");
+    $("aiThumbs").innerHTML = "";
+    $("aiStatus").textContent = "";
     const isPub = data.match.status === "published";
     $("resStatus").textContent = isPub ? "Statut : Publie (depubliez pour modifier)" : "Statut : Brouillon";
     $("saveDraftBtn").disabled = isPub;
-    $("pubMatchBtn").disabled = isPub;
+    $("aiReadBtn").disabled = isPub;
     $("unpubMatchBtn").disabled = !isPub;
+    syncPubBtn();
 
     const teams = data.teams || [];
     const n = teams.length;
@@ -584,15 +723,17 @@
     const mid = $("resMa").value; if (!mid) return;
     const { error } = await sb.rpc("results_save_draft", { p_match: mid, p_rows: collectMatchRows() });
     if (error) return show("err", errText(error));
-    show("ok", "Brouillon enregistre."); loadMatchEditor();
+    await sb.rpc("results_mark_source", { p_match: mid, p_source: matchSource });
+    show("ok", "Brouillon enregistre."); loadMatchEditor(); loadDashboardCounts();
   };
   $("pubMatchBtn").onclick = async () => {
     const mid = $("resMa").value; if (!mid) return;
     const { error: e1 } = await sb.rpc("results_save_draft", { p_match: mid, p_rows: collectMatchRows() });
     if (e1) return show("err", errText(e1));
+    await sb.rpc("results_mark_source", { p_match: mid, p_source: matchSource });
     const { error: e2 } = await sb.rpc("results_publish", { p_match: mid });
     if (e2) return show("err", errText(e2));
-    show("ok", "Match publie !"); loadResMatches();
+    show("ok", "Match publie !"); loadResMatches(); loadDashboardCounts();
   };
   $("unpubMatchBtn").onclick = async () => {
     const mid = $("resMa").value; if (!mid) return;
@@ -643,6 +784,31 @@
     if (error) return show("err", errText(error));
     show("ok", "Equipe qualifiee manuellement."); loadQualified();
   };
+
+  // Audit log (admin)
+  async function loadAudit(){
+    if (role !== "admin") return;
+    const { data: orgs } = await sb.rpc("staff_list_organisers");
+    if (orgs) {
+      const keep = $("audUsr").value;
+      $("audUsr").innerHTML = `<option value="">Tous les utilisateurs</option>` + orgs.map(o => `<option value="${esc(o.user_id)}">${esc(o.email)}</option>`).join("");
+      if (keep) $("audUsr").value = keep;
+    }
+    const { data, error } = await sb.rpc("staff_list_audit_log", {
+      p_limit: 80,
+      p_action: $("audAct").value.trim() || null,
+      p_user_id: $("audUsr").value || null
+    });
+    if (error) return show("err", errText(error));
+    $("audBody").innerHTML = (data || []).map(a => `<tr>
+      <td>${new Date(a.at).toLocaleString("fr-FR")}</td>
+      <td>${esc(a.email)}</td>
+      <td>${esc(a.action)}</td>
+      <td>${esc(a.target)}</td>
+      <td class="mut">${esc(a.new_value ? JSON.stringify(a.new_value) : "—")}</td>
+    </tr>`).join("") || `<tr><td colspan="5" class="mut">Aucune entree.</td></tr>`;
+  }
+  $("audGo").onclick = loadAudit;
 
   // Organisers (admin)
   async function loadOrganisers(){
