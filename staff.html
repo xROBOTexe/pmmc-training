@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PMMC Staff</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root{--bg:#0d0f14;--card:#161a22;--line:#2a3040;--txt:#eef1f6;--mut:#9aa3b5;--acc:#f5b301;--err:#ff6b6b;--ok:#3ddc97}
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+  .wrap{max-width:1040px;margin:0 auto;padding:24px 16px 48px}
+  header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+  h1{font-size:24px;margin:0} h1 span{color:var(--acc)} h2{font-size:17px;margin:0 0 12px} h3{font-size:15px;margin:0 0 8px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+  label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+  input,select{width:100%;padding:10px 12px;background:#0f1218;border:1px solid var(--line);border-radius:8px;color:var(--txt);font-size:15px}
+  input:focus,select:focus{outline:none;border-color:var(--acc)}
+  .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end}
+  button{padding:9px 13px;border-radius:8px;border:1px solid var(--line);background:#0f1218;color:var(--txt);cursor:pointer;font-size:14px}
+  button:hover{border-color:var(--acc)}
+  button.pri{background:var(--acc);color:#111;border:0;font-weight:700}
+  button.ok{border-color:#235c44;color:var(--ok)}
+  button.dan{color:var(--err);border-color:#5a2a2a}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .tabs button.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:700}
+  .tw{overflow-x:auto} table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+  th{color:var(--mut);font-weight:600}
+  .pill{padding:2px 8px;border-radius:99px;font-size:12px;display:inline-block}
+  .on,.approved{background:#123326;color:var(--ok)}
+  .pending{background:#352c14;color:var(--acc)}
+  .rejected,.off{background:#3a1717;color:var(--err)}
+  .waitlist{background:#1f2738;color:var(--mut)}
+  .msg{margin:10px 0;padding:10px 12px;border-radius:8px;display:none}
+  .msg.err{display:block;background:#3a1717;color:var(--err)}
+  .msg.ok{display:block;background:#123326;color:var(--ok)}
+  .hide{display:none!important}
+  .mut{color:var(--mut);font-size:13px}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .grp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+  .grp-box{border:1px solid var(--line);border-radius:10px;padding:12px;background:#0f1218}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>PMMC <span>Staff</span></h1>
+    <div class="bar"><span class="mut" id="who"></span><button id="logout" class="hide">Deconnexion</button></div>
+  </header>
+  <div class="msg" id="msg"></div>
+
+  <div class="card" id="login">
+    <h2>Connexion staff</h2>
+    <form id="lf">
+      <label for="em">Email</label><input id="em" type="email" autocomplete="username" required>
+      <label for="pw">Mot de passe</label><input id="pw" type="password" autocomplete="current-password" required>
+      <div style="margin-top:14px"><button class="pri" type="submit">Se connecter</button></div>
+    </form>
+  </div>
+
+  <div id="app" class="hide">
+    <nav class="tabs" id="tabs">
+      <button type="button" data-tab="events" class="on">Evenements</button>
+      <button type="button" data-tab="teams">Equipes</button>
+      <button type="button" data-tab="groups">Groupes</button>
+      <button type="button" data-tab="organisers" id="tabOrgBtn" class="hide">Organisateurs</button>
+    </nav>
+
+    <!-- EVENTS TAB -->
+    <section id="tab-events">
+      <div class="card">
+        <h2>Creer un evenement</h2>
+        <form id="cf" class="row">
+          <div><label for="et">Type</label><select id="et"><option value="training">Training</option><option value="tournament">Tournoi</option></select></div>
+          <div><label for="en">Nom (visible par les joueurs)</label><input id="en" maxlength="60" placeholder="PMMC Training #1" required></div>
+          <div><label for="mx">Equipes max</label><input id="mx" type="number" min="1" max="500" value="16" required></div>
+          <div><button class="pri" type="submit">Creer et ouvrir</button></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Evenements</h2>
+        <div class="tw"><table><thead><tr><th>Nom</th><th>Type</th><th>Equipes (approuvees / attente / max)</th><th>Statut</th><th></th></tr></thead><tbody id="evs"></tbody></table></div>
+      </div>
+
+      <div class="card" id="stageCard">
+        <div class="bar" style="justify-content:space-between;margin-bottom:10px">
+          <h2 style="margin:0">Etapes du tournoi</h2>
+          <select id="trnSel" style="width:auto;min-width:200px"></select>
+        </div>
+        <form id="sf" class="row" style="margin-bottom:12px">
+          <div><label for="so">Ordre</label><input id="so" type="number" min="1" value="1" required></div>
+          <div><label for="sn">Nom de l'etape</label><input id="sn" maxlength="60" placeholder="Semaine 1" required></div>
+          <div><label for="stpg">Equipes / groupe</label><input id="stpg" type="number" min="2" max="32" value="16" required></div>
+          <div><label for="sq">Top N qualifies</label><input id="sq" type="number" min="0" max="32" value="4" required></div>
+          <div><label for="sfin">Finale cible (opt.)</label><select id="sfin"><option value="">—</option></select></div>
+          <div><button class="pri" type="submit">Ajouter</button></div>
+        </form>
+        <div class="tw"><table><thead><tr><th>#</th><th>Nom</th><th>Equipes/grp</th><th>Top N</th><th>Finale</th><th></th></tr></thead><tbody id="stgs"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- TEAMS TAB -->
+    <section id="tab-teams" class="hide">
+      <div class="card">
+        <div class="bar" style="justify-content:space-between;margin-bottom:12px">
+          <h2 style="margin:0">Inscriptions</h2>
+          <div class="bar">
+            <select id="evsel" style="width:auto"></select>
+            <select id="stsel" style="width:auto">
+              <option value="">Tous statuts</option>
+              <option value="pending">En attente</option>
+              <option value="approved">Approuvees</option>
+              <option value="waitlist">Liste d'attente</option>
+              <option value="rejected">Refusees</option>
+            </select>
+            <button type="button" id="csv">Exporter CSV</button>
+          </div>
+        </div>
+        <div class="tw"><table><thead><tr><th>Equipe</th><th>Tag</th><th>Statut</th><th>Joueur</th><th>IGN</th><th>UID</th><th>Inscrit le</th><th>Actions</th></tr></thead><tbody id="regs"></tbody></table></div>
+        <p class="mut" id="regcount"></p>
+      </div>
+    </section>
+
+    <!-- GROUPS TAB -->
+    <section id="tab-groups" class="hide">
+      <div class="card">
+        <div class="bar" style="justify-content:space-between;margin-bottom:12px">
+          <h2 style="margin:0">Groupes</h2>
+          <div class="bar">
+            <select id="grEv" style="width:auto"></select>
+            <select id="grSt" style="width:auto"></select>
+            <button type="button" class="pri" id="drawBtn">Tirer les groupes</button>
+            <button type="button" class="ok" id="pubBtn">Publier les groupes</button>
+          </div>
+        </div>
+        <p class="mut" id="grpStatus"></p>
+        <div id="grpWrap" class="grp-grid"></div>
+      </div>
+    </section>
+
+    <!-- ORGANISERS TAB (ADMIN ONLY) -->
+    <section id="tab-organisers" class="hide">
+      <div class="card">
+        <h2>Ajouter un organisateur</h2>
+        <p class="mut">L'utilisateur doit deja exister dans Supabase Authentication > Users.</p>
+        <form id="of" class="row">
+          <div><label for="oe">Email</label><input id="oe" type="email" required></div>
+          <div><label for="or">Role</label><select id="or"><option value="organiser">Organisateur</option><option value="admin">Admin</option></select></div>
+          <div><button class="pri" type="submit">Ajouter</button></div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Equipe staff</h2>
+        <div class="tw"><table><thead><tr><th>Email</th><th>Role</th><th>Ajoute le</th><th></th></tr></thead><tbody id="orgs"></tbody></table></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+(function(){
+  const C = window.PMMC_CONFIG;
+  const sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_PUBLISHABLE_KEY);
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  let role = null, eventsCache = [], rows = [];
+
+  const ERR = {
+    NOT_STAFF: "Ce compte n'est pas autorise (staff requis).",
+    NOT_ADMIN: "Action reservee a l'administrateur.",
+    BAD_TYPE: "Type d'evenement invalide.",
+    BAD_NAME: "Le nom doit contenir entre 3 et 60 caracteres.",
+    BAD_MAX: "Le nombre maximum d'equipes doit etre entre 1 et 500.",
+    NOT_TOURNAMENT: "Les etapes sont reservees aux tournois.",
+    GROUPS_PUBLISHED: "Les groupes sont deja publies et verrouilles.",
+    NO_APPROVED_TEAMS: "Aucune equipe approuvee pour tirer les groupes.",
+    NO_GROUPS: "Aucun groupe a publier. Tirez les groupes d'abord.",
+    NO_SUCH_USER: "Utilisateur introuvable dans Supabase Auth.",
+    LAST_ADMIN: "Impossible de retirer le dernier administrateur.",
+    BAD_STATUS: "Statut invalide.",
+    BAD_ROLE: "Role invalide.",
+    TEAM_NOT_ELIGIBLE: "Seules les equipes approuvees de cet evenement peuvent etre deplacees."
+  };
+  const errText = e => {
+    const code = String(e.message || e || "").split(":")[0].trim();
+    return ERR[code] || ("Erreur : " + (e.message || e));
+  };
+  function show(k, t){ const m=$("msg"); m.className="msg "+k; m.textContent=t; if(k==="ok") setTimeout(()=>m.className="msg",3500); }
+
+  function setTab(name){
+    document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+    ["events","teams","groups","organisers"].forEach(t => $("tab-" + t).classList.toggle("hide", t !== name));
+    if (name === "teams") loadRegs();
+    if (name === "groups") loadGroupStages();
+    if (name === "organisers" && role === "admin") loadOrganisers();
+  }
+  $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => setTab(b.dataset.tab));
+
+  async function boot(){
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session){
+      $("login").classList.remove("hide"); $("app").classList.add("hide"); $("logout").classList.add("hide"); $("who").textContent = "";
+      return;
+    }
+    const { data: r, error } = await sb.rpc("staff_whoami");
+    if (error || !r){ show("err", ERR.NOT_STAFF); await sb.auth.signOut(); return boot(); }
+    role = r;
+    $("who").textContent = `${session.user.email} (${role})`;
+    $("tabOrgBtn").classList.toggle("hide", role !== "admin");
+    $("login").classList.add("hide"); $("app").classList.remove("hide"); $("logout").classList.remove("hide");
+    await loadEvents();
+  }
+
+  $("lf").onsubmit = async e => {
+    e.preventDefault();
+    const { error } = await sb.auth.signInWithPassword({ email: $("em").value.trim(), password: $("pw").value });
+    if (error) return show("err", "Email ou mot de passe incorrect.");
+    $("pw").value = ""; boot();
+  };
+  $("logout").onclick = async () => { await sb.auth.signOut(); boot(); };
+
+  async function loadEvents(){
+    const { data, error } = await sb.rpc("staff_list_events");
+    if (error) return show("err", errText(error));
+    eventsCache = data || [];
+    $("evs").innerHTML = eventsCache.map(e => `<tr>
+      <td>${esc(e.name)}</td><td>${e.type === "tournament" ? "Tournoi" : "Training"}</td>
+      <td>${e.approved_teams} approuvee(s) · ${e.pending_teams} attente / ${e.max_teams}</td>
+      <td><span class="pill ${e.is_open ? "on" : "off"}">${e.is_open ? "Ouvert" : "Ferme"}</span></td>
+      <td><button data-ev="${esc(e.id)}" data-open="${e.is_open ? 0 : 1}">${e.is_open ? "Fermer" : "Ouvrir"}</button></td>
+    </tr>`).join("") || `<tr><td colspan="5" class="mut">Aucun evenement.</td></tr>`;
+
+    $("evs").querySelectorAll("button[data-ev]").forEach(b => b.onclick = async () => {
+      const { error } = await sb.rpc("staff_set_event_open", { p_event: b.dataset.ev, p_open: b.dataset.open === "1" });
+      if (error) return show("err", errText(error));
+      loadEvents();
+    });
+
+    const fillSel = (el, list, keep) => {
+      el.innerHTML = list.map(e => `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join("");
+      if (keep && list.some(e => e.id === keep)) el.value = keep;
+    };
+    fillSel($("evsel"), eventsCache, $("evsel").value);
+    fillSel($("grEv"), eventsCache, $("grEv").value);
+    const tourns = eventsCache.filter(e => e.type === "tournament");
+    fillSel($("trnSel"), tourns, $("trnSel").value);
+    $("sfin").innerHTML = `<option value="">—</option>` + eventsCache.map(e => `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join("");
+    $("stageCard").classList.toggle("hide", tourns.length === 0);
+    if (tourns.length) await loadStages();
+    await loadRegs();
+  }
+
+  $("cf").onsubmit = async e => {
+    e.preventDefault();
+    const { error } = await sb.rpc("staff_create_event", {
+      p_type: $("et").value, p_name: $("en").value, p_max: parseInt($("mx").value, 10)
+    });
+    if (error) return show("err", errText(error));
+    $("en").value = ""; show("ok", "Evenement cree et ouvert."); loadEvents();
+  };
+
+  async function loadStages(){
+    const ev = $("trnSel").value;
+    if (!ev){ $("stgs").innerHTML = ""; return; }
+    const { data, error } = await sb.rpc("staff_list_stages", { p_event: ev });
+    if (error) return show("err", errText(error));
+    const evName = id => (eventsCache.find(x => x.id === id) || {}).name || "—";
+    $("stgs").innerHTML = (data || []).map(s => `<tr>
+      <td>${s.stage_order}</td><td>${esc(s.name)}</td><td>${s.teams_per_group}</td><td>${s.qualify_top_n}</td>
+      <td>${esc(evName(s.feeds_final_event_id))}</td>
+      <td><button class="dan" data-delstg="${esc(s.id)}">Supprimer</button></td>
+    </tr>`).join("") || `<tr><td colspan="6" class="mut">Aucune etape.</td></tr>`;
+    $("stgs").querySelectorAll("button[data-delstg]").forEach(b => b.onclick = async () => {
+      if (!confirm("Supprimer cette etape ?")) return;
+      const { error } = await sb.rpc("staff_delete_stage", { p_stage: b.dataset.delstg });
+      if (error) return show("err", errText(error));
+      show("ok", "Etape supprimee."); loadStages();
+    });
+  }
+  $("trnSel").onchange = loadStages;
+
+  $("sf").onsubmit = async e => {
+    e.preventDefault();
+    const { error } = await sb.rpc("staff_create_stage", {
+      p_event: $("trnSel").value,
+      p_order: parseInt($("so").value, 10),
+      p_name: $("sn").value,
+      p_teams_per_group: parseInt($("stpg").value, 10),
+      p_qualify_top_n: parseInt($("sq").value, 10),
+      p_feeds_final_event_id: $("sfin").value || null
+    });
+    if (error) return show("err", errText(error));
+    $("sn").value = ""; show("ok", "Etape ajoutee."); loadStages();
+  };
+
+  const ST_LABEL = { pending: "En attente", approved: "Approuvee", rejected: "Refusee", waitlist: "Attente" };
+  async function loadRegs(){
+    const ev = $("evsel").value;
+    if (!ev){ $("regs").innerHTML = ""; $("regcount").textContent = ""; rows = []; return; }
+    const { data, error } = await sb.rpc("staff_list_registrations", { p_event: ev, p_status: $("stsel").value || null });
+    if (error) return show("err", errText(error));
+    rows = data || [];
+    let last = null;
+    $("regs").innerHTML = rows.map(r => {
+      const first = r.registration_id !== last; last = r.registration_id;
+      const acts = first ? `<div class="bar">
+        <button class="ok" data-st="approved" data-r="${r.registration_id}">Approuver</button>
+        <button data-st="waitlist" data-r="${r.registration_id}">Attente</button>
+        <button class="dan" data-st="rejected" data-r="${r.registration_id}">Refuser</button>
+        <button class="dan" data-del="${r.registration_id}" data-n="${esc(r.team_name)}">Supprimer</button>
+      </div>` : "";
+      return `<tr>
+        <td>${first ? esc(r.team_name) : ""}</td><td>${first ? esc(r.team_tag) : ""}</td>
+        <td>${first ? `<span class="pill ${esc(r.status)}">${esc(ST_LABEL[r.status] || r.status)}</span>` : ""}</td>
+        <td>${r.slot === 5 ? "Remplacant" : "J" + r.slot}</td><td>${esc(r.ign)}</td><td>${esc(r.uid)}</td>
+        <td>${first ? new Date(r.registered_at).toLocaleString("fr-FR") : ""}</td><td>${acts}</td>
+      </tr>`;
+    }).join("") || `<tr><td colspan="8" class="mut">Aucune inscription.</td></tr>`;
+    $("regcount").textContent = new Set(rows.map(r => r.registration_id)).size + " equipe(s)";
+
+    $("regs").querySelectorAll("button[data-st]").forEach(b => b.onclick = async () => {
+      const { error } = await sb.rpc("staff_set_team_status", { p_registration: b.dataset.r, p_status: b.dataset.st });
+      if (error) return show("err", errText(error));
+      loadEvents();
+    });
+    $("regs").querySelectorAll("button[data-del]").forEach(b => b.onclick = async () => {
+      if (!confirm("Supprimer l'equipe " + b.dataset.n + " ?")) return;
+      const { error } = await sb.rpc("staff_delete_team", { p_registration: b.dataset.del });
+      if (error) return show("err", errText(error));
+      show("ok", "Equipe supprimee."); loadEvents();
+    });
+  }
+  $("evsel").onchange = loadRegs;
+  $("stsel").onchange = loadRegs;
+
+  $("csv").onclick = () => {
+    if (!rows.length) return show("err", "Rien a exporter.");
+    const safe = v => { const s = String(v ?? ""); return /^[=+\-@\t\r]/.test(s) ? "'" + s : s; };
+    const q = v => '"' + safe(v).replace(/"/g, '""') + '"';
+    const lines = [["team_name","team_tag","status","slot","ign","uid","registered_at"].join(",")]
+      .concat(rows.map(r => [r.team_name, r.team_tag, r.status, r.slot, r.ign, r.uid, r.registered_at].map(q).join(",")));
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8" }));
+    a.download = ($("evsel").value || "export") + ".csv"; a.click();
+  };
+
+  // Groups
+  async function loadGroupStages(){
+    const ev = $("grEv").value;
+    if (!ev){ $("grSt").innerHTML = ""; $("grpWrap").innerHTML = ""; return; }
+    const { data, error } = await sb.rpc("staff_list_stages", { p_event: ev });
+    if (error) return show("err", errText(error));
+    const keep = $("grSt").value;
+    $("grSt").innerHTML = (data || []).map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
+    if (keep && (data || []).some(s => s.id === keep)) $("grSt").value = keep;
+    await loadGroups();
+  }
+  $("grEv").onchange = loadGroupStages;
+  $("grSt").onchange = loadGroups;
+
+  async function loadGroups(){
+    const st = $("grSt").value;
+    if (!st){ $("grpWrap").innerHTML = ""; $("grpStatus").textContent = "Aucune etape."; return; }
+    const { data, error } = await sb.rpc("staff_list_groups", { p_stage: st });
+    if (error) return show("err", errText(error));
+    const byGrp = new Map();
+    let anyPub = false;
+    (data || []).forEach(r => {
+      if (r.published) anyPub = true;
+      if (!byGrp.has(r.group_id)) byGrp.set(r.group_id, { id: r.group_id, name: r.group_name, teams: [] });
+      if (r.registration_id) byGrp.get(r.group_id).teams.push(r);
+    });
+    const groups = [...byGrp.values()];
+    $("grpStatus").textContent = groups.length ? (anyPub ? "Statut : Publies (verrouilles)" : "Statut : Brouillon (modifiable)") : "Aucun groupe tire.";
+    $("drawBtn").disabled = anyPub;
+    $("pubBtn").disabled = anyPub || !groups.length;
+    const grpOpts = groups.map(g => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join("");
+    $("grpWrap").innerHTML = groups.map(g => `<div class="grp-box">
+      <h3>${esc(g.name)} (${g.teams.length})</h3>
+      ${g.teams.map(t => `<div class="bar" style="justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)">
+        <span><strong>[${esc(t.team_tag)}]</strong> ${esc(t.team_name)}</span>
+        ${anyPub ? "" : `<span class="bar"><select data-mvreg="${t.registration_id}" style="width:auto;padding:4px 6px;font-size:12px">${grpOpts}</select>
+          <button type="button" data-mvbtn="${t.registration_id}" style="padding:4px 8px;font-size:12px">Deplacer</button></span>`}
+      </div>`).join("") || `<p class="mut">Vide</p>`}
+    </div>`).join("");
+    groups.forEach(g => g.teams.forEach(t => {
+      const sel = $("grpWrap").querySelector(`select[data-mvreg="${t.registration_id}"]`);
+      if (sel) sel.value = g.id;
+    }));
+    $("grpWrap").querySelectorAll("button[data-mvbtn]").forEach(b => b.onclick = async () => {
+      const sel = $("grpWrap").querySelector(`select[data-mvreg="${b.dataset.mvbtn}"]`);
+      const { error } = await sb.rpc("staff_move_team", { p_registration: b.dataset.mvbtn, p_group: sel.value });
+      if (error) return show("err", errText(error));
+      show("ok", "Equipe deplacee."); loadGroups();
+    });
+  }
+
+  $("drawBtn").onclick = async () => {
+    const st = $("grSt").value; if (!st) return;
+    const { data, error } = await sb.rpc("staff_draw_groups", { p_stage: st });
+    if (error) return show("err", errText(error));
+    show("ok", data + " groupe(s) tires."); loadGroups();
+  };
+  $("pubBtn").onclick = async () => {
+    const st = $("grSt").value; if (!st) return;
+    if (!confirm("Publier les groupes ? Ils deviendront visibles par tous et verrouilles.")) return;
+    const { error } = await sb.rpc("staff_publish_groups", { p_stage: st });
+    if (error) return show("err", errText(error));
+    show("ok", "Groupes publies."); loadGroups();
+  };
+
+  // Organisers (admin)
+  async function loadOrganisers(){
+    const { data, error } = await sb.rpc("staff_list_organisers");
+    if (error) return show("err", errText(error));
+    $("orgs").innerHTML = (data || []).map(o => `<tr>
+      <td>${esc(o.email)}</td><td><span class="pill ${o.role === "admin" ? "on" : "pending"}">${esc(o.role)}</span></td>
+      <td>${new Date(o.added_at).toLocaleDateString("fr-FR")}</td>
+      <td><button class="dan" data-rmorg="${o.user_id}" data-em="${esc(o.email)}">Retirer</button></td>
+    </tr>`).join("");
+    $("orgs").querySelectorAll("button[data-rmorg]").forEach(b => b.onclick = async () => {
+      if (!confirm("Retirer " + b.dataset.em + " ?")) return;
+      const { error } = await sb.rpc("staff_remove_organiser", { p_user_id: b.dataset.rmorg });
+      if (error) return show("err", errText(error));
+      show("ok", "Acces retire."); loadOrganisers();
+    });
+  }
+  $("of").onsubmit = async e => {
+    e.preventDefault();
+    const { error } = await sb.rpc("staff_add_organiser", { p_email: $("oe").value.trim(), p_role: $("or").value });
+    if (error) return show("err", errText(error));
+    $("oe").value = ""; show("ok", "Organisateur ajoute."); loadOrganisers();
+  };
+
+  boot();
+})();
+</script>
+</body>
+</html>
