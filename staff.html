@@ -10,55 +10,19 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0d0f14">
 <meta name="robots" content="noindex, nofollow">
-<style>
-  :root{--bg:#0d0f14;--card:#161a22;--line:#2a3040;--txt:#eef1f6;--mut:#9aa3b5;--acc:#f5b301;--err:#ff6b6b;--ok:#3ddc97}
-  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
-  .wrap{max-width:1040px;margin:0 auto;padding:24px 16px 48px}
-  header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
-  h1{font-size:24px;margin:0} h1 span{color:var(--acc)} h2{font-size:17px;margin:0 0 12px} h3{font-size:15px;margin:0 0 8px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
-  label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
-  input,select{width:100%;padding:10px 12px;background:#0f1218;border:1px solid var(--line);border-radius:8px;color:var(--txt);font-size:15px}
-  input:focus,select:focus{outline:none;border-color:var(--acc)}
-  .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end}
-  button{padding:9px 13px;border-radius:8px;border:1px solid var(--line);background:#0f1218;color:var(--txt);cursor:pointer;font-size:14px}
-  button:hover{border-color:var(--acc)}
-  button.pri{background:var(--acc);color:#111;border:0;font-weight:700}
-  button.ok{border-color:#235c44;color:var(--ok)}
-  button.dan{color:var(--err);border-color:#5a2a2a}
-  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-  .tabs button.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:700}
-  .tw{overflow-x:auto} table{width:100%;border-collapse:collapse;font-size:14px}
-  th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
-  th{color:var(--mut);font-weight:600}
-  .pill{padding:2px 8px;border-radius:99px;font-size:12px;display:inline-block}
-  .on,.approved{background:#123326;color:var(--ok)}
-  .pending{background:#352c14;color:var(--acc)}
-  .rejected,.off{background:#3a1717;color:var(--err)}
-  .waitlist{background:#1f2738;color:var(--mut)}
-  .msg{margin:10px 0;padding:10px 12px;border-radius:8px;display:none}
-  .msg.err{display:block;background:#3a1717;color:var(--err)}
-  .msg.ok{display:block;background:#123326;color:var(--ok)}
-  .hide{display:none!important}
-  .mut{color:var(--mut);font-size:13px}
-  .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  .grp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
-  .grp-box{border:1px solid var(--line);border-radius:10px;padding:12px;background:#0f1218}
-  .bad-cell{border-color:var(--err)!important;background:#3a1717!important}
-  .kill-grid{display:flex;gap:6px;flex-wrap:wrap}
-  .kill-item{display:flex;flex-direction:column;gap:2px;min-width:78px}
-  .kill-item span{font-size:11px;color:var(--mut);max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .kill-item input{padding:5px 7px;font-size:13px;width:72px}
-</style>
+<link rel="stylesheet" href="styles.css?v=1">
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div style="display:flex;align-items:center;gap:10px">
-      <img src="logo.png?v=2" alt="PMMC" width="36" height="36" style="border-radius:8px">
-      <h1>PMMC <span>Staff</span></h1>
+<div class="wrap wide">
+  <header class="topbar">
+    <div class="brand">
+      <img src="logo.png?v=2" alt="PMMC" width="38" height="38">
+      <div class="brand-text">
+        <h1>PMMC <span>Staff</span></h1>
+        <span class="brand-sub">OPERATIONS &amp; TOURNAMENT CONTROL</span>
+      </div>
     </div>
-    <div class="bar"><span class="mut" id="who"></span><button id="logout" class="hide">Deconnexion</button></div>
+    <div class="bar"><a class="lnk" href="results.html">Resultats</a><span class="mut" id="who"></span><button id="logout" class="hide">Deconnexion</button></div>
   </header>
   <div class="msg" id="msg"></div>
 
