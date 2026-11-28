@@ -32,7 +32,10 @@
 <div class="wrap">
   <header>
     <h1>PMMC <span>Training</span></h1>
-    <div class="lang"><button type="button" data-l="fr" class="on">FR</button> <button type="button" data-l="en">EN</button></div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <a href="results.html" style="color:var(--acc);text-decoration:none;font-size:14px;border:1px solid var(--line);padding:6px 10px;border-radius:6px" data-t="resultsLink"></a>
+      <div class="lang"><button type="button" data-l="fr" class="on">FR</button> <button type="button" data-l="en">EN</button></div>
+    </div>
   </header>
 
   <form id="f" novalidate>
@@ -65,7 +68,7 @@
 (function(){
   const C = window.PMMC_CONFIG;
   const T = {
-    fr:{team:"Equipe",event:"Training",teamName:"Nom de l'equipe",teamTag:"Tag (2 a 6 lettres/chiffres)",
+    fr:{resultsLink:"Resultats",team:"Equipe",event:"Training",teamName:"Nom de l'equipe",teamTag:"Tag (2 a 6 lettres/chiffres)",
       player:"Joueur",sub:"Remplacant",opt:"(optionnel)",ign:"Pseudo en jeu (IGN)",uid:"UID du jeu (chiffres)",
       adults:"Je confirme que tous les joueurs ont 18 ans ou plus.",
       consent:"J'accepte que ces informations (nom d'equipe, tag, pseudos et UID) soient enregistrees pour organiser les Trainings PMMC.",
@@ -77,7 +80,7 @@
       TEAM_TAKEN:"Ce nom d'equipe ou ce tag est deja inscrit.",UID_TAKEN:"Cet UID est deja inscrit : ",DUP_UID_IN_FORM:"Le meme UID est utilise deux fois.",
       BAD_PLAYER:"Verifiez le joueur ",BAD_TEAM:"Verifiez le nom et le tag de l'equipe.",BAD_PLAYERS:"Il faut 4 joueurs (plus jusqu'a 2 remplacants optionnels).",
       fill:"Remplissez le nom d'equipe, le tag et les 4 titulaires (IGN + UID de 5 a 12 chiffres). Si un remplacant est saisi, IGN et UID sont requis.",tick:"Cochez les deux cases.",generic:"Erreur. Reessayez dans un instant."},
-    en:{team:"Team",event:"Training",teamName:"Team name",teamTag:"Tag (2 to 6 letters/digits)",
+    en:{resultsLink:"Results",team:"Team",event:"Training",teamName:"Team name",teamTag:"Tag (2 to 6 letters/digits)",
       player:"Player",sub:"Substitute",opt:"(optional)",ign:"In-game name (IGN)",uid:"Game UID (digits)",
       adults:"I confirm all players are 18 or older.",
       consent:"I agree that this information (team name, tag, in-game names and UIDs) is stored to run PMMC Trainings.",

@@ -39,6 +39,11 @@
   .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .grp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
   .grp-box{border:1px solid var(--line);border-radius:10px;padding:12px;background:#0f1218}
+  .bad-cell{border-color:var(--err)!important;background:#3a1717!important}
+  .kill-grid{display:flex;gap:6px;flex-wrap:wrap}
+  .kill-item{display:flex;flex-direction:column;gap:2px;min-width:78px}
+  .kill-item span{font-size:11px;color:var(--mut);max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .kill-item input{padding:5px 7px;font-size:13px;width:72px}
 </style>
 </head>
 <body>
@@ -63,6 +68,8 @@
       <button type="button" data-tab="events" class="on">Evenements</button>
       <button type="button" data-tab="teams">Equipes</button>
       <button type="button" data-tab="groups">Groupes</button>
+      <button type="button" data-tab="results">Resultats</button>
+      <button type="button" data-tab="qualified">Qualifies</button>
       <button type="button" data-tab="organisers" id="tabOrgBtn" class="hide">Organisateurs</button>
     </nav>
 
@@ -139,6 +146,58 @@
       </div>
     </section>
 
+    <!-- RESULTS TAB -->
+    <section id="tab-results" class="hide">
+      <div class="card">
+        <div class="bar" style="justify-content:space-between;margin-bottom:12px">
+          <h2 style="margin:0">Resultats des matchs</h2>
+          <div class="bar">
+            <select id="resEv" style="width:auto"></select>
+            <select id="resSt" style="width:auto"></select>
+            <select id="resGr" style="width:auto"></select>
+            <select id="resMa" style="width:auto"></select>
+          </div>
+        </div>
+        <form id="mf" class="row" style="margin-bottom:12px">
+          <div><label for="mnum">Match #</label><input id="mnum" type="number" min="1" value="1" required></div>
+          <div><label for="mmap">Carte (opt.)</label><input id="mmap" maxlength="30" placeholder="Erangel"></div>
+          <div><button class="pri" type="submit">Creer match</button></div>
+        </form>
+        <p class="mut" id="resStatus"></p>
+        <div class="tw">
+          <table>
+            <thead><tr><th>Equipe</th><th>Place</th><th>Kills par joueur</th><th>Kills</th><th>Pts</th></tr></thead>
+            <tbody id="resBody"></tbody>
+          </table>
+        </div>
+        <div class="bar" style="margin-top:14px">
+          <button type="button" id="saveDraftBtn">Enregistrer brouillon</button>
+          <button type="button" class="pri" id="pubMatchBtn">Publier</button>
+          <button type="button" class="dan" id="unpubMatchBtn">Depublier</button>
+          <span class="mut" id="resLobbyCheck"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUALIFIED TAB -->
+    <section id="tab-qualified" class="hide">
+      <div class="card">
+        <div class="bar" style="justify-content:space-between;margin-bottom:12px">
+          <h2 style="margin:0">Equipes qualifiees (PMCI)</h2>
+          <select id="qualFin" style="width:auto"></select>
+        </div>
+        <div class="tw"><table><thead><tr><th>Equipe</th><th>Tag</th><th>Etape d'origine</th><th>Mode</th><th>Date</th><th></th></tr></thead><tbody id="qualBody"></tbody></table></div>
+      </div>
+      <div class="card">
+        <h3>Ajout manuel (override)</h3>
+        <form id="qaf" class="row">
+          <div><label for="qaSrcEv">Evenement source</label><select id="qaSrcEv"></select></div>
+          <div><label for="qaReg">Equipe approuvee</label><select id="qaReg"></select></div>
+          <div><button class="pri" type="submit">Qualifier manuellement</button></div>
+        </form>
+      </div>
+    </section>
+
     <!-- ORGANISERS TAB (ADMIN ONLY) -->
     <section id="tab-organisers" class="hide">
       <div class="card">
@@ -182,7 +241,13 @@
     LAST_ADMIN: "Impossible de retirer le dernier administrateur.",
     BAD_STATUS: "Statut invalide.",
     BAD_ROLE: "Role invalide.",
-    TEAM_NOT_ELIGIBLE: "Seules les equipes approuvees de cet evenement peuvent etre deplacees."
+    TEAM_NOT_ELIGIBLE: "Seules les equipes approuvees de cet evenement peuvent etre deplacees.",
+    MATCH_EXISTS: "Ce numero de match existe deja pour ce groupe.",
+    MATCH_PUBLISHED: "Match deja publie. Depubliez-le d'abord pour modifier.",
+    BAD_PLACEMENTS: "Placements invalides : chaque place de 1 a N doit etre unique sans trou.",
+    BAD_KILLS: "Kills invalides (0 a 30 par joueur).",
+    TOO_MANY_KILLS: "Total des kills trop eleve pour ce lobby.",
+    EMPTY_GROUP: "Ce groupe ne contient aucune equipe."
   };
   const errText = e => {
     const code = String(e.message || e || "").split(":")[0].trim();
@@ -192,9 +257,11 @@
 
   function setTab(name){
     document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
-    ["events","teams","groups","organisers"].forEach(t => $("tab-" + t).classList.toggle("hide", t !== name));
+    ["events","teams","groups","results","qualified","organisers"].forEach(t => $("tab-" + t).classList.toggle("hide", t !== name));
     if (name === "teams") loadRegs();
     if (name === "groups") loadGroupStages();
+    if (name === "results") loadResStages();
+    if (name === "qualified") loadQualified();
     if (name === "organisers" && role === "admin") loadOrganisers();
   }
   $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => setTab(b.dataset.tab));
@@ -245,6 +312,9 @@
     };
     fillSel($("evsel"), eventsCache, $("evsel").value);
     fillSel($("grEv"), eventsCache, $("grEv").value);
+    fillSel($("resEv"), eventsCache, $("resEv").value);
+    fillSel($("qualFin"), eventsCache, $("qualFin").value);
+    fillSel($("qaSrcEv"), eventsCache, $("qaSrcEv").value);
     const tourns = eventsCache.filter(e => e.type === "tournament");
     fillSel($("trnSel"), tourns, $("trnSel").value);
     $("sfin").innerHTML = `<option value="">—</option>` + eventsCache.map(e => `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join("");
@@ -410,6 +480,196 @@
     const { error } = await sb.rpc("staff_publish_groups", { p_stage: st });
     if (error) return show("err", errText(error));
     show("ok", "Groupes publies."); loadGroups();
+  };
+
+  // Results & PMCI Qualified
+  const PMGC_PTS = [0, 10, 6, 5, 4, 3, 2, 1, 1];
+  let curMatchData = null;
+
+  async function loadResStages(){
+    const ev = $("resEv").value;
+    if (!ev){ $("resSt").innerHTML=""; $("resGr").innerHTML=""; $("resMa").innerHTML=""; $("resBody").innerHTML=""; return; }
+    const { data, error } = await sb.rpc("staff_list_stages", { p_event: ev });
+    if (error) return show("err", errText(error));
+    const keep = $("resSt").value;
+    $("resSt").innerHTML = (data || []).map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
+    if (keep && (data || []).some(s => s.id === keep)) $("resSt").value = keep;
+    await loadResGroups();
+  }
+  async function loadResGroups(){
+    const st = $("resSt").value;
+    if (!st){ $("resGr").innerHTML=""; $("resMa").innerHTML=""; $("resBody").innerHTML=""; return; }
+    const { data, error } = await sb.rpc("staff_list_groups", { p_stage: st });
+    if (error) return show("err", errText(error));
+    const seen = new Map();
+    (data || []).forEach(r => { if (!seen.has(r.group_id)) seen.set(r.group_id, r.group_name); });
+    const keep = $("resGr").value;
+    $("resGr").innerHTML = [...seen.entries()].map(([id, n]) => `<option value="${esc(id)}">${esc(n)}</option>`).join("");
+    if (keep && seen.has(keep)) $("resGr").value = keep;
+    await loadResMatches();
+  }
+  async function loadResMatches(){
+    const st = $("resSt").value, gr = $("resGr").value;
+    if (!st || !gr){ $("resMa").innerHTML=""; $("resBody").innerHTML=""; $("resStatus").textContent="Aucun groupe."; return; }
+    const { data, error } = await sb.rpc("staff_list_matches", { p_stage: st, p_group: gr });
+    if (error) return show("err", errText(error));
+    const list = data || [];
+    const keep = $("resMa").value;
+    $("resMa").innerHTML = list.map(m => `<option value="${esc(m.id)}">Match ${m.match_number}${m.map_name ? " · " + esc(m.map_name) : ""} (${m.status})</option>`).join("");
+    if (keep && list.some(m => m.id === keep)) $("resMa").value = keep;
+    $("mnum").value = list.length ? Math.max(...list.map(m => m.match_number)) + 1 : 1;
+    await loadMatchEditor();
+  }
+  $("resEv").onchange = loadResStages;
+  $("resSt").onchange = loadResGroups;
+  $("resGr").onchange = loadResMatches;
+  $("resMa").onchange = loadMatchEditor;
+
+  $("mf").onsubmit = async e => {
+    e.preventDefault();
+    const st = $("resSt").value, gr = $("resGr").value;
+    if (!st || !gr) return show("err", "Selectionnez une etape et un groupe.");
+    const { data, error } = await sb.rpc("staff_create_match", {
+      p_stage: st, p_group: gr, p_match_number: parseInt($("mnum").value, 10), p_map_name: $("mmap").value
+    });
+    if (error) return show("err", errText(error));
+    $("mmap").value = ""; show("ok", "Match cree.");
+    await loadResMatches();
+    if (data) { $("resMa").value = data; await loadMatchEditor(); }
+  };
+
+  async function loadMatchEditor(){
+    const mid = $("resMa").value;
+    if (!mid){ curMatchData = null; $("resBody").innerHTML = ""; $("resStatus").textContent = "Creez ou selectionnez un match."; return; }
+    const { data, error } = await sb.rpc("results_get", { p_match: mid });
+    if (error) return show("err", errText(error));
+    curMatchData = data;
+    const isPub = data.match.status === "published";
+    $("resStatus").textContent = isPub ? "Statut : Publie (depubliez pour modifier)" : "Statut : Brouillon";
+    $("saveDraftBtn").disabled = isPub;
+    $("pubMatchBtn").disabled = isPub;
+    $("unpubMatchBtn").disabled = !isPub;
+
+    const teams = data.teams || [];
+    const n = teams.length;
+    const pOpts = `<option value="">—</option>` + Array.from({length: n}, (_, i) => `<option value="${i+1}">#${i+1}</option>`).join("");
+    $("resBody").innerHTML = teams.map(t => `
+      <tr data-reg="${esc(t.registration_id)}">
+        <td><strong>[${esc(t.team_tag)}]</strong> ${esc(t.team_name)}</td>
+        <td><select class="pl-sel" ${isPub ? "disabled" : ""} style="width:76px">${pOpts}</select></td>
+        <td><div class="kill-grid">${(t.players || []).map(p => `
+          <div class="kill-item"><span title="${esc(p.ign)}">${esc(p.ign)}</span>
+          <input type="number" min="0" max="30" class="k-in" data-pid="${esc(p.player_id)}" value="${p.kills}" ${isPub ? "disabled" : ""}></div>`).join("")}</div></td>
+        <td class="t-kills">0</td>
+        <td class="t-pts">0</td>
+      </tr>`).join("");
+    teams.forEach(t => {
+      const sel = $("resBody").querySelector(`tr[data-reg="${t.registration_id}"] .pl-sel`);
+      if (sel && t.placement) sel.value = String(t.placement);
+    });
+    $("resBody").querySelectorAll(".pl-sel, .k-in").forEach(el => el.oninput = recalcMatchUI);
+    recalcMatchUI();
+  }
+
+  function recalcMatchUI(){
+    const rowsEl = [...$("resBody").querySelectorAll("tr[data-reg]")];
+    const places = rowsEl.map(tr => tr.querySelector(".pl-sel").value).filter(Boolean);
+    const dupPlace = new Set(places.filter((p, i) => places.indexOf(p) !== i));
+    let totalLobbyKills = 0, totalPlayers = 0;
+    rowsEl.forEach(tr => {
+      const sel = tr.querySelector(".pl-sel");
+      const pl = parseInt(sel.value, 10) || 0;
+      sel.classList.toggle("bad-cell", !sel.value || dupPlace.has(sel.value));
+      let tk = 0;
+      tr.querySelectorAll(".k-in").forEach(inp => {
+        totalPlayers++;
+        const k = Number(inp.value);
+        const bad = inp.value === "" || !Number.isInteger(k) || k < 0 || k > 30;
+        inp.classList.toggle("bad-cell", bad);
+        if (!bad) tk += k;
+      });
+      totalLobbyKills += tk;
+      tr.querySelector(".t-kills").textContent = tk;
+      tr.querySelector(".t-pts").textContent = (PMGC_PTS[pl] || 0) + tk;
+    });
+    const maxK = Math.max(0, totalPlayers - 1);
+    $("resLobbyCheck").textContent = `Kills lobby : ${totalLobbyKills} / ${maxK} max`;
+    $("resLobbyCheck").style.color = totalLobbyKills > maxK ? "var(--err)" : "var(--mut)";
+  }
+
+  function collectMatchRows(){
+    return [...$("resBody").querySelectorAll("tr[data-reg]")].map(tr => ({
+      registration_id: tr.dataset.reg,
+      placement: tr.querySelector(".pl-sel").value ? parseInt(tr.querySelector(".pl-sel").value, 10) : null,
+      players: [...tr.querySelectorAll(".k-in")].map(inp => ({
+        player_id: inp.dataset.pid,
+        kills: parseInt(inp.value, 10) || 0
+      }))
+    }));
+  }
+
+  $("saveDraftBtn").onclick = async () => {
+    const mid = $("resMa").value; if (!mid) return;
+    const { error } = await sb.rpc("results_save_draft", { p_match: mid, p_rows: collectMatchRows() });
+    if (error) return show("err", errText(error));
+    show("ok", "Brouillon enregistre."); loadMatchEditor();
+  };
+  $("pubMatchBtn").onclick = async () => {
+    const mid = $("resMa").value; if (!mid) return;
+    const { error: e1 } = await sb.rpc("results_save_draft", { p_match: mid, p_rows: collectMatchRows() });
+    if (e1) return show("err", errText(e1));
+    const { error: e2 } = await sb.rpc("results_publish", { p_match: mid });
+    if (e2) return show("err", errText(e2));
+    show("ok", "Match publie !"); loadResMatches();
+  };
+  $("unpubMatchBtn").onclick = async () => {
+    const mid = $("resMa").value; if (!mid) return;
+    const { error } = await sb.rpc("results_unpublish", { p_match: mid });
+    if (error) return show("err", errText(error));
+    show("ok", "Match depublie."); loadResMatches();
+  };
+
+  async function loadQualified(){
+    const fin = $("qualFin").value;
+    if (!fin){ $("qualBody").innerHTML = ""; return; }
+    const { data, error } = await sb.rpc("qualifications_list", { p_final: fin });
+    if (error) return show("err", errText(error));
+    $("qualBody").innerHTML = (data || []).map(q => `<tr>
+      <td>${esc(q.team_name)}</td><td>${esc(q.team_tag)}</td><td>${esc(q.from_stage_name)}</td>
+      <td>${q.reason === "auto" ? "Auto" : "Manuel"}</td>
+      <td>${new Date(q.created_at).toLocaleDateString("fr-FR")}</td>
+      <td><button class="dan" data-rmq="${esc(q.registration_id)}">Retirer</button></td>
+    </tr>`).join("") || `<tr><td colspan="6" class="mut">Aucune equipe qualifiee.</td></tr>`;
+    $("qualBody").querySelectorAll("button[data-rmq]").forEach(b => b.onclick = async () => {
+      if (!confirm("Retirer cette qualification ?")) return;
+      const { error } = await sb.rpc("qualification_override", {
+        p_final: fin, p_remove_registration: b.dataset.rmq, p_add_registration: null
+      });
+      if (error) return show("err", errText(error));
+      show("ok", "Qualification retiree."); loadQualified();
+    });
+    await loadQaSrcTeams();
+  }
+  async function loadQaSrcTeams(){
+    const ev = $("qaSrcEv").value;
+    if (!ev){ $("qaReg").innerHTML = ""; return; }
+    const { data, error } = await sb.rpc("staff_list_registrations", { p_event: ev, p_status: "approved" });
+    if (error) return;
+    const seen = new Map();
+    (data || []).forEach(r => { if (!seen.has(r.registration_id)) seen.set(r.registration_id, `[${r.team_tag}] ${r.team_name}`); });
+    $("qaReg").innerHTML = [...seen.entries()].map(([id, lbl]) => `<option value="${esc(id)}">${esc(lbl)}</option>`).join("");
+  }
+  $("qualFin").onchange = loadQualified;
+  $("qaSrcEv").onchange = loadQaSrcTeams;
+  $("qaf").onsubmit = async e => {
+    e.preventDefault();
+    const fin = $("qualFin").value, reg = $("qaReg").value;
+    if (!fin || !reg) return;
+    const { error } = await sb.rpc("qualification_override", {
+      p_final: fin, p_remove_registration: null, p_add_registration: reg
+    });
+    if (error) return show("err", errText(error));
+    show("ok", "Equipe qualifiee manuellement."); loadQualified();
   };
 
   // Organisers (admin)

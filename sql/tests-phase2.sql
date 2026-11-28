@@ -1,0 +1,172 @@
+-- Phase 2 verification tests inside ROLLBACK (no data modified).
+-- Run in Supabase SQL Editor after sql/03-phase2.sql.
+begin;
+
+do $$
+declare
+  v_admin uuid := gen_random_uuid();
+  v_trn text;
+  v_fin text;
+  v_w1 uuid;
+  v_w2 uuid;
+  v_g1 uuid;
+  v_g2 uuid;
+  v_m uuid;
+  v_regs uuid[] := '{}';
+  v_pids uuid[] := '{}';
+  v_r uuid;
+  v_p uuid;
+  v_i int;
+  v_j int;
+  v_rows jsonb;
+  v_top text[];
+  v_q_tags text[];
+  v_r_clone uuid;
+begin
+  insert into auth.users (id, email) values (v_admin, 'p2-admin@pmmc.local') on conflict (id) do nothing;
+  insert into pmmc.staff (user_id, email, role) values (v_admin, 'p2-admin@pmmc.local', 'admin')
+  on conflict (user_id) do update set role = 'admin';
+
+  set local role authenticated;
+  perform set_config('request.jwt.claim.sub', v_admin::text, true);
+
+  v_fin := public.staff_create_event('training', 'Monthly Final P2', 16);
+  v_trn := public.staff_create_event('tournament', 'Qualifiers P2', 32);
+  v_w1 := public.staff_create_stage(v_trn, 1, 'Week 1', 16, 4, v_fin);
+  v_w2 := public.staff_create_stage(v_trn, 2, 'Week 2', 16, 4, v_fin);
+
+  -- Seed 16 approved teams x 4 players (64 players total -> max 63 lobby kills)
+  reset role;
+  for v_i in 1..16 loop
+    insert into pmmc.registrations (event_id, team_name, team_tag, status)
+    values (v_trn, 'Team ' || v_i, 'T' || lpad(v_i::text, 2, '0'), 'approved')
+    returning id into v_r;
+    v_regs := array_append(v_regs, v_r);
+    for v_j in 1..4 loop
+      insert into pmmc.players (registration_id, slot, ign, uid)
+      values (v_r, v_j, 'P_' || v_i || '_' || v_j, '700' || lpad(v_i::text, 2, '0') || v_j)
+      returning id into v_p;
+      if v_j = 1 then v_pids := array_append(v_pids, v_p); end if;
+    end loop;
+  end loop;
+
+  set local role authenticated;
+  perform set_config('request.jwt.claim.sub', v_admin::text, true);
+  perform public.staff_draw_groups(v_w1);
+  select group_id into v_g1 from public.staff_list_groups(v_w1) limit 1;
+
+  -- Test publish refusals: duplicate placement / gap / too many kills
+  v_m := public.staff_create_match(v_w1, v_g1, 1, 'Erangel');
+  -- Gap: placements 2..17
+  v_rows := (
+    select jsonb_agg(jsonb_build_object(
+      'registration_id', v_regs[idx], 'placement', idx + 1,
+      'players', jsonb_build_array(jsonb_build_object('player_id', v_pids[idx], 'kills', 1))
+    )) from generate_series(1, 16) idx
+  );
+  perform public.results_save_draft(v_m, v_rows);
+  begin
+    perform public.results_publish(v_m);
+    raise exception 'TEST_FAIL: gap placement published';
+  exception when others then assert sqlerrm like '%BAD_PLACEMENTS%'; end;
+
+  -- Too many kills: 4*16=64 players -> 64 kills (> 63) fails
+  v_rows := (
+    select jsonb_agg(jsonb_build_object(
+      'registration_id', v_regs[idx], 'placement', idx,
+      'players', jsonb_build_array(jsonb_build_object('player_id', v_pids[idx], 'kills', 4))
+    )) from generate_series(1, 16) idx
+  );
+  perform public.results_save_draft(v_m, v_rows);
+  begin
+    perform public.results_publish(v_m);
+    raise exception 'TEST_FAIL: >63 kills published';
+  exception when others then assert sqlerrm like '%TOO_MANY_KILLS%'; end;
+
+  -- 3 matches x 16 teams with known tie-break:
+  -- Match 1: T01 1st (10+5=15), T02 2nd (6+9=15 -> tied 15 pts, T01 wins on WWCD!), T03 3rd (5+4=9), T04 4th (4+4=8), T05 5th (3+4=7)
+  v_rows := (
+    select jsonb_agg(jsonb_build_object(
+      'registration_id', v_regs[idx], 'placement', idx,
+      'players', jsonb_build_array(jsonb_build_object('player_id', v_pids[idx], 'kills',
+        case idx when 1 then 5 when 2 then 9 when 3 then 4 when 4 then 4 when 5 then 4 else 1 end))
+    )) from generate_series(1, 16) idx
+  );
+  perform public.results_save_draft(v_m, v_rows);
+  perform public.results_publish(v_m);
+
+  -- Check anon sees no draft data and no UIDs
+  -- Create draft match 2
+  v_m := public.staff_create_match(v_w1, v_g1, 2, 'Miramar');
+  v_rows := (
+    select jsonb_agg(jsonb_build_object(
+      'registration_id', v_regs[idx], 'placement', idx,
+      'players', jsonb_build_array(jsonb_build_object('player_id', v_pids[idx], 'kills', 2))
+    )) from generate_series(1, 16) idx
+  );
+  perform public.results_save_draft(v_m, v_rows);
+
+  -- Anon still sees only match 1 (match 2 is draft)
+  perform set_config('request.jwt.claim.sub', '', true);
+  set local role anon;
+  assert (select count(*) from public.pmmc_public_matches(v_w1)) = 1, 'anon must not see draft matches';
+  assert (select team_tag from public.pmmc_public_standings(v_w1) limit 1) = 'T01', 'T01 must lead on WWCD tiebreak';
+
+  -- Publish match 2 & match 3 -> triggers PMCI advancement (top 4: T01, T02, T03, T04)
+  set local role authenticated;
+  perform set_config('request.jwt.claim.sub', v_admin::text, true);
+  perform public.results_publish(v_m);
+
+  v_m := public.staff_create_match(v_w1, v_g1, 3, 'Sanhok');
+  v_rows := (
+    select jsonb_agg(jsonb_build_object(
+      'registration_id', v_regs[idx], 'placement', idx,
+      'players', jsonb_build_array(jsonb_build_object('player_id', v_pids[idx], 'kills', 1))
+    )) from generate_series(1, 16) idx
+  );
+  perform public.results_save_draft(v_m, v_rows);
+  perform public.results_publish(v_m);
+
+  select array_agg(team_tag order by team_tag) into v_q_tags from public.pmmc_public_qualified(v_fin);
+  assert v_q_tags = array['T01','T02','T03','T04'], 'expected T01..T04 qualified from Week 1';
+
+  -- Week 2: also test 3-of-4 UID rule on renamed team cloning T01's first 3 UIDs
+  reset role;
+  insert into pmmc.registrations (event_id, team_name, team_tag, status)
+  values (v_trn, 'T01 Renamed', 'CLN', 'approved') returning id into v_r_clone;
+  insert into pmmc.players (registration_id, slot, ign, uid) values
+    (v_r_clone, 1, 'Clone1', '700011'),
+    (v_r_clone, 2, 'Clone2', '700012'),
+    (v_r_clone, 3, 'Clone3', '700013'),
+    (v_r_clone, 4, 'Clone4', '799999');
+
+  -- Put T01, T02, T03, CLN, T05..T16 into Week 2 group (16 teams)
+  set local role authenticated;
+  perform set_config('request.jwt.claim.sub', v_admin::text, true);
+  -- Reject T04 temporarily so draw has 16 teams (T01..T03, T05..T16 + CLN)
+  perform public.staff_set_team_status(v_regs[4], 'rejected');
+  perform public.staff_draw_groups(v_w2);
+  select group_id into v_g2 from public.staff_list_groups(v_w2) limit 1;
+  v_m := public.staff_create_match(v_w2, v_g2, 1, 'Erangel');
+
+  -- Place T01=1st, CLN=2nd, T02=3rd, T03=4th, T05=5th, T06=6th, T07=7th, T08=8th ...
+  -- Already-qualified T01, T02, T03 AND 3-of-4-UID CLN must all be skipped -> T05, T06, T07, T08 qualify!
+  reset role;
+  insert into pmmc.match_results (match_id, registration_id, placement) values
+    (v_m, v_regs[1], 1), (v_m, v_r_clone, 2), (v_m, v_regs[2], 3), (v_m, v_regs[3], 4),
+    (v_m, v_regs[5], 5), (v_m, v_regs[6], 6), (v_m, v_regs[7], 7), (v_m, v_regs[8], 8),
+    (v_m, v_regs[9], 9), (v_m, v_regs[10], 10), (v_m, v_regs[11], 11), (v_m, v_regs[12], 12),
+    (v_m, v_regs[13], 13), (v_m, v_regs[14], 14), (v_m, v_regs[15], 15), (v_m, v_regs[16], 16);
+
+  set local role authenticated;
+  perform set_config('request.jwt.claim.sub', v_admin::text, true);
+  perform public.results_publish(v_m);
+
+  select array_agg(team_tag order by team_tag) into v_q_tags from public.pmmc_public_qualified(v_fin);
+  assert v_q_tags = array['T01','T02','T03','T04','T05','T06','T07','T08'],
+    'expected T01..T08 (CLN skipped by 3-of-4 UID rule), got ' || array_to_string(v_q_tags, ',');
+
+  raise notice 'ALL PHASE 2 TESTS PASSED';
+end $$;
+
+rollback;

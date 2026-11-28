@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PMMC - Resultats &amp; Classements</title>
+<style>
+  :root{--bg:#0d0f14;--card:#161a22;--line:#2a3040;--txt:#eef1f6;--mut:#9aa3b5;--acc:#f5b301;--ok:#3ddc97;--err:#ff6b6b}
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+  .wrap{max-width:960px;margin:0 auto;padding:20px 14px 48px}
+  header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  h1{font-size:24px;margin:0} h1 span{color:var(--acc)} h2{font-size:17px;margin:0 0 10px}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  a.lnk{color:var(--acc);text-decoration:none;font-size:14px;border:1px solid var(--line);padding:6px 10px;border-radius:6px}
+  .lang button{background:none;border:1px solid var(--line);color:var(--mut);padding:6px 10px;border-radius:6px;cursor:pointer}
+  .lang button.on{border-color:var(--acc);color:var(--acc)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+  .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+  label{display:block;font-size:13px;color:var(--mut);margin:0 0 4px}
+  select,button.btn{padding:10px 12px;background:#0f1218;border:1px solid var(--line);border-radius:8px;color:var(--txt);font-size:14px}
+  select{width:100%}
+  button.btn{cursor:pointer} button.btn:hover{border-color:var(--acc)}
+  .tw{overflow-x:auto} table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+  th{color:var(--mut);font-weight:600}
+  .pts{color:var(--acc);font-weight:700}
+  .mut{color:var(--mut);font-size:13px}
+  .pill{padding:2px 8px;border-radius:99px;font-size:12px;background:#123326;color:var(--ok)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>PMMC <span>Results</span></h1>
+    <div class="bar">
+      <a class="lnk" href="index.html" data-t="regLink"></a>
+      <div class="lang"><button type="button" data-l="fr" class="on">FR</button> <button type="button" data-l="en">EN</button></div>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="row">
+      <div><label for="ev" data-t="ev"></label><select id="ev"></select></div>
+      <div><label for="st" data-t="st"></label><select id="st"></select></div>
+      <div><label for="gr" data-t="gr"></label><select id="gr"></select></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="bar" style="justify-content:space-between;margin-bottom:10px">
+      <h2 style="margin:0" data-t="standings"></h2>
+      <button type="button" class="btn" id="copyDiscord" data-t="copyDiscord"></button>
+    </div>
+    <div class="tw"><table><thead><tr><th>#</th><th data-t="team"></th><th>Tag</th><th data-t="matches"></th><th>WWCD</th><th data-t="placePts"></th><th>Kills</th><th>Total</th></tr></thead><tbody id="stdBody"></tbody></table></div>
+  </div>
+
+  <div class="card">
+    <div class="bar" style="justify-content:space-between;margin-bottom:10px">
+      <h2 style="margin:0" data-t="matchTitle"></h2>
+      <select id="ma" style="width:auto;min-width:200px"></select>
+    </div>
+    <div class="tw"><table><thead><tr><th>#</th><th data-t="team"></th><th>Tag</th><th data-t="placePts"></th><th>Kills</th><th>Total</th></tr></thead><tbody id="maBody"></tbody></table></div>
+  </div>
+
+  <div class="card">
+    <h2 data-t="fraggers"></h2>
+    <div class="tw"><table><thead><tr><th>#</th><th>IGN</th><th data-t="team"></th><th>Kills</th><th data-t="matches"></th></tr></thead><tbody id="frBody"></tbody></table></div>
+  </div>
+
+  <div class="card" id="qualCard" style="display:none">
+    <h2 data-t="qualified"></h2>
+    <div class="tw"><table><thead><tr><th data-t="team"></th><th>Tag</th><th data-t="fromStage"></th></tr></thead><tbody id="qBody"></tbody></table></div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+(function(){
+  const C = window.PMMC_CONFIG;
+  const sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_PUBLISHABLE_KEY, {auth:{persistSession:false}});
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const T = {
+    fr:{regLink:"Inscription",ev:"Evenement",st:"Etape",gr:"Groupe",all:"Tous les groupes",standings:"Classement general",
+      copyDiscord:"Copier pour Discord",copied:"Copie !",team:"Equipe",matches:"Matchs",placePts:"Pts Place",
+      matchTitle:"Resultats par match",fraggers:"Top 10 Fraggers",qualified:"Equipes qualifiees",fromStage:"Etape",none:"Aucune donnee publiee."},
+    en:{regLink:"Register",ev:"Event",st:"Stage",gr:"Group",all:"All groups",standings:"Overall Standings",
+      copyDiscord:"Copy for Discord",copied:"Copied!",team:"Team",matches:"Matches",placePts:"Place Pts",
+      matchTitle:"Match Results",fraggers:"Top 10 Fraggers",qualified:"Qualified Teams",fromStage:"Stage",none:"No published data yet."}
+  };
+  let L = "fr", events = [], standingsRows = [];
+
+  function renderLang(){
+    document.documentElement.lang = L;
+    document.querySelectorAll("[data-t]").forEach(e => e.textContent = T[L][e.dataset.t]);
+    document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("on", b.dataset.l === L));
+  }
+  document.querySelectorAll(".lang button").forEach(b => b.onclick = () => { L = b.dataset.l; renderLang(); drawStandings(); });
+  renderLang();
+
+  async function boot(){
+    const { data } = await sb.rpc("pmmc_public_events");
+    events = data || [];
+    $("ev").innerHTML = events.map(e => `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join("");
+    await onEvent();
+  }
+
+  async function onEvent(){
+    const ev = events.find(x => x.id === $("ev").value);
+    const stgs = ev ? (ev.stages || []) : [];
+    $("st").innerHTML = stgs.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
+    await onStage();
+    await loadFraggers();
+    await loadQualified();
+  }
+
+  async function onStage(){
+    const st = $("st").value;
+    if (!st){ standingsRows = []; $("gr").innerHTML = ""; $("ma").innerHTML = ""; drawStandings(); $("maBody").innerHTML = ""; return; }
+    const [{ data: std }, { data: ms }] = await Promise.all([
+      sb.rpc("pmmc_public_standings", { p_stage: st }),
+      sb.rpc("pmmc_public_matches", { p_stage: st })
+    ]);
+    standingsRows = std || [];
+    const grps = new Map();
+    standingsRows.forEach(r => grps.set(r.group_id, r.group_name));
+    $("gr").innerHTML = `<option value="">${esc(T[L].all)}</option>` + [...grps.entries()].map(([id, n]) => `<option value="${esc(id)}">${esc(n)}</option>`).join("");
+    $("ma").innerHTML = (ms || []).map(m => `<option value="${esc(m.id)}">${esc(m.group_name)} · M${m.match_number}${m.map_name ? " (" + esc(m.map_name) + ")" : ""}</option>`).join("");
+    drawStandings();
+    await onMatch();
+  }
+
+  function filteredStandings(){
+    const g = $("gr").value;
+    return g ? standingsRows.filter(r => r.group_id === g) : standingsRows;
+  }
+
+  function drawStandings(){
+    const list = filteredStandings();
+    $("stdBody").innerHTML = list.map((r, i) => `<tr>
+      <td>${i + 1}</td><td>${esc(r.team_name)}</td><td>${esc(r.team_tag)}</td>
+      <td>${r.matches_played}</td><td>${r.wwcd}</td><td>${r.placement_pts}</td><td>${r.kills}</td><td class="pts">${r.total_pts}</td>
+    </tr>`).join("") || `<tr><td colspan="8" class="mut">${esc(T[L].none)}</td></tr>`;
+  }
+
+  async function onMatch(){
+    const mid = $("ma").value;
+    if (!mid){ $("maBody").innerHTML = `<tr><td colspan="6" class="mut">${esc(T[L].none)}</td></tr>`; return; }
+    const { data } = await sb.rpc("pmmc_public_match", { p_match: mid });
+    $("maBody").innerHTML = (data || []).map(r => `<tr>
+      <td>#${r.placement}</td><td>${esc(r.team_name)}</td><td>${esc(r.team_tag)}</td>
+      <td>${r.placement_pts}</td><td>${r.kills}</td><td class="pts">${r.total_pts}</td>
+    </tr>`).join("") || `<tr><td colspan="6" class="mut">${esc(T[L].none)}</td></tr>`;
+  }
+
+  async function loadFraggers(){
+    const ev = $("ev").value;
+    if (!ev){ $("frBody").innerHTML = ""; return; }
+    const { data } = await sb.rpc("pmmc_public_top_fraggers", { p_event: ev });
+    $("frBody").innerHTML = (data || []).map((f, i) => `<tr>
+      <td>${i + 1}</td><td>${esc(f.ign)}</td><td>[${esc(f.team_tag)}] ${esc(f.team_name)}</td>
+      <td class="pts">${f.kills}</td><td>${f.matches_played}</td>
+    </tr>`).join("") || `<tr><td colspan="5" class="mut">${esc(T[L].none)}</td></tr>`;
+  }
+
+  async function loadQualified(){
+    const ev = $("ev").value;
+    if (!ev){ $("qualCard").style.display = "none"; return; }
+    const { data } = await sb.rpc("pmmc_public_qualified", { p_final: ev });
+    const list = data || [];
+    $("qualCard").style.display = list.length ? "" : "none";
+    $("qBody").innerHTML = list.map(q => `<tr>
+      <td>${esc(q.team_name)}</td><td>${esc(q.team_tag)}</td><td><span class="pill">${esc(q.from_stage_name)}</span></td>
+    </tr>`).join("");
+  }
+
+  $("copyDiscord").onclick = async () => {
+    const list = filteredStandings();
+    if (!list.length) return;
+    const evName = ($("ev").selectedOptions[0] || {}).textContent || "PMMC";
+    const lines = [`**${evName}**`, "```", "#  TAG     TEAM                 WWCD  PLC  KIL  PTS"];
+    list.forEach((r, i) => {
+      lines.push(`${String(i + 1).padEnd(2)} ${r.team_tag.padEnd(7)} ${r.team_name.slice(0, 20).padEnd(20)} ${String(r.wwcd).padStart(4)}  ${String(r.placement_pts).padStart(3)}  ${String(r.kills).padStart(3)}  ${String(r.total_pts).padStart(3)}`);
+    });
+    lines.push("```");
+    await navigator.clipboard.writeText(lines.join("\n"));
+    const btn = $("copyDiscord"); btn.textContent = T[L].copied;
+    setTimeout(() => btn.textContent = T[L].copyDiscord, 2000);
+  };
+
+  $("ev").onchange = onEvent;
+  $("st").onchange = onStage;
+  $("gr").onchange = drawStandings;
+  $("ma").onchange = onMatch;
+  boot();
+})();
+</script>
+</body>
+</html>
