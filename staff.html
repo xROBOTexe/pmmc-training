@@ -315,7 +315,7 @@
       return `<tr>
         <td>${first ? esc(r.team_name) : ""}</td><td>${first ? esc(r.team_tag) : ""}</td>
         <td>${first ? `<span class="pill ${esc(r.status)}">${esc(ST_LABEL[r.status] || r.status)}</span>` : ""}</td>
-        <td>${r.slot === 5 ? "Remplacant" : "J" + r.slot}</td><td>${esc(r.ign)}</td><td>${esc(r.uid)}</td>
+        <td>${r.slot >= 5 ? "Remplacant " + (r.slot - 4) : "J" + r.slot}</td><td>${esc(r.ign)}</td><td>${esc(r.uid)}</td>
         <td>${first ? new Date(r.registered_at).toLocaleString("fr-FR") : ""}</td><td>${acts}</td>
       </tr>`;
     }).join("") || `<tr><td colspan="8" class="mut">Aucune inscription.</td></tr>`;

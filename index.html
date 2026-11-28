@@ -66,7 +66,7 @@
   const C = window.PMMC_CONFIG;
   const T = {
     fr:{team:"Equipe",event:"Training",teamName:"Nom de l'equipe",teamTag:"Tag (2 a 6 lettres/chiffres)",
-      player:"Joueur",sub:"Remplacant (optionnel)",ign:"Pseudo en jeu (IGN)",uid:"UID du jeu (chiffres)",
+      player:"Joueur",sub:"Remplacant",opt:"(optionnel)",ign:"Pseudo en jeu (IGN)",uid:"UID du jeu (chiffres)",
       adults:"Je confirme que tous les joueurs ont 18 ans ou plus.",
       consent:"J'accepte que ces informations (nom d'equipe, tag, pseudos et UID) soient enregistrees pour organiser les Trainings PMMC.",
       submit:"Inscrire l'equipe",sending:"Envoi...",
@@ -75,10 +75,10 @@
       ok:"Inscription recue, en attente de validation par l'organisation / Registration received, waiting for organiser approval",
       EVENT_CLOSED:"Ce Training est ferme.",EVENT_FULL:"Ce Training est complet.",NOT_ADULT:"Tous les joueurs doivent avoir 18 ans ou plus.",
       TEAM_TAKEN:"Ce nom d'equipe ou ce tag est deja inscrit.",UID_TAKEN:"Cet UID est deja inscrit : ",DUP_UID_IN_FORM:"Le meme UID est utilise deux fois.",
-      BAD_PLAYER:"Verifiez le joueur ",BAD_TEAM:"Verifiez le nom et le tag de l'equipe.",BAD_PLAYERS:"Il faut 4 joueurs (plus 1 remplacant optionnel).",
-      fill:"Remplissez le nom d'equipe, le tag et les 4 joueurs (IGN + UID de 5 a 12 chiffres).",tick:"Cochez les deux cases.",generic:"Erreur. Reessayez dans un instant."},
+      BAD_PLAYER:"Verifiez le joueur ",BAD_TEAM:"Verifiez le nom et le tag de l'equipe.",BAD_PLAYERS:"Il faut 4 joueurs (plus jusqu'a 2 remplacants optionnels).",
+      fill:"Remplissez le nom d'equipe, le tag et les 4 titulaires (IGN + UID de 5 a 12 chiffres). Si un remplacant est saisi, IGN et UID sont requis.",tick:"Cochez les deux cases.",generic:"Erreur. Reessayez dans un instant."},
     en:{team:"Team",event:"Training",teamName:"Team name",teamTag:"Tag (2 to 6 letters/digits)",
-      player:"Player",sub:"Substitute (optional)",ign:"In-game name (IGN)",uid:"Game UID (digits)",
+      player:"Player",sub:"Substitute",opt:"(optional)",ign:"In-game name (IGN)",uid:"Game UID (digits)",
       adults:"I confirm all players are 18 or older.",
       consent:"I agree that this information (team name, tag, in-game names and UIDs) is stored to run PMMC Trainings.",
       submit:"Register team",sending:"Sending...",
@@ -87,16 +87,16 @@
       ok:"Inscription recue, en attente de validation par l'organisation / Registration received, waiting for organiser approval",
       EVENT_CLOSED:"This Training is closed.",EVENT_FULL:"This Training is full.",NOT_ADULT:"All players must be 18 or older.",
       TEAM_TAKEN:"This team name or tag is already registered.",UID_TAKEN:"This UID is already registered: ",DUP_UID_IN_FORM:"The same UID is used twice.",
-      BAD_PLAYER:"Check player ",BAD_TEAM:"Check the team name and tag.",BAD_PLAYERS:"You need 4 players (plus 1 optional substitute).",
-      fill:"Fill in team name, tag and the 4 players (IGN + UID of 5 to 12 digits).",tick:"Tick both boxes.",generic:"Error. Try again in a moment."}
+      BAD_PLAYER:"Check player ",BAD_TEAM:"Check the team name and tag.",BAD_PLAYERS:"You need 4 players (plus up to 2 optional substitutes).",
+      fill:"Fill in team name, tag and the 4 starters (IGN + UID of 5 to 12 digits). If a substitute is filled, both IGN and UID are required.",tick:"Tick both boxes.",generic:"Error. Try again in a moment."}
   };
   let L = "fr";
   const $ = id => document.getElementById(id);
   const sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_PUBLISHABLE_KEY, {auth:{persistSession:false}});
 
-  // player inputs
+  // player inputs (4 starters + 2 optional subs)
   const P = $("players");
-  for (let i=1;i<=5;i++){
+  for (let i=1;i<=6;i++){
     P.insertAdjacentHTML("beforeend",
       `<h2 style="margin-top:${i>1?16:0}px" data-p="${i}"></h2><div class="row">
        <div><label data-t="ign"></label><input id="ign${i}" maxlength="20"></div>
@@ -106,7 +106,10 @@
   function render(){
     document.documentElement.lang = L;
     document.querySelectorAll("[data-t]").forEach(e => e.textContent = T[L][e.dataset.t]);
-    document.querySelectorAll("[data-p]").forEach(e => e.textContent = e.dataset.p==="5" ? T[L].sub : `${T[L].player} ${e.dataset.p}`);
+    document.querySelectorAll("[data-p]").forEach(e => {
+      const n = Number(e.dataset.p);
+      e.textContent = n >= 5 ? `${T[L].sub} ${n - 4} ${T[L].opt}` : `${T[L].player} ${n}`;
+    });
     $("notice").textContent = T[L].notice + (C.CONTACT_EMAIL || "");
     document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("on", b.dataset.l===L));
   }
@@ -129,9 +132,9 @@
     if ($("website").value) return; // bot
     const team = $("team").value.trim(), tag = $("tag").value.trim();
     const players = [];
-    for (let i=1;i<=5;i++){
+    for (let i=1;i<=6;i++){
       const ign = $("ign"+i).value.trim(), uid = $("uid"+i).value.trim();
-      if (i===5 && !ign && !uid) continue;
+      if (i>=5 && !ign && !uid) continue;
       if (ign.length<2 || !/^[0-9]{5,12}$/.test(uid)) return show("err", T[L].fill);
       players.push({ign, uid});
     }

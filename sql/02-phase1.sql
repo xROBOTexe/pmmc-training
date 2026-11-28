@@ -72,7 +72,94 @@ do $$ begin
       check (status in ('pending', 'approved', 'rejected', 'waitlist'));
   end if;
 end $$;
--- Note: status default 'pending' ensures public.register_training inserts new teams as 'pending' without altering its return type.
+-- Note: status default 'pending' ensures public.register_training inserts new teams as 'pending'.
+
+-- 4b. Allow up to 6 players (4 starters + 2 optional subs) in pmmc.players & public.register_training
+do $$
+declare c record;
+begin
+  for c in
+    select conname from pg_constraint
+    where conrelid = 'pmmc.players'::regclass and contype = 'c'
+      and pg_get_constraintdef(oid) ilike '%slot%'
+  loop
+    execute format('alter table pmmc.players drop constraint %I', c.conname);
+  end loop;
+  alter table pmmc.players add constraint players_slot_check check (slot between 1 and 6);
+end $$;
+
+drop function if exists public.register_training(text, text, text, jsonb, boolean, text);
+create or replace function public.register_training(
+  p_event text, p_team text, p_tag text, p_players jsonb, p_adults boolean, p_notice text
+) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_open boolean; v_max int; v_cnt int; v_reg uuid;
+  v_team text := trim(coalesce(p_team, ''));
+  v_tag  text := upper(trim(coalesce(p_tag, '')));
+  v_n    int  := coalesce(jsonb_array_length(p_players), 0);
+  v_uids text[] := '{}';
+  v_i    int;
+  v_p    jsonb;
+  v_ign  text;
+  v_uid  text;
+begin
+  select (is_open and registration_open), max_teams into v_open, v_max from pmmc.events where id = p_event;
+  if v_open is null or not v_open then raise exception 'EVENT_CLOSED'; end if;
+  if not coalesce(p_adults, false) then raise exception 'NOT_ADULT'; end if;
+  if char_length(v_team) not between 2 and 30 or v_tag !~ '^[A-Z0-9]{2,6}$' then raise exception 'BAD_TEAM'; end if;
+  if v_n not between 4 and 6 then raise exception 'BAD_PLAYERS'; end if;
+
+  select count(*) into v_cnt from pmmc.registrations where event_id = p_event and status in ('pending', 'approved');
+  if v_cnt >= v_max then raise exception 'EVENT_FULL'; end if;
+
+  if exists (
+    select 1 from pmmc.registrations
+    where event_id = p_event and status <> 'rejected'
+      and (lower(team_name) = lower(v_team) or upper(team_tag) = v_tag)
+  ) then
+    raise exception 'TEAM_TAKEN';
+  end if;
+
+  for v_i in 0..(v_n - 1) loop
+    v_p := p_players -> v_i;
+    v_ign := trim(coalesce(v_p ->> 'ign', ''));
+    v_uid := trim(coalesce(v_p ->> 'uid', ''));
+    if char_length(v_ign) not between 2 and 20 or v_uid !~ '^[0-9]{5,12}$' then
+      raise exception 'BAD_PLAYER:%', (v_i + 1);
+    end if;
+    if v_uid = any(v_uids) then raise exception 'DUP_UID_IN_FORM'; end if;
+    if exists (
+      select 1 from pmmc.players pl
+      join pmmc.registrations r on r.id = pl.registration_id
+      where r.event_id = p_event and r.status <> 'rejected' and pl.uid = v_uid
+    ) then
+      raise exception 'UID_TAKEN:%', v_uid;
+    end if;
+    v_uids := array_append(v_uids, v_uid);
+  end loop;
+
+  insert into pmmc.registrations (event_id, team_name, team_tag, status)
+  values (p_event, v_team, v_tag, 'pending')
+  returning id into v_reg;
+
+  for v_i in 0..(v_n - 1) loop
+    v_p := p_players -> v_i;
+    insert into pmmc.players (registration_id, slot, ign, uid)
+    values (v_reg, v_i + 1, trim(v_p ->> 'ign'), trim(v_p ->> 'uid'));
+  end loop;
+
+  begin
+    insert into pmmc.consent_log (registration_id, notice_version, confirmed_adults)
+    values (v_reg, coalesce(p_notice, ''), true);
+  exception when undefined_table or undefined_column then null;
+  end;
+
+  return v_reg;
+end $$;
+
+revoke all on function public.register_training(text, text, text, jsonb, boolean, text) from public;
+grant execute on function public.register_training(text, text, text, jsonb, boolean, text) to anon, authenticated;
 
 -- 5. Groups & group_teams (unique per stage)
 create table if not exists pmmc.groups (
