@@ -169,8 +169,8 @@ begin
   values (p_final, v_src.team_name, v_src.team_tag, 'approved')
   returning id into v_new;
 
-  insert into pmmc.players (registration_id, slot, ign, uid)
-  select v_new, slot, ign, uid from pmmc.players where registration_id = p_src_reg;
+  insert into pmmc.players (registration_id, event_id, slot, ign, uid)
+  select v_new, p_final, slot, ign, uid from pmmc.players where registration_id = p_src_reg;
 
   return v_new;
 end $$;

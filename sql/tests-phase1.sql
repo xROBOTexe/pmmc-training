@@ -53,8 +53,8 @@ begin
     (v_r1, v_trn, 'Alpha', 'ALP', 'approved'),
     (v_r2, v_trn, 'Bravo', 'BRV', 'approved'),
     (v_r3, v_trn, 'Charlie', 'CHR', 'pending');
-  insert into pmmc.players (registration_id, slot, ign, uid) values
-    (v_r1, 1, 'Alpha1', '510000001');
+  insert into pmmc.players (registration_id, event_id, slot, ign, uid) values
+    (v_r1, v_trn, 1, 'Alpha1', '510000001');
 
   -- 4. Draw only uses approved teams (2 approved -> 1 group of 2, pending team excluded)
   set local role authenticated;

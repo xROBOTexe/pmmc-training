@@ -153,8 +153,8 @@ begin
 
   for v_i in 0..(v_n - 1) loop
     v_p := p_players -> v_i;
-    insert into pmmc.players (registration_id, slot, ign, uid)
-    values (v_reg, v_i + 1, trim(v_p ->> 'ign'), trim(v_p ->> 'uid'));
+    insert into pmmc.players (registration_id, event_id, slot, ign, uid)
+    values (v_reg, p_event, v_i + 1, trim(v_p ->> 'ign'), trim(v_p ->> 'uid'));
   end loop;
 
   begin

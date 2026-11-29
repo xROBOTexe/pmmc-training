@@ -43,8 +43,8 @@ begin
     returning id into v_r;
     v_regs := array_append(v_regs, v_r);
     for v_j in 1..4 loop
-      insert into pmmc.players (registration_id, slot, ign, uid)
-      values (v_r, v_j, 'P_' || v_i || '_' || v_j, '700' || lpad(v_i::text, 2, '0') || v_j)
+      insert into pmmc.players (registration_id, event_id, slot, ign, uid)
+      values (v_r, v_trn, v_j, 'P_' || v_i || '_' || v_j, '700' || lpad(v_i::text, 2, '0') || v_j)
       returning id into v_p;
       if v_j = 1 then v_pids := array_append(v_pids, v_p); end if;
     end loop;
@@ -134,11 +134,11 @@ begin
   reset role;
   insert into pmmc.registrations (event_id, team_name, team_tag, status)
   values (v_trn, 'T01 Renamed', 'CLN', 'approved') returning id into v_r_clone;
-  insert into pmmc.players (registration_id, slot, ign, uid) values
-    (v_r_clone, 1, 'Clone1', '700011'),
-    (v_r_clone, 2, 'Clone2', '700012'),
-    (v_r_clone, 3, 'Clone3', '700013'),
-    (v_r_clone, 4, 'Clone4', '799999');
+  insert into pmmc.players (registration_id, event_id, slot, ign, uid) values
+    (v_r_clone, v_trn, 1, 'Clone1', '700011'),
+    (v_r_clone, v_trn, 2, 'Clone2', '700012'),
+    (v_r_clone, v_trn, 3, 'Clone3', '700013'),
+    (v_r_clone, v_trn, 4, 'Clone4', '799999');
 
   -- Put T01, T02, T03, CLN, T05..T16 into Week 2 group (16 teams)
   set local role authenticated;
