@@ -359,14 +359,15 @@
       }
       m = line.match(/^(?:name\s+in\s+game|ign)\s*:\s*(.+)$/i);
       if (m && slot >= 1 && slot <= 6) {
-        const ign = cleanVal(m[1]);
+        const ign = cleanVal(m[1].split("|")[0]);
         if (ign) data.ign[slot] = ign;
         continue;
       }
       m = line.match(/^(?:uid|id\s+in\s+game)\s*:\s*(.+)$/i);
       if (m && slot >= 1 && slot <= 6) {
-        const uid = cleanVal(m[1]).replace(/\s+/g, "");
-        if (uid) data.uid[slot] = uid;
+        const rawUid = cleanVal(m[1].split("|")[0]);
+        const uidM = rawUid.match(/\d{5,12}/);
+        if (uidM) data.uid[slot] = uidM[0];
       }
     }
     return data;
