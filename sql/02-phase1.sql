@@ -107,7 +107,7 @@ begin
   select (is_open and registration_open), max_teams into v_open, v_max from pmmc.events where id = p_event;
   if v_open is null or not v_open then raise exception 'EVENT_CLOSED'; end if;
   if not coalesce(p_adults, false) then raise exception 'NOT_ADULT'; end if;
-  if char_length(v_team) not between 2 and 30 or v_tag !~ '^[A-Z0-9]{2,6}$' then raise exception 'BAD_TEAM'; end if;
+  if char_length(v_team) not between 2 and 30 or char_length(v_tag) not between 2 and 6 or v_tag ~ '[[:space:]<>]' then raise exception 'BAD_TEAM'; end if;
   if v_n not between 4 and 6 then raise exception 'BAD_PLAYERS'; end if;
 
   select count(*) into v_cnt from pmmc.registrations where event_id = p_event and status in ('pending', 'approved');
