@@ -377,7 +377,7 @@ label {
   color: var(--mut);
   margin: 10px 0 5px;
 }
-input, select {
+input, select, textarea {
   width: 100%;
   min-height: 44px;
   padding: 10px 12px;
@@ -385,9 +385,12 @@ input, select {
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   color: var(--txt);
+  font-family: inherit;
   font-size: 15px;
   transition: border-color var(--t-fast), box-shadow var(--t-fast);
 }
+textarea { min-height: 150px; resize: vertical; font-size: 13px; line-height: 1.45; }
+.paste-box { margin-bottom: 14px; padding: 12px; border-radius: 12px; border: 1px solid var(--line-gold); background: rgba(8, 11, 17, 0.85); }
 select {
   appearance: none;
   padding-right: 34px;

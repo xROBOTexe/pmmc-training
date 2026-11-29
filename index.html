@@ -79,6 +79,18 @@
         <span class="preview-label" data-t="livePlate"></span>
         <div class="preview-plate"><span id="prevName">TEAM NAME</span><span class="preview-tag" id="prevTag">TAG</span></div>
       </div>
+      <div class="bar" style="margin-bottom:12px">
+        <button type="button" id="togglePaste" data-t="pasteBtn"></button>
+        <button type="button" id="copyTpl" data-t="copyTpl"></button>
+      </div>
+      <div class="paste-box hide" id="pasteBox">
+        <label for="pasteTxt" data-t="pasteLabel"></label>
+        <textarea id="pasteTxt" spellcheck="false" placeholder="TEAM REGISTRATION - PMCI&#10;Team Name: Atlas Wolves&#10;Team Tag: AW1&#10;1. Captain: AW_Lead&#10;UID: 5100000001&#10;..."></textarea>
+        <div class="bar" style="margin-top:10px;justify-content:flex-end">
+          <button type="button" id="closePaste" data-t="close"></button>
+          <button type="button" class="pri" id="applyPaste" data-t="fillBtn"></button>
+        </div>
+      </div>
       <label for="event" data-t="event"></label>
       <select id="event" required></select>
       <div class="row two">
@@ -157,6 +169,11 @@
       resultsLink:"Resultats",st1:"Equipe",st2:"Titulaires 1-4",st3:"Remplacants",st4:"Validation",
       ey1:"Etape 01 · Identite",ey2:"Etape 02 · Titulaires",ey3:"Etape 03 · Reserve",ey4:"Etape 04 · Confirmation",
       livePlate:"Affichage Lobby",optTag:"Optionnel",next:"Suivant",back:"Retour",skip:"Passer",
+      pasteBtn:"Coller la fiche d'equipe",copyTpl:"Copier le modele vierge",copiedTpl:"Modele copie !",
+      pasteLabel:"Collez votre fiche TEAM REGISTRATION - PMCI (seuls Nom, Tag, IGN et UID sont conserves)",
+      close:"Fermer",fillBtn:"Remplir le formulaire",
+      pasteOk:"Fiche importee ! Verifiez le resume puis cochez les deux cases.",
+      pastePartial:"Fiche importee partiellement. Verifiez les champs manquants.",
       team:"Equipe",event:"Training / Tournoi",teamName:"Nom de l'equipe",teamTag:"Tag (2 a 6 lettres/chiffres)",
       player:"Joueur",sub:"Remplacant",opt:"(optionnel)",ign:"Pseudo en jeu (IGN)",uid:"UID du jeu (chiffres)",
       adults:"Je confirme que tous les joueurs ont 18 ans ou plus.",
@@ -176,6 +193,11 @@
       resultsLink:"Results",st1:"Team",st2:"Starters 1-4",st3:"Substitutes",st4:"Confirm",
       ey1:"Step 01 · Identity",ey2:"Step 02 · Starters",ey3:"Step 03 · Reserve",ey4:"Step 04 · Confirmation",
       livePlate:"Lobby Plate",optTag:"Optional",next:"Next",back:"Back",skip:"Skip",
+      pasteBtn:"Paste team sheet",copyTpl:"Copy blank template",copiedTpl:"Template copied!",
+      pasteLabel:"Paste your TEAM REGISTRATION - PMCI sheet (only Team Name, Tag, IGNs and UIDs are kept)",
+      close:"Close",fillBtn:"Fill the form",
+      pasteOk:"Sheet imported! Review the summary and tick both boxes.",
+      pastePartial:"Sheet partially imported. Check the missing fields.",
       team:"Team",event:"Training / Tournament",teamName:"Team name",teamTag:"Tag (2 to 6 letters/digits)",
       player:"Player",sub:"Substitute",opt:"(optional)",ign:"In-game name (IGN)",uid:"Game UID (digits)",
       adults:"I confirm all players are 18 or older.",
@@ -297,6 +319,79 @@
   document.querySelectorAll("[data-prev]").forEach(b => b.onclick = () => goStep(Number(b.dataset.prev) - 1));
   document.querySelectorAll(".progress-step").forEach(li => li.onclick = () => { const n = Number(li.dataset.s); if (n <= maxStep) goStep(n); });
   $("skipBtn").onclick = () => { [5,6].forEach(i => { $("ign"+i).value=""; $("uid"+i).value=""; }); goStep(4); };
+
+  const BLANK_TPL = [
+    "TEAM REGISTRATION - PMCI", "",
+    "Team Name: [Team Name]", "Team Tag: [Tag]", "Display Name: [TEAM NAME | Tag]", "",
+    "STARTING LINEUP (4/4)", "",
+    "1. Captain: [Player 1 IGN]", "UID: [Player 1 UID]", "",
+    "2. Player 2: [Player 2 IGN]", "UID: [Player 2 UID]", "",
+    "3. Player 3: [Player 3 IGN]", "UID: [Player 3 UID]", "",
+    "4. Player 4: [Player 4 IGN]", "UID: [Player 4 UID]", "",
+    "SUBSTITUTES (2/2)", "",
+    "5. Sub 1: [Sub 1 IGN]", "UID: [Sub 1 UID]", "",
+    "6. Sub 2: [Sub 2 IGN]", "UID: [Sub 2 UID]"
+  ].join("\n");
+
+  const cleanVal = s => {
+    const v = (s || "").trim();
+    return (!v || /^(\[.*\]|<.*>|-|—|n\/?a|none)$/i.test(v)) ? "" : v;
+  };
+
+  function parseTeamSheet(raw){
+    let slot = 0;
+    const data = { team: "", tag: "", ign: {}, uid: {} };
+    for (const rawLine of String(raw || "").split(/\r?\n/)) {
+      const line = rawLine.trim();
+      if (!line) continue;
+      let m = line.match(/^team\s*name\s*:\s*(.+)$/i);
+      if (m) { data.team = cleanVal(m[1]); continue; }
+      m = line.match(/^team\s*tag\s*:\s*(.+)$/i);
+      if (m) { data.tag = cleanVal(m[1]).replace(/[\[\]]/g, "").toUpperCase(); continue; }
+      m = line.match(/^(?:1\s*[.)]\s*captain|([2-4])\s*[.)]\s*player\s*[2-4]|5\s*[.)]\s*sub\s*1|6\s*[.)]\s*sub\s*2)\s*:\s*(.*)$/i);
+      if (m) {
+        if (/captain/i.test(line)) slot = 1;
+        else if (/sub\s*1/i.test(line)) slot = 5;
+        else if (/sub\s*2/i.test(line)) slot = 6;
+        else slot = Number(m[1]);
+        const ign = cleanVal(m[2]);
+        if (ign) data.ign[slot] = ign;
+        continue;
+      }
+      m = line.match(/^uid\s*:\s*(.+)$/i);
+      if (m && slot >= 1 && slot <= 6) {
+        const uid = cleanVal(m[1]).replace(/\s+/g, "");
+        if (uid) data.uid[slot] = uid;
+      }
+    }
+    return data;
+  }
+
+  $("togglePaste").onclick = () => $("pasteBox").classList.toggle("hide");
+  $("closePaste").onclick = () => $("pasteBox").classList.add("hide");
+  $("copyTpl").onclick = async () => {
+    await navigator.clipboard.writeText(BLANK_TPL);
+    const b = $("copyTpl"); b.textContent = T[L].copiedTpl;
+    setTimeout(() => b.textContent = T[L].copyTpl, 2000);
+  };
+  $("applyPaste").onclick = () => {
+    const parsed = parseTeamSheet($("pasteTxt").value);
+    if (parsed.team) $("team").value = parsed.team.slice(0, 30);
+    if (parsed.tag) $("tag").value = parsed.tag.slice(0, 6);
+    for (let i = 1; i <= 6; i++) {
+      if (parsed.ign[i]) $("ign" + i).value = parsed.ign[i].slice(0, 20);
+      if (parsed.uid[i]) $("uid" + i).value = parsed.uid[i].slice(0, 12);
+    }
+    updatePlate();
+    $("pasteBox").classList.add("hide");
+    if (checkStep(1) && checkStep(2) && checkStep(3)) {
+      maxStep = 4; goStep(4); show("ok", T[L].pasteOk);
+    } else if (!checkStep(1)) {
+      goStep(1); show("err", T[L].pastePartial);
+    } else {
+      maxStep = Math.max(maxStep, 2); goStep(2); show("err", T[L].pastePartial);
+    }
+  };
 
   render();
 
