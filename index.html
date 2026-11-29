@@ -346,16 +346,24 @@
       if (!line) continue;
       let m = line.match(/^team\s*name\s*:\s*(.+)$/i);
       if (m) { data.team = cleanVal(m[1]); continue; }
-      m = line.match(/^team\s*tag\s*:\s*(.+)$/i);
+      m = line.match(/^(?:team\s*)?tag\s*:\s*(.+)$/i);
       if (m) { data.tag = cleanVal(m[1]).replace(/[\[\]]/g, "").toUpperCase(); continue; }
-      m = line.match(/^([1-6])\s*[.)]\s*(?:captain|player\s*[1-4]|sub\s*[12])(?:\s*\([^)]*\))?\s*:\s*(.*)$/i);
+      m = line.match(/^player\s*([1-6])$/i);
+      if (m) { slot = Number(m[1]); continue; }
+      m = line.match(/^([1-6])\s*[.)]\s*(?:captain|player\s*[1-6]|sub\s*[12])(?:\s*\([^)]*\))?\s*:\s*(.*)$/i);
       if (m) {
         slot = Number(m[1]);
         const ign = cleanVal(m[2]);
         if (ign) data.ign[slot] = ign;
         continue;
       }
-      m = line.match(/^uid\s*:\s*(.+)$/i);
+      m = line.match(/^(?:name\s+in\s+game|ign)\s*:\s*(.+)$/i);
+      if (m && slot >= 1 && slot <= 6) {
+        const ign = cleanVal(m[1]);
+        if (ign) data.ign[slot] = ign;
+        continue;
+      }
+      m = line.match(/^(?:uid|id\s+in\s+game)\s*:\s*(.+)$/i);
       if (m && slot >= 1 && slot <= 6) {
         const uid = cleanVal(m[1]).replace(/\s+/g, "");
         if (uid) data.uid[slot] = uid;
