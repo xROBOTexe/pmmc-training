@@ -420,8 +420,9 @@
       p_adults: true, p_notice: C.NOTICE_VERSION });
     $("go").disabled = false; $("go").textContent = T[L].submit;
     if (!error){ show("ok", T[L].ok); $("f").reset(); updatePlate(); maxStep = 1; goStep(1); show("ok", T[L].ok); return; }
-    const [code, extra] = String(error.message || "").split(":");
-    show("err", T[L][code] ? T[L][code] + (extra || "") : T[L].generic);
+    const rawErr = String(error.message || "");
+    const [code, extra] = rawErr.split(":");
+    show("err", T[L][code] ? T[L][code] + (extra || "") : (T[L].generic + (rawErr ? " (" + rawErr + ")" : "")));
   };
 })();
 </script>
