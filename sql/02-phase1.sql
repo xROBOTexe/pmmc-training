@@ -74,7 +74,7 @@ do $$ begin
 end $$;
 -- Note: status default 'pending' ensures public.register_training inserts new teams as 'pending'.
 
--- 4b. Allow up to 6 players (4 starters + 2 optional subs) in pmmc.players & public.register_training
+-- 4b. Allow up to 6 players (4 starters + 2 optional subs) and Unicode clan tags/IGNs
 do $$
 declare c record;
 begin
@@ -86,6 +86,14 @@ begin
     execute format('alter table pmmc.players drop constraint %I', c.conname);
   end loop;
   alter table pmmc.players add constraint players_slot_check check (slot between 1 and 6);
+
+  for c in
+    select conname from pg_constraint
+    where conrelid = 'pmmc.registrations'::regclass and contype = 'c'
+      and pg_get_constraintdef(oid) ilike '%team_tag%'
+  loop
+    execute format('alter table pmmc.registrations drop constraint %I', c.conname);
+  end loop;
 end $$;
 
 drop function if exists public.register_training(text, text, text, jsonb, boolean, text);
