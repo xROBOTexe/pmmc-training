@@ -3,6 +3,7 @@ begin;
 do $$
 declare
   v_admin uuid := gen_random_uuid(); v_c1 uuid := gen_random_uuid(); v_c2 uuid := gen_random_uuid(); v_c3 uuid := gen_random_uuid();
+  v_c4 uuid := gen_random_uuid();
   v_ev text; v_tour text; v_t1 uuid; v_r1 uuid; v_r2 uuid; v_r3 uuid; v_d jsonb; v_lock timestamptz; v_ok boolean;
   v_roster jsonb := '[{"ign":"Alpha1","uid":"81000001"},{"ign":"Alpha2","uid":"81000002"},{"ign":"Alpha3","uid":"81000003"},{"ign":"Alpha4","uid":"81000004"}]';
   v_roster2 jsonb := '[{"ign":"Bravo1","uid":"82000001"},{"ign":"Bravo2","uid":"82000002"},{"ign":"Bravo3","uid":"82000003"},{"ign":"Bravo4","uid":"82000004"},{"ign":"Bravo5","uid":"82000005"}]';
@@ -44,6 +45,36 @@ begin
   perform public.staff_set_event_schedule(v_ev, now() + interval '1 hour', now() - interval '10 minutes', now() + interval '30 minutes');
   begin perform public.staff_set_event_schedule(v_ev, now(), now() + interval '1 hour', now()); raise exception 'TEST_FAIL bad schedule';
   exception when others then assert sqlerrm like '%BAD_CHECKIN%', sqlerrm; end;
+
+  -- 3b. New accounts are PENDING: no captain access until staff validates
+  perform set_config('request.jwt.claim.sub', v_c1::text, true);
+  begin perform public.captain_dashboard(); raise exception 'TEST_FAIL pending captain dashboard';
+  exception when others then assert sqlerrm like '%NOT_CAPTAIN%', sqlerrm; end;
+  begin perform public.captain_save_team('Alpha', 'ALP', v_roster, 'all_adults'); raise exception 'TEST_FAIL pending captain save';
+  exception when others then assert sqlerrm like '%NOT_CAPTAIN%', sqlerrm; end;
+  begin perform public.staff_approve_captain(v_c1); raise exception 'TEST_FAIL captain self-approve';
+  exception when others then assert sqlerrm like '%NOT_STAFF%', sqlerrm; end;
+  set local role anon;
+  begin perform public.staff_list_pending_captains(); raise exception 'TEST_FAIL anon pending list';
+  exception when insufficient_privilege then null; end;
+  begin perform public.svc_captain_status('91000001'); raise exception 'TEST_FAIL anon status';
+  exception when insufficient_privilege then null; end;
+  set local role service_role;
+  assert public.svc_captain_status('91000001') = 'pending', 'new account pending';
+  assert public.svc_captain_status('99999999') is null, 'unknown uid has no status';
+  set local role authenticated;
+  perform set_config('request.jwt.claim.sub', v_admin::text, true);
+  assert (select count(*) from public.staff_list_pending_captains() where user_id in (v_c1, v_c2)) = 2, 'staff sees pending accounts';
+  perform public.staff_approve_captain(v_c1);
+  perform public.staff_approve_captain(v_c2);
+  begin perform public.staff_approve_captain(v_c1); raise exception 'TEST_FAIL approve twice';
+  exception when others then assert sqlerrm like '%NOT_PENDING%', sqlerrm; end;
+  assert (select count(*) from public.staff_list_pending_captains() where user_id in (v_c1, v_c2)) = 0, 'approved accounts leave the pending list';
+  assert (select approved_at is not null from public.staff_find_captains('capone')), 'staff search shows approval';
+  set local role service_role;
+  assert public.svc_captain_status('91000001') = 'active', 'approved account active';
+  set local role authenticated;
+  perform set_config('request.jwt.claim.sub', v_admin::text, true);
 
   -- 4. Non-captain (staff) cannot use captain functions; anon cannot either
   begin perform public.captain_dashboard(); raise exception 'TEST_FAIL staff as captain';
@@ -110,6 +141,8 @@ begin
   set local role service_role;
   perform public.svc_captain_create(v_c3, '93000003', 'CapThree', 'capthree');
   set local role authenticated;
+  perform set_config('request.jwt.claim.sub', v_admin::text, true);
+  perform public.staff_approve_captain(v_c3);
   perform set_config('request.jwt.claim.sub', v_c3::text, true);
   perform public.captain_save_team('Charlie', 'CHR', '[{"ign":"C1","uid":"83000001"},{"ign":"C2","uid":"83000002"},{"ign":"C3","uid":"83000003"},{"ign":"C4","uid":"83000004"}]', 'all_adults');
   begin perform public.captain_register(v_ev, 'n1'); raise exception 'TEST_FAIL full';
@@ -171,6 +204,25 @@ begin
   assert (select count(*) from public.staff_find_captains('captwo') where archived_at is not null) = 1, 'staff still sees archived captain';
   reset role;
   assert (select count(*) from pmmc.registrations where team_id = (select id from pmmc.teams where captain_id = v_c2)) >= 1, 'archived captain registrations kept';
+
+  -- 15. Refuse a pending sign-up = archive with reason 'refused'; ID freed; restore brings it back as pending
+  set local role service_role;
+  perform public.svc_captain_create(v_c4, '94000004', 'CapFour', 'capfour');
+  begin perform public.svc_captain_refuse(v_c1, v_admin); raise exception 'TEST_FAIL refuse approved';
+  exception when others then assert sqlerrm like '%NOT_PENDING%', sqlerrm; end;
+  assert public.svc_captain_refuse(v_c4, v_admin) = '94000004', 'refuse returns uid';
+  assert not public.svc_uid_taken('94000004'), 'refused uid is free';
+  assert public.svc_captain_status('94000004') is null, 'refused account cannot log in';
+  begin perform public.svc_captain_refuse(v_c4, v_admin); raise exception 'TEST_FAIL refuse twice';
+  exception when others then assert sqlerrm like '%NOT_PENDING%', sqlerrm; end;
+  reset role;
+  assert (select archive_reason = 'refused' and archived_at is not null from pmmc.captains where user_id = v_c4), 'refused row kept';
+  set local role authenticated;
+  perform set_config('request.jwt.claim.sub', v_admin::text, true);
+  assert (select archive_reason from public.staff_find_captains('capfour')) = 'refused', 'staff sees refused';
+  set local role service_role;
+  assert public.svc_captain_restore(v_c4) = '94000004', 'restore refused';
+  assert public.svc_captain_status('94000004') = 'pending', 'restored refused account is pending again';
 
   raise notice 'ALL CAPTAIN TESTS PASSED';
 end $$;

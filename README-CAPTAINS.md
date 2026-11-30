@@ -5,10 +5,12 @@ puis s'inscrivent a chaque Training en **un clic**. Page joueurs : `captain.html
 
 ## 1. Base de donnees (Supabase > SQL Editor)
 1. Executez `sql/check-security.sql` : la derniere ligne indique quels fichiers sont deja appliques
-   (`file_02_latest`, `file_03_latest`, `file_04_applied`, `file_05_applied`).
+   (`file_02_latest`, `file_03_latest`, `file_04_applied`, `file_05_applied`, `file_06_latest`).
 2. Executez dans l'ordre ceux qui sont a `false` : `02-phase1.sql`, `03-phase2.sql`, `04-phase3-and-4.sql`.
 3. Executez `sql/05-hardening.sql` (anti-spam des inscriptions + correction des qualifications PMCI).
-4. Executez `sql/06-captains.sql`.
+4. Executez `sql/06-captains.sql` (re-executable : relancez-le apres chaque mise a jour du fichier).
+   Les comptes capitaines deja existants au moment ou la validation staff est ajoutee restent valides ;
+   tous les nouveaux comptes attendent la validation.
 5. (Recommande) Executez les tests, ils annulent tout a la fin (ROLLBACK) :
    `tests-phase1.sql`, `tests-phase2.sql`, `tests-captains.sql` -> chacun doit afficher `ALL ... TESTS PASSED`.
 6. Re-executez `sql/check-security.sql` : toutes les tables `rls_on = true`, `anon_can_read = false`.
@@ -42,6 +44,15 @@ npx supabase functions deploy captain-auth --no-verify-jwt
 - La room n'est visible que par les equipes **approuvees** (et **check-in fait** pour les Trainings).
 - Maximum 5 comptes crees par heure et par reseau (anti-spam).
 
+## 4b. Validation des nouveaux comptes (staff)
+Un nouveau compte capitaine ne peut **pas** se connecter tant qu'un membre du staff ne l'a pas valide.
+1. Onglet **Capitaines** : le badge indique le nombre de comptes **en attente** (liste rafraichie toutes les 2 minutes).
+2. Verifiez sur le Discord PMMC que la personne existe (meme pseudo Discord, ID en jeu correct).
+3. **Valider** : le capitaine peut se connecter. **Refuser** : le compte est archive (raison « refuse »), rien n'est supprime,
+   et l'ID en jeu redevient libre pour le vrai joueur.
+4. Le capitaine qui essaie de se connecter avant validation voit : « Votre compte attend la validation du staff PMMC ».
+   Ce message n'apparait qu'avec le bon mot de passe (on ne revele pas l'etat d'un compte a un inconnu).
+
 ## 5. Soiree de Training (staff)
 1. Onglet **Soiree de match** : choisissez le Training, reglez **debut**, **ouverture** et **fermeture du check-in**.
 2. Onglet **Equipes** (ou Soiree de match) : approuvez les equipes. Bouton **Copier la liste approuvee** pour Discord.
@@ -60,7 +71,10 @@ npx supabase functions deploy captain-auth --no-verify-jwt
 ## 6b. Archiver plutot que supprimer
 Rien n'est jamais efface :
 - **Archiver** (admin) un compte capitaine bloque sa connexion mais garde l'equipe et l'historique.
-  L'ID en jeu redevient libre (utile si quelqu'un a cree un compte avec l'ID d'un autre joueur). **Restaurer** le reactive.
+  L'ID en jeu redevient libre (utile si quelqu'un a cree un compte avec l'ID d'un autre joueur) et un nouveau compte
+  peut etre cree avec cet ID. **Restaurer** le reactive (sauf si un autre compte actif utilise deja l'ID).
+- **Refuser** (staff) un compte en attente = l'archiver avec la raison « refuse ». Restaurer un compte refuse
+  le remet **en attente** de validation.
 - **Se retirer** d'un evenement archive l'inscription (marquee retiree, avec la date) au lieu de l'effacer ;
   l'equipe peut se reinscrire.
 

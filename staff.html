@@ -49,7 +49,7 @@
       <button type="button" data-tab="results">Resultats</button>
       <button type="button" data-tab="qualified">Qualifies</button>
       <button type="button" data-tab="night">Soiree de match</button>
-      <button type="button" data-tab="captains">Capitaines</button>
+      <button type="button" data-tab="captains">Capitaines <span id="cPendBadge" class="pill pending hide"></span></button>
       <button type="button" data-tab="audit" id="tabAuditBtn" class="hide">Audit</button>
       <button type="button" data-tab="organisers" id="tabOrgBtn" class="hide">Organisateurs</button>
     </nav>
@@ -91,6 +91,11 @@
 
     <!-- CAPTAINS TAB (search, password reset, unlock) -->
     <section id="tab-captains" class="hide">
+      <div class="card">
+        <h2>Comptes en attente de validation</h2>
+        <p class="notice">Validez un compte seulement si le capitaine est connu sur le Discord PMMC (meme pseudo Discord, ID en jeu correct). Refuser = archiver : rien n'est supprime, et l'ID en jeu redevient libre.</p>
+        <div class="tw"><table><thead><tr><th>Cree le</th><th>ID en jeu</th><th>IGN</th><th>Discord</th><th></th></tr></thead><tbody id="cPendBody"></tbody></table></div>
+      </div>
       <div class="card">
         <h2>Comptes capitaines</h2>
         <form id="cSearch" class="row">
@@ -285,6 +290,7 @@
   const ERR = {
     NOT_STAFF: "Ce compte n'est pas autorise (staff requis).",
     NOT_ADMIN: "Action reservee a l'administrateur.",
+    NOT_PENDING: "Ce compte n'est plus en attente (deja valide, refuse ou archive).",
     BAD_TYPE: "Type d'evenement invalide.",
     BAD_NAME: "Le nom doit contenir entre 3 et 60 caracteres.",
     BAD_MAX: "Le nombre maximum d'equipes doit etre entre 1 et 500.",
@@ -324,6 +330,7 @@
     document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
     ["events","teams","groups","results","qualified","night","captains","audit","organisers"].forEach(t => $("tab-" + t).classList.toggle("hide", t !== name));
     if (name === "night") loadNight();
+    if (name === "captains") loadPendingCaptains();
     if (name === "teams") loadRegs();
     if (name === "groups") loadGroupStages();
     if (name === "results") loadResStages();
@@ -356,6 +363,7 @@
     $("login").classList.add("hide"); $("app").classList.remove("hide"); $("logout").classList.remove("hide");
     await loadEvents();
     loadDashboardCounts();
+    loadPendingCaptains();
   }
 
   $("lf").onsubmit = async e => {
@@ -982,7 +990,38 @@
     copyText([`**${ev.name || "PMMC"} - EQUIPES APPROUVEES (${list.length})**`, "```", ...list.map((r, i) => `${String(i + 1).padStart(2)}. [${r.team_tag}] ${r.team_name}`), "```"].join("\n"), "Liste copiee pour Discord.");
   };
 
-  // ---------------- Captains: search, reset password, unlock, delete
+  // ---------------- Captains: validate new accounts
+  function wireApproval(root, after){
+    root.querySelectorAll("button[data-approve]").forEach(b => b.onclick = async () => {
+      if (!confirm(`Valider le compte ${b.dataset.uid} ? Le capitaine pourra se connecter et inscrire son equipe.`)) return;
+      const { error } = await sb.rpc("staff_approve_captain", { p_user: b.dataset.approve });
+      if (error) return show("err", errText(error));
+      show("ok", "Compte valide."); loadPendingCaptains(); after && after();
+    });
+    root.querySelectorAll("button[data-refuse]").forEach(b => b.onclick = async () => {
+      if (!confirm(`Refuser le compte ${b.dataset.uid} ? Il est archive (rien n'est supprime) et l'ID en jeu redevient libre.`)) return;
+      const { data: res, error } = await sb.functions.invoke("captain-auth", { body: { action: "staff_refuse_captain", user_id: b.dataset.refuse } });
+      if (error || !res || !res.ok) return show("err", ERR.NOT_PENDING);
+      show("ok", "Compte refuse et archive."); loadPendingCaptains(); after && after();
+    });
+  }
+  async function loadPendingCaptains(){
+    const { data, error } = await sb.rpc("staff_list_pending_captains");
+    const badge = $("cPendBadge");
+    if (error){ badge.classList.add("hide"); $("cPendBody").innerHTML = `<tr><td colspan="5" class="mut">${esc(errText(error))}</td></tr>`; return; }
+    const list = data || [];
+    badge.textContent = list.length; badge.classList.toggle("hide", !list.length);
+    $("cPendBody").innerHTML = list.map(c => `<tr>
+      <td>${esc(new Date(c.created_at).toLocaleString("fr-MA", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}</td>
+      <td>${esc(c.game_uid)}</td><td>${esc(c.ign)}</td><td>${esc(c.discord)}</td>
+      <td><button class="pri" data-approve="${esc(c.user_id)}" data-uid="${esc(c.game_uid)}">Valider</button>
+          <button class="dan" data-refuse="${esc(c.user_id)}" data-uid="${esc(c.game_uid)}">Refuser</button></td>
+    </tr>`).join("") || `<tr><td colspan="5" class="mut">Aucun compte en attente.</td></tr>`;
+    wireApproval($("cPendBody"));
+  }
+  setInterval(() => { if (role) loadPendingCaptains(); }, 120000);
+
+  // ---------------- Captains: search, reset password, unlock, archive
   $("cSearch").onsubmit = async e => {
     e.preventDefault(); $("cTemp").classList.add("hide");
     const { data, error } = await sb.rpc("staff_find_captains", { p_q: $("cQ").value });
@@ -990,8 +1029,9 @@
     $("cBody").innerHTML = (data || []).map(c => `<tr>
       <td>${esc(c.game_uid)}</td><td>${esc(c.ign)}</td><td>${esc(c.discord)}</td>
       <td>${c.team_name ? `[${esc(c.team_tag)}] ${esc(c.team_name)}` : `<span class="mut">—</span>`}</td>
-      <td>${c.archived_at ? `<span class="pill waitlist">Archive</span>` : ""}${c.locked_until ? `<span class="pill rejected">Bloque</span>` : ""}${c.must_change_password ? ` <span class="pill pending">Mot de passe temporaire</span>` : ""}</td>
+      <td>${c.archived_at ? `<span class="pill waitlist">${c.archive_reason === "refused" ? "Refuse" : "Archive"}</span>` : (!c.approved_at ? `<span class="pill pending">En attente</span>` : "")}${c.locked_until ? `<span class="pill rejected">Bloque</span>` : ""}${c.must_change_password ? ` <span class="pill pending">Mot de passe temporaire</span>` : ""}</td>
       <td>${c.archived_at ? (role === "admin" ? `<button data-restore="${esc(c.user_id)}">Restaurer</button>` : "") : `
+          ${!c.approved_at ? `<button class="pri" data-approve="${esc(c.user_id)}" data-uid="${esc(c.game_uid)}">Valider</button> <button class="dan" data-refuse="${esc(c.user_id)}" data-uid="${esc(c.game_uid)}">Refuser</button>` : ""}
           <button class="pri" data-reset="${esc(c.user_id)}" data-uid="${esc(c.game_uid)}" data-dc="${esc(c.discord)}">Reinitialiser</button>
           ${c.locked_until ? `<button data-unlock="${esc(c.user_id)}">Debloquer</button>` : ""}
           ${role === "admin" ? `<button class="dan" data-archive="${esc(c.user_id)}">Archiver</button>` : ""}`}</td>
@@ -1004,6 +1044,7 @@
       box.innerHTML = `Mot de passe temporaire pour <b>${esc(b.dataset.uid)}</b> : <b style="font-size:18px;letter-spacing:1px">${esc(res.temp_password)}</b> <button type="button" id="cTempCopy">Copier</button><br>Envoyez-le uniquement dans le ticket Discord de ce capitaine. Il ne sera plus affiche.`;
       $("cTempCopy").onclick = () => copyText(res.temp_password, "Mot de passe copie.");
     });
+    wireApproval($("cBody"), () => $("cSearch").requestSubmit());
     $("cBody").querySelectorAll("button[data-unlock]").forEach(b => b.onclick = async () => {
       const { error } = await sb.rpc("staff_unlock_captain", { p_user: b.dataset.unlock });
       if (error) return show("err", errText(error));

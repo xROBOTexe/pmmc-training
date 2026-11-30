@@ -50,7 +50,7 @@
       <label for="lUid">ID en jeu (PUBG Mobile)</label><input id="lUid" inputmode="numeric" pattern="[0-9]{5,12}" autocomplete="username" required>
       <label for="lPw">Mot de passe PMMC</label><input id="lPw" type="password" autocomplete="current-password" required>
       <div style="margin-top:14px"><button class="pri" type="submit">Se connecter</button></div>
-      <p class="notice">3 essais faux = compte bloque 15 minutes. Mot de passe oublie ? Ouvrez un ticket sur le <a class="discordLink" target="_blank" rel="noopener noreferrer">Discord PMMC</a> avec votre ID en jeu : le staff vous donnera un mot de passe temporaire.</p>
+      <p class="notice">Nouveau compte : il doit d'abord etre valide par le staff PMMC. 3 essais faux = compte bloque 15 minutes. Mot de passe oublie ? Ouvrez un ticket sur le <a class="discordLink" target="_blank" rel="noopener noreferrer">Discord PMMC</a> avec votre ID en jeu : le staff vous donnera un mot de passe temporaire.</p>
     </form>
     <form id="sf" class="hide">
       <label for="sUid">ID en jeu (PUBG Mobile) : votre identifiant de connexion</label><input id="sUid" inputmode="numeric" pattern="[0-9]{5,12}" autocomplete="username" required>
@@ -60,6 +60,7 @@
       <label for="sPw2">Confirmer le mot de passe</label><input id="sPw2" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
       <p class="warn">N'utilisez JAMAIS votre mot de passe PUBG Mobile, Facebook ou Google. Le staff PMMC ne vous demandera jamais ces mots de passe.</p>
       <div class="check"><input id="sAcc" type="checkbox" required><label for="sAcc">J'accepte le reglement PMMC. Je comprends que mon ID en jeu, mon IGN et mon pseudo Discord sont conserves pour organiser les evenements, et que seuls les noms d'equipe, tags, IGN et statistiques sont publies.</label></div>
+      <p class="notice">Apres la creation, le staff PMMC valide votre compte avant votre premiere connexion.</p>
       <div style="margin-top:14px"><button class="pri" type="submit">Creer mon compte</button></div>
     </form>
   </div>
@@ -135,6 +136,7 @@
     TOO_MANY_SIGNUPS: "Trop de comptes crees depuis ce reseau. Reessayez dans une heure.",
     UID_TAKEN: "Un compte existe deja pour cet ID en jeu. Si ce n'est pas vous, ouvrez un ticket sur le Discord PMMC.",
     BAD_LOGIN: "ID en jeu ou mot de passe incorrect.", LOCKED: "Compte bloque 15 minutes apres 3 essais.",
+    PENDING: "Votre compte attend la validation du staff PMMC. Vous recevrez la confirmation sur le Discord PMMC, puis vous pourrez vous connecter.",
     NOT_CAPTAIN: "Ce compte n'est pas un compte capitaine.", NO_TEAM: "Enregistrez d'abord votre equipe.",
     EVENT_CLOSED: "Les inscriptions sont fermees.", EVENT_FULL: "Evenement complet.", ALREADY_REGISTERED: "Votre equipe est deja inscrite.",
     TEAM_TAKEN: "Une autre equipe inscrite utilise deja ce nom ou ce tag.", UID_TAKEN_EV: "Un joueur de votre roster est deja inscrit dans une autre equipe pour cet evenement",
@@ -152,6 +154,7 @@
     return ERR[code] || ("Erreur : " + raw);
   };
   function show(k, t){ const m = $("msg"); m.className = "msg " + k; m.textContent = t; if (k === "ok") setTimeout(() => m.className = "msg", 3500); window.scrollTo({ top: 0, behavior: "smooth" }); }
+  function showSticky(t){ const m = $("msg"); m.className = "msg ok"; m.textContent = t; window.scrollTo({ top: 0, behavior: "smooth" }); }
   const fmt = iso => iso ? new Date(iso).toLocaleString("fr-MA", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
 
   async function fx(body){
@@ -176,6 +179,7 @@
     e.preventDefault();
     const r = await fx({ action: "login", uid: $("lUid").value.trim(), password: $("lPw").value });
     $("lPw").value = "";
+    if (r.error === "PENDING") return showSticky(ERR.PENDING);
     if (r.error) return show("err", errText(r));
     useSession(r.session);
   };
@@ -185,9 +189,10 @@
     const r = await fx({ action: "signup", uid: $("sUid").value.trim(), ign: $("sIgn").value.trim(), discord: $("sDc").value.trim(),
       password: $("sPw").value, accept: $("sAcc").checked });
     if (r.error) return show("err", errText(r));
-    $("sPw").value = $("sPw2").value = "";
-    show("ok", "Compte cree. Enregistrez maintenant votre equipe.");
-    useSession(r.session);
+    const uid = $("sUid").value.trim();
+    e.target.reset();
+    $("authTabs").querySelector('[data-a="login"]').click(); $("lUid").value = uid;
+    showSticky("Compte cree. Il doit maintenant etre valide par le staff PMMC. Ouvrez un ticket sur le Discord PMMC avec votre ID en jeu si besoin. Une fois valide, connectez-vous ici.");
   };
 
   async function changePassword(cur, next, next2){

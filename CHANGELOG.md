@@ -25,3 +25,12 @@
   PMCI fix: teams qualify once when staff close a stage (was: top N added after every published match).
 - Withdrawals and captain removal archive instead of deleting.
 - check-security.sql: read-only RLS/grants/version check.
+## captain-accounts: staff validation of new captain accounts
+- New captain accounts start **pending**: no login and no captain action until staff clicks **Valider**
+  (staff.html > Capitaines, badge with the pending count). **Refuser** archives the account (reason `refused`), never deletes.
+- Login returns `PENDING` only after a correct password; sign-up no longer opens a session.
+- Captains that existed before this change are approved once, automatically (re-running 06 never approves pending ones).
+- Fix: archived/refused accounts move their Supabase Auth login email to `archived-<user id>@...`, so the same
+  in-game ID can sign up again; Restore gives the email back.
+- New: `staff_list_pending_captains`, `staff_approve_captain`, `svc_captain_status`, `svc_captain_refuse`;
+  `check-security.sql` reports `file_06_latest`. Tests: `tests-captains.sql` sections 3b and 15.

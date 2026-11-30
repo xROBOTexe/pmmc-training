@@ -2,6 +2,7 @@
 -- Safe & re-runnable. Run in Supabase SQL Editor AFTER 02, 03, 04, 05.
 --
 -- How logins work (see README-CAPTAINS.md):
+--   * A new captain account starts PENDING. Staff must validate it (Capitaines tab) before the captain can log in.
 --   * Captains sign up / log in through the Edge Function "captain-auth" (never directly on Supabase Auth),
 --     so public sign-ups stay DISABLED and the 3-tries / 15-minute lock cannot be bypassed.
 --   * Only the function (service_role) can create captains, record login attempts and flag password resets.
@@ -17,11 +18,23 @@ create table if not exists pmmc.captains (
   created_at           timestamptz not null default now(),
   updated_at           timestamptz not null default now(),
   archived_at          timestamptz null,
-  archived_by          uuid null
+  archived_by          uuid null,
+  approved_at          timestamptz null,
+  approved_by          uuid null,
+  archive_reason       text null
 );
 alter table pmmc.captains enable row level security;
 alter table pmmc.captains add column if not exists archived_at timestamptz null;
 alter table pmmc.captains add column if not exists archived_by uuid null;
+-- Staff approval. Accounts that existed before approval was added are approved once (re-running never approves pending ones).
+do $$ begin
+  if not exists (select 1 from information_schema.columns where table_schema = 'pmmc' and table_name = 'captains' and column_name = 'approved_at') then
+    alter table pmmc.captains add column approved_at timestamptz null;
+    update pmmc.captains set approved_at = created_at;
+  end if;
+end $$;
+alter table pmmc.captains add column if not exists approved_by uuid null;
+alter table pmmc.captains add column if not exists archive_reason text null;
 -- One ACTIVE account per in-game ID (archived accounts are kept, and free the ID)
 do $$ begin
   if exists (select 1 from pg_constraint where conname = 'captains_game_uid_key') then
@@ -89,7 +102,7 @@ alter table pmmc.consent_log add column if not exists guardian_consent boolean n
 -- ============================================================ 2. Helpers (internal)
 create or replace function pmmc.is_captain() returns boolean
 language sql security definer set search_path = '' stable as $$
-  select exists (select 1 from pmmc.captains c where c.user_id = auth.uid() and c.archived_at is null);
+  select exists (select 1 from pmmc.captains c where c.user_id = auth.uid() and c.archived_at is null and c.approved_at is not null);
 $$;
 
 create or replace function pmmc.validate_team(p_name text, p_tag text, p_players jsonb) returns void
@@ -144,8 +157,8 @@ create or replace function public.captain_dashboard() returns jsonb
 language plpgsql security definer set search_path = '' stable as $$
 declare v_me pmmc.captains%rowtype; v_team pmmc.teams%rowtype; v_out jsonb;
 begin
-  select * into v_me from pmmc.captains where user_id = auth.uid() and archived_at is null;
-  if not found then raise exception 'NOT_CAPTAIN'; end if;
+  if not pmmc.is_captain() then raise exception 'NOT_CAPTAIN'; end if;
+  select * into v_me from pmmc.captains where user_id = auth.uid();
   select * into v_team from pmmc.teams where captain_id = v_me.user_id;
 
   v_out := jsonb_build_object(
@@ -410,7 +423,8 @@ end $$;
 drop function if exists public.staff_find_captains(text);
 create or replace function public.staff_find_captains(p_q text)
 returns table (user_id uuid, game_uid text, ign text, discord text, team_name text, team_tag text,
-               must_change_password boolean, locked_until timestamptz, created_at timestamptz, archived_at timestamptz)
+               must_change_password boolean, locked_until timestamptz, created_at timestamptz, archived_at timestamptz,
+               approved_at timestamptz, archive_reason text)
 language plpgsql security definer set search_path = '' stable as $$
 declare v_q text := lower(trim(coalesce(p_q, '')));
 begin
@@ -419,11 +433,35 @@ begin
   return query
   select c.user_id, c.game_uid, c.ign, c.discord, t.name, t.tag, c.must_change_password,
     (select la.locked_until from pmmc.login_attempts la where la.game_uid = c.game_uid and la.locked_until > now()),
-    c.created_at, c.archived_at
+    c.created_at, c.archived_at, c.approved_at, c.archive_reason
   from pmmc.captains c left join pmmc.teams t on t.captain_id = c.user_id
   where c.game_uid like v_q || '%' or lower(c.ign) like '%' || v_q || '%' or lower(c.discord) like '%' || v_q || '%'
      or lower(coalesce(t.name, '')) like '%' || v_q || '%' or lower(coalesce(t.tag, '')) = v_q
   order by (c.archived_at is not null), c.created_at desc limit 25;
+end $$;
+
+-- New accounts waiting for staff validation (oldest first)
+drop function if exists public.staff_list_pending_captains();
+create or replace function public.staff_list_pending_captains()
+returns table (user_id uuid, game_uid text, ign text, discord text, created_at timestamptz)
+language plpgsql security definer set search_path = '' stable as $$
+begin
+  if not pmmc.is_staff() then raise exception 'NOT_STAFF'; end if;
+  return query
+  select c.user_id, c.game_uid, c.ign, c.discord, c.created_at from pmmc.captains c
+  where c.approved_at is null and c.archived_at is null
+  order by c.created_at limit 200;
+end $$;
+
+create or replace function public.staff_approve_captain(p_user uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_uid text;
+begin
+  if not pmmc.is_staff() then raise exception 'NOT_STAFF'; end if;
+  update pmmc.captains set approved_at = now(), approved_by = auth.uid(), updated_at = now()
+  where user_id = p_user and approved_at is null and archived_at is null returning game_uid into v_uid;
+  if v_uid is null then raise exception 'NOT_PENDING'; end if;
+  perform pmmc.log_audit('captain.approve', p_user::text, null, jsonb_build_object('game_uid', v_uid));
 end $$;
 
 create or replace function public.staff_unlock_captain(p_user uuid) returns void
@@ -462,6 +500,13 @@ end $$;
 create or replace function public.svc_captain_user(p_uid text) returns uuid
 language sql security definer set search_path = '' stable as $$
   select user_id from pmmc.captains where game_uid = p_uid and archived_at is null;
+$$;
+
+-- 'active' | 'pending' for a non-archived captain, null if none
+create or replace function public.svc_captain_status(p_uid text) returns text
+language sql security definer set search_path = '' stable as $$
+  select case when approved_at is null then 'pending' else 'active' end
+  from pmmc.captains where game_uid = p_uid and archived_at is null;
 $$;
 
 -- Returns the lock end time if the account is locked, else null
@@ -514,9 +559,20 @@ create or replace function public.svc_captain_archive(p_user uuid, p_actor uuid)
 language plpgsql security definer set search_path = '' as $$
 declare v_uid text;
 begin
-  update pmmc.captains set archived_at = now(), archived_by = p_actor, updated_at = now()
+  update pmmc.captains set archived_at = now(), archived_by = p_actor, archive_reason = 'archived', updated_at = now()
   where user_id = p_user and archived_at is null returning game_uid into v_uid;
   if v_uid is null then raise exception 'NO_SUCH_CAPTAIN'; end if;
+  return v_uid;
+end $$;
+
+-- Refuse a PENDING account = archive it with reason 'refused' (kept, never deleted; the in-game ID becomes free)
+create or replace function public.svc_captain_refuse(p_user uuid, p_actor uuid) returns text
+language plpgsql security definer set search_path = '' as $$
+declare v_uid text;
+begin
+  update pmmc.captains set archived_at = now(), archived_by = p_actor, archive_reason = 'refused', updated_at = now()
+  where user_id = p_user and archived_at is null and approved_at is null returning game_uid into v_uid;
+  if v_uid is null then raise exception 'NOT_PENDING'; end if;
   return v_uid;
 end $$;
 
@@ -528,7 +584,8 @@ begin
   select game_uid into v_uid from pmmc.captains where user_id = p_user and archived_at is not null;
   if v_uid is null then raise exception 'NO_SUCH_CAPTAIN'; end if;
   if exists (select 1 from pmmc.captains where game_uid = v_uid and archived_at is null) then raise exception 'UID_TAKEN'; end if;
-  update pmmc.captains set archived_at = null, archived_by = null, updated_at = now() where user_id = p_user;
+  -- a refused account comes back as pending (still needs staff validation)
+  update pmmc.captains set archived_at = null, archived_by = null, archive_reason = null, updated_at = now() where user_id = p_user;
   return v_uid;
 end $$;
 
@@ -557,7 +614,9 @@ do $$ declare f text; begin
     'public.staff_release_slot(uuid)',
     'public.staff_ack_roster(uuid)',
     'public.staff_find_captains(text)',
-    'public.staff_unlock_captain(uuid)'
+    'public.staff_unlock_captain(uuid)',
+    'public.staff_list_pending_captains()',
+    'public.staff_approve_captain(uuid)'
   ] loop
     execute format('revoke all on function %s from public, anon', f);
     execute format('grant execute on function %s to authenticated', f);
@@ -567,6 +626,8 @@ do $$ declare f text; begin
     'public.svc_uid_taken(text)',
     'public.svc_captain_create(uuid,text,text,text)',
     'public.svc_captain_user(text)',
+    'public.svc_captain_status(text)',
+    'public.svc_captain_refuse(uuid,uuid)',
     'public.svc_login_locked(text)',
     'public.svc_login_record(text,boolean)',
     'public.svc_set_must_change(uuid,boolean)',

@@ -1,4 +1,5 @@
-// PMMC captain accounts: sign-up, login (3 tries -> 15 min lock), password change, staff reset / archive / restore.
+// PMMC captain accounts: sign-up (pending until staff validates), login (3 tries -> 15 min lock), password change,
+// staff reset / refuse / archive / restore.
 // Deploy with:  npx supabase functions deploy captain-auth --no-verify-jwt
 // Secrets:      CAPTAIN_PEPPER (required, 32+ random chars), CAPTAIN_EMAIL_DOMAIN (optional)
 //
@@ -22,6 +23,10 @@ const DOMAIN = Deno.env.get("CAPTAIN_EMAIL_DOMAIN") || "captains.pmmc.invalid";
 
 const UID_RE = /^[0-9]{5,12}$/;
 const emailFor = (uid: string) => `uid${uid}@${DOMAIN}`;
+// Archived / refused accounts move to a parked login email, so the in-game ID can sign up again.
+const parkedEmail = (userId: string) => `archived-${userId}@${DOMAIN}`;
+const park = (admin: SupabaseClient, userId: string) =>
+  admin.auth.admin.updateUserById(userId, { email: parkedEmail(userId), email_confirm: true, ban_duration: "876000h" });
 
 async function derive(uid: string, password: string): Promise<string> {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(PEPPER), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
@@ -60,6 +65,12 @@ async function login(admin: SupabaseClient, uid: string, password: string) {
     return json({ error: until ? "LOCKED" : "BAD_LOGIN", locked_until: until || null }, until ? 423 : 401);
   }
   await admin.rpc("svc_login_record", { p_uid: uid, p_ok: true });
+  // Correct password, but the account must be validated by staff before any session is handed out
+  const { data: status } = await admin.rpc("svc_captain_status", { p_uid: uid });
+  if (status !== "active") {
+    try { await admin.auth.admin.signOut(data.session.access_token); } catch { /* session is never returned anyway */ }
+    return json({ error: status === "pending" ? "PENDING" : "BAD_LOGIN" }, status === "pending" ? 403 : 401);
+  }
   return json({ session: sessionOut(data.session) });
 }
 
@@ -101,8 +112,8 @@ Deno.serve(async (req) => {
       await admin.auth.admin.deleteUser(created.user.id);
       return json({ error: pErr.message.includes("duplicate") ? "UID_TAKEN" : "SIGNUP_FAILED" }, 409);
     }
-    const { data } = await signIn(uid, password as string);
-    return json({ session: sessionOut(data?.session ?? null) });
+    // No session: the account waits for staff validation
+    return json({ pending: true }, 201);
   }
 
   if (action === "login") {
@@ -158,13 +169,23 @@ Deno.serve(async (req) => {
     return json({ temp_password: temp });
   }
 
+  // Refuse a pending sign-up = archive with reason 'refused' (kept, never deleted). Any staff.
+  if (action === "staff_refuse_captain") {
+    const userId = String(body.user_id || "");
+    const { data: uid, error: fErr } = await admin.rpc("svc_captain_refuse", { p_user: userId, p_actor: who.user.id });
+    if (fErr || !uid) return json({ error: "NOT_PENDING" }, 409);
+    await park(admin, userId);
+    await admin.rpc("svc_audit", { p_actor: who.user.id, p_action: "captain.refuse", p_target: userId, p_detail: { game_uid: uid } });
+    return json({ ok: true });
+  }
+
   // Archive (never delete): block login, keep all data. Admin only.
   if (action === "staff_archive_captain") {
     if (role !== "admin") return json({ error: "NOT_ADMIN" }, 403);
     const userId = String(body.user_id || "");
     const { data: uid, error: aErr } = await admin.rpc("svc_captain_archive", { p_user: userId, p_actor: who.user.id });
     if (aErr || !uid) return json({ error: "NO_SUCH_CAPTAIN" }, 404);
-    await admin.auth.admin.updateUserById(userId, { ban_duration: "876000h" });
+    await park(admin, userId);
     await admin.rpc("svc_audit", { p_actor: who.user.id, p_action: "captain.archive", p_target: userId, p_detail: { game_uid: uid } });
     return json({ ok: true });
   }
@@ -172,9 +193,18 @@ Deno.serve(async (req) => {
   if (action === "staff_restore_captain") {
     if (role !== "admin") return json({ error: "NOT_ADMIN" }, 403);
     const userId = String(body.user_id || "");
+    const { data: uidOf } = await admin.rpc("svc_captain_uid_of", { p_user: userId });
+    if (!uidOf) return json({ error: "NO_SUCH_CAPTAIN" }, 404);
+    const { data: takenNow } = await admin.rpc("svc_uid_taken", { p_uid: uidOf });
+    if (takenNow) return json({ error: "UID_TAKEN" }, 409);
+    // give the login email back first (fails if someone else holds it), then restore the row
+    const { error: eErr } = await admin.auth.admin.updateUserById(userId, { email: emailFor(String(uidOf)), email_confirm: true, ban_duration: "none" });
+    if (eErr) return json({ error: "UID_TAKEN" }, 409);
     const { data: uid, error: rErr } = await admin.rpc("svc_captain_restore", { p_user: userId });
-    if (rErr || !uid) return json({ error: rErr && rErr.message.includes("UID_TAKEN") ? "UID_TAKEN" : "NO_SUCH_CAPTAIN" }, 409);
-    await admin.auth.admin.updateUserById(userId, { ban_duration: "none" });
+    if (rErr || !uid) {
+      await park(admin, userId);
+      return json({ error: rErr && rErr.message.includes("UID_TAKEN") ? "UID_TAKEN" : "NO_SUCH_CAPTAIN" }, 409);
+    }
     await admin.rpc("svc_audit", { p_actor: who.user.id, p_action: "captain.restore", p_target: userId, p_detail: { game_uid: uid } });
     return json({ ok: true });
   }

@@ -41,4 +41,6 @@ select
           where table_schema = 'pmmc' and table_name = 'ai_read_log')                          as file_04_applied,
   exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
           where n.nspname = 'public' and p.proname = 'register_training'
-            and p.prosrc like '%pg_advisory_xact_lock%')                                       as file_05_applied;
+            and p.prosrc like '%pg_advisory_xact_lock%')                                       as file_05_applied,
+  exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+          where n.nspname = 'public' and p.proname = 'svc_captain_status')                     as file_06_latest;
