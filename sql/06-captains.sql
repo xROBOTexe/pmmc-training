@@ -98,6 +98,15 @@ create table if not exists pmmc.signup_log (
 alter table pmmc.signup_log enable row level security;
 
 alter table pmmc.consent_log add column if not exists guardian_consent boolean null;
+do $$ begin
+  if exists (select 1 from pg_constraint where conname = 'consent_log_confirmed_adults_check') then
+    alter table pmmc.consent_log drop constraint consent_log_confirmed_adults_check;
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'consent_log_age_check') then
+    alter table pmmc.consent_log add constraint consent_log_age_check
+      check (confirmed_adults or coalesce(guardian_consent, false));
+  end if;
+end $$;
 
 -- ============================================================ 2. Helpers (internal)
 create or replace function pmmc.is_captain() returns boolean
