@@ -48,9 +48,60 @@
       <button type="button" data-tab="groups">Groupes</button>
       <button type="button" data-tab="results">Resultats</button>
       <button type="button" data-tab="qualified">Qualifies</button>
+      <button type="button" data-tab="night">Soiree de match</button>
+      <button type="button" data-tab="captains">Capitaines</button>
       <button type="button" data-tab="audit" id="tabAuditBtn" class="hide">Audit</button>
       <button type="button" data-tab="organisers" id="tabOrgBtn" class="hide">Organisateurs</button>
     </nav>
+
+    <!-- MATCH NIGHT TAB (check-in, room, promotions) -->
+    <section id="tab-night" class="hide">
+      <div class="card">
+        <div class="bar" style="justify-content:space-between;margin-bottom:10px">
+          <h2 style="margin:0">Soiree de match</h2>
+          <select id="nEv" style="width:auto;min-width:220px"></select>
+        </div>
+        <form id="nSched" class="row">
+          <div><label for="nStart">Debut du match</label><input id="nStart" type="datetime-local"></div>
+          <div><label for="nOpen">Check-in ouvre</label><input id="nOpen" type="datetime-local"></div>
+          <div><label for="nClose">Check-in ferme</label><input id="nClose" type="datetime-local"></div>
+          <div><button class="pri" type="submit">Enregistrer l'horaire</button></div>
+        </form>
+        <p class="notice">Trainings : seuls les capitaines approuves peuvent confirmer leur presence entre l'ouverture et la fermeture du check-in. Laissez vide pour ne pas utiliser de check-in.</p>
+      </div>
+      <div class="card">
+        <h2>Room</h2>
+        <form id="nRoom" class="row">
+          <div><label for="nRid">Room ID</label><input id="nRid" maxlength="20" inputmode="numeric" autocomplete="off"></div>
+          <div><label for="nRpw">Mot de passe</label><input id="nRpw" maxlength="30" autocomplete="off"></div>
+          <div><button class="pri" type="submit">Publier la room</button></div>
+          <div><button type="button" id="nRoomClear" class="dan">Retirer</button></div>
+          <div><button type="button" id="nRoomCopy">Copier pour Discord</button></div>
+        </form>
+        <p class="notice">Visible sur le site uniquement par les equipes approuvees (et ayant fait le check-in pour les Trainings).</p>
+      </div>
+      <div class="card">
+        <div class="bar" style="justify-content:space-between;margin-bottom:10px">
+          <h2 style="margin:0">Equipes &amp; check-in</h2>
+          <div class="bar"><span class="mut" id="nCount"></span><button type="button" id="nCopyList">Copier la liste approuvee</button><button type="button" id="nReload">Actualiser</button></div>
+        </div>
+        <div class="tw"><table><thead><tr><th>Equipe</th><th>Statut</th><th>Check-in</th><th>Roster</th><th>Capitaine</th><th></th></tr></thead><tbody id="nBody"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- CAPTAINS TAB (search, password reset, unlock) -->
+    <section id="tab-captains" class="hide">
+      <div class="card">
+        <h2>Comptes capitaines</h2>
+        <form id="cSearch" class="row">
+          <div><label for="cQ">ID en jeu, IGN, Discord ou equipe</label><input id="cQ" minlength="2" required></div>
+          <div><button class="pri" type="submit">Rechercher</button></div>
+        </form>
+        <p class="notice">Reinitialisation : verifiez d'abord dans le ticket Discord que le pseudo Discord correspond au compte. Le mot de passe temporaire s'affiche une seule fois ; le capitaine doit le changer a la connexion.</p>
+        <div class="tw"><table><thead><tr><th>ID en jeu</th><th>IGN</th><th>Discord</th><th>Equipe</th><th>Etat</th><th></th></tr></thead><tbody id="cBody"></tbody></table></div>
+        <div id="cTemp" class="notice hide"></div>
+      </div>
+    </section>
 
     <!-- EVENTS TAB -->
     <section id="tab-events">
@@ -252,7 +303,16 @@
     BAD_KILLS: "Kills invalides (0 a 30 par joueur).",
     TOO_MANY_KILLS: "Total des kills trop eleve pour ce lobby.",
     EMPTY_GROUP: "Ce groupe ne contient aucune equipe.",
-    AI_LIMIT_REACHED: "Limite quotidienne de 60 lectures IA atteinte."
+    AI_LIMIT_REACHED: "Limite quotidienne de 60 lectures IA atteinte.",
+    STAGE_CLOSED: "Etape cloturee : rouvrez-la (admin) avant de modifier les resultats.",
+    DRAFT_MATCHES_LEFT: "Il reste des matchs non publies dans cette etape.",
+    NO_PUBLISHED_MATCHES: "Aucun match publie dans cette etape.",
+    BAD_CHECKIN: "Horaire invalide : ouverture < fermeture <= debut du match.",
+    BAD_ROOM: "Room ID (20 max) ou mot de passe (30 max) trop long.",
+    NOT_RELEASABLE: "Seule une equipe approuvee SANS check-in peut liberer sa place.",
+    QUERY_TOO_SHORT: "Tapez au moins 2 caracteres.",
+    NO_SUCH_CAPTAIN: "Capitaine introuvable.",
+    NO_SUCH_EVENT: "Evenement introuvable."
   };
   const errText = e => {
     const code = String(e.message || e || "").split(":")[0].trim();
@@ -262,7 +322,8 @@
 
   function setTab(name){
     document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
-    ["events","teams","groups","results","qualified","audit","organisers"].forEach(t => $("tab-" + t).classList.toggle("hide", t !== name));
+    ["events","teams","groups","results","qualified","night","captains","audit","organisers"].forEach(t => $("tab-" + t).classList.toggle("hide", t !== name));
+    if (name === "night") loadNight();
     if (name === "teams") loadRegs();
     if (name === "groups") loadGroupStages();
     if (name === "results") loadResStages();
@@ -357,8 +418,22 @@
     $("stgs").innerHTML = (data || []).map(s => `<tr>
       <td>${s.stage_order}</td><td>${esc(s.name)}</td><td>${s.teams_per_group}</td><td>${s.qualify_top_n}</td>
       <td>${esc(evName(s.feeds_final_event_id))}</td>
-      <td><button class="dan" data-delstg="${esc(s.id)}">Supprimer</button></td>
+      <td>${s.closed_at ? `<span class="pill on">Cloturee</span> ${role === "admin" ? `<button data-reopen="${esc(s.id)}">Rouvrir</button>` : ""}`
+            : (s.qualify_top_n > 0 && s.feeds_final_event_id ? `<button class="pri" data-closestg="${esc(s.id)}">Cloturer &amp; qualifier le top ${s.qualify_top_n}</button>` : "")}
+          <button class="dan" data-delstg="${esc(s.id)}">Supprimer</button></td>
     </tr>`).join("") || `<tr><td colspan="6" class="mut">Aucune etape.</td></tr>`;
+    $("stgs").querySelectorAll("button[data-closestg]").forEach(b => b.onclick = async () => {
+      if (!confirm("Cloturer cette etape ? Le top de chaque groupe sera qualifie pour la finale et les resultats seront verrouilles.")) return;
+      const { data: added, error } = await sb.rpc("staff_close_stage", { p_stage: b.dataset.closestg });
+      if (error) return show("err", errText(error));
+      show("ok", `Etape cloturee : ${added} equipe(s) qualifiee(s).`); loadStages();
+    });
+    $("stgs").querySelectorAll("button[data-reopen]").forEach(b => b.onclick = async () => {
+      if (!confirm("Rouvrir cette etape ? Les qualifications deja faites restent (retirez-les dans Qualifies si besoin).")) return;
+      const { error } = await sb.rpc("staff_reopen_stage", { p_stage: b.dataset.reopen });
+      if (error) return show("err", errText(error));
+      show("ok", "Etape rouverte."); loadStages();
+    });
     $("stgs").querySelectorAll("button[data-delstg]").forEach(b => b.onclick = async () => {
       if (!confirm("Supprimer cette etape ?")) return;
       const { error } = await sb.rpc("staff_delete_stage", { p_stage: b.dataset.delstg });
@@ -831,6 +906,120 @@
     const { error } = await sb.rpc("staff_add_organiser", { p_email: $("oe").value.trim(), p_role: $("or").value });
     if (error) return show("err", errText(error));
     $("oe").value = ""; show("ok", "Organisateur ajoute."); loadOrganisers();
+  };
+
+
+  // ---------------- Match night: schedule, room, check-in, promotions
+  const toLocalInput = iso => { if (!iso) return ""; const d = new Date(iso); const p = n => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
+  const fromLocalInput = v => v ? new Date(v).toISOString() : null;
+  const fmtTime = iso => iso ? new Date(iso).toLocaleString("fr-MA", { dateStyle: "short", timeStyle: "short" }) : "";
+  let nightRows = [], nightRoom = null;
+  async function copyText(t, okMsg){ try { await navigator.clipboard.writeText(t); show("ok", okMsg); } catch { show("err", "Copie refusee par le navigateur."); } }
+
+  async function loadNight(){
+    const cur = $("nEv").value;
+    $("nEv").innerHTML = eventsCache.map(e => `<option value="${esc(e.id)}">${esc(e.name)} (${e.type === "tournament" ? "Tournoi" : "Training"})</option>`).join("");
+    if (cur && eventsCache.some(e => e.id === cur)) $("nEv").value = cur;
+    const ev = $("nEv").value; if (!ev){ $("nBody").innerHTML = ""; return; }
+    const [{ data: ops, error: e1 }, { data, error: e2 }] = await Promise.all([
+      sb.rpc("staff_get_event_ops", { p_event: ev }), sb.rpc("staff_list_checkins", { p_event: ev })]);
+    if (e1 || e2) return show("err", errText(e1 || e2));
+    $("nStart").value = toLocalInput(ops.start_at); $("nOpen").value = toLocalInput(ops.checkin_opens_at); $("nClose").value = toLocalInput(ops.checkin_closes_at);
+    nightRoom = ops.room; $("nRid").value = ops.room ? ops.room.room_id : ""; $("nRpw").value = ops.room ? ops.room.room_password : "";
+    nightRows = data || [];
+    const isTraining = ops.type === "training";
+    const approved = nightRows.filter(r => r.status === "approved"), checked = approved.filter(r => r.checked_in_at);
+    $("nCount").textContent = `${approved.length} approuvee(s)` + (isTraining ? ` · ${checked.length} check-in` : "");
+    const closed = ops.checkin_closes_at && new Date(ops.checkin_closes_at) <= new Date();
+    $("nBody").innerHTML = nightRows.filter(r => r.status !== "rejected").map(r => `<tr>
+      <td><b>[${esc(r.team_tag)}]</b> ${esc(r.team_name)}${r.guardian_consent ? ` <span class="pill pending" title="Joueurs de moins de 18 ans avec accord parental">-18</span>` : ""}</td>
+      <td><span class="pill ${esc(r.status)}">${esc(r.status)}</span></td>
+      <td>${!isTraining ? "—" : r.checked_in_at ? `<span class="pill on">${esc(fmtTime(r.checked_in_at))}</span>` : (r.status === "approved" ? `<span class="pill ${closed ? "rejected" : "waitlist"}">${closed ? "Absent" : "En attente"}</span>` : "")}</td>
+      <td>${r.roster_changed ? `<button data-ack="${esc(r.registration_id)}" title="Le capitaine a modifie le roster apres approbation">Roster modifie : verifie</button>` : ""}</td>
+      <td>${r.via_captain ? `${esc(r.captain_ign)}<br><span class="mut">${esc(r.captain_discord)}</span>` : `<span class="mut">formulaire</span>`}</td>
+      <td>${r.status !== "approved" ? `<button class="pri" data-promote="${esc(r.registration_id)}">Promouvoir</button>` : ""}
+          ${isTraining && r.status === "approved" && !r.checked_in_at ? `<button class="dan" data-release="${esc(r.registration_id)}">Liberer la place</button>` : ""}</td>
+    </tr>`).join("") || `<tr><td colspan="6" class="mut">Aucune equipe.</td></tr>`;
+    const act = (attr, fn, msg, ask) => $("nBody").querySelectorAll(`button[${attr}]`).forEach(b => b.onclick = async () => {
+      if (ask && !confirm(ask)) return;
+      const { error } = await sb.rpc(fn, { p_registration: b.getAttribute(attr) });
+      if (error) return show("err", errText(error));
+      show("ok", msg); loadNight(); loadDashboardCounts();
+    });
+    act("data-promote", "staff_promote", "Equipe promue.", null);
+    act("data-release", "staff_release_slot", "Place liberee (equipe en liste d'attente).", "Liberer la place de cette equipe (pas de check-in) ?");
+    act("data-ack", "staff_ack_roster", "Roster verifie.", null);
+  }
+  $("nEv").onchange = loadNight; $("nReload").onclick = loadNight;
+  $("nSched").onsubmit = async e => {
+    e.preventDefault();
+    const { error } = await sb.rpc("staff_set_event_schedule", { p_event: $("nEv").value,
+      p_start: fromLocalInput($("nStart").value), p_open: fromLocalInput($("nOpen").value), p_close: fromLocalInput($("nClose").value) });
+    if (error) return show("err", errText(error));
+    show("ok", "Horaire enregistre."); loadNight();
+  };
+  $("nRoom").onsubmit = async e => {
+    e.preventDefault();
+    const { error } = await sb.rpc("staff_set_room", { p_event: $("nEv").value, p_room: $("nRid").value, p_password: $("nRpw").value });
+    if (error) return show("err", errText(error));
+    show("ok", "Room publiee pour les equipes autorisees."); loadNight();
+  };
+  $("nRoomClear").onclick = async () => {
+    const { error } = await sb.rpc("staff_set_room", { p_event: $("nEv").value, p_room: "", p_password: "" });
+    if (error) return show("err", errText(error));
+    show("ok", "Room retiree."); loadNight();
+  };
+  $("nRoomCopy").onclick = () => {
+    const ev = eventsCache.find(x => x.id === $("nEv").value) || {};
+    if (!$("nRid").value) return show("err", "Aucune room a copier.");
+    copyText(`**${ev.name || "PMMC"} - ROOM OUVERTE**\nRoom ID : ${$("nRid").value}\nMot de passe : ${$("nRpw").value}\nEquipes approuvees uniquement. Ne partagez pas ces informations.`, "Room copiee pour Discord.");
+  };
+  $("nCopyList").onclick = () => {
+    const ev = eventsCache.find(x => x.id === $("nEv").value) || {};
+    const list = nightRows.filter(r => r.status === "approved");
+    if (!list.length) return show("err", "Aucune equipe approuvee.");
+    copyText([`**${ev.name || "PMMC"} - EQUIPES APPROUVEES (${list.length})**`, "```", ...list.map((r, i) => `${String(i + 1).padStart(2)}. [${r.team_tag}] ${r.team_name}`), "```"].join("\n"), "Liste copiee pour Discord.");
+  };
+
+  // ---------------- Captains: search, reset password, unlock, delete
+  $("cSearch").onsubmit = async e => {
+    e.preventDefault(); $("cTemp").classList.add("hide");
+    const { data, error } = await sb.rpc("staff_find_captains", { p_q: $("cQ").value });
+    if (error) return show("err", errText(error));
+    $("cBody").innerHTML = (data || []).map(c => `<tr>
+      <td>${esc(c.game_uid)}</td><td>${esc(c.ign)}</td><td>${esc(c.discord)}</td>
+      <td>${c.team_name ? `[${esc(c.team_tag)}] ${esc(c.team_name)}` : `<span class="mut">—</span>`}</td>
+      <td>${c.archived_at ? `<span class="pill waitlist">Archive</span>` : ""}${c.locked_until ? `<span class="pill rejected">Bloque</span>` : ""}${c.must_change_password ? ` <span class="pill pending">Mot de passe temporaire</span>` : ""}</td>
+      <td>${c.archived_at ? (role === "admin" ? `<button data-restore="${esc(c.user_id)}">Restaurer</button>` : "") : `
+          <button class="pri" data-reset="${esc(c.user_id)}" data-uid="${esc(c.game_uid)}" data-dc="${esc(c.discord)}">Reinitialiser</button>
+          ${c.locked_until ? `<button data-unlock="${esc(c.user_id)}">Debloquer</button>` : ""}
+          ${role === "admin" ? `<button class="dan" data-archive="${esc(c.user_id)}">Archiver</button>` : ""}`}</td>
+    </tr>`).join("") || `<tr><td colspan="6" class="mut">Aucun capitaine trouve.</td></tr>`;
+    $("cBody").querySelectorAll("button[data-reset]").forEach(b => b.onclick = async () => {
+      if (!confirm(`Le ticket Discord vient bien de "${b.dataset.dc}" ? Un mot de passe temporaire va etre cree.`)) return;
+      const { data: res, error } = await sb.functions.invoke("captain-auth", { body: { action: "staff_reset", user_id: b.dataset.reset, game_uid: b.dataset.uid } });
+      if (error || !res || !res.temp_password) return show("err", "Reinitialisation impossible." + (res && res.error ? " (" + res.error + ")" : ""));
+      const box = $("cTemp"); box.classList.remove("hide");
+      box.innerHTML = `Mot de passe temporaire pour <b>${esc(b.dataset.uid)}</b> : <b style="font-size:18px;letter-spacing:1px">${esc(res.temp_password)}</b> <button type="button" id="cTempCopy">Copier</button><br>Envoyez-le uniquement dans le ticket Discord de ce capitaine. Il ne sera plus affiche.`;
+      $("cTempCopy").onclick = () => copyText(res.temp_password, "Mot de passe copie.");
+    });
+    $("cBody").querySelectorAll("button[data-unlock]").forEach(b => b.onclick = async () => {
+      const { error } = await sb.rpc("staff_unlock_captain", { p_user: b.dataset.unlock });
+      if (error) return show("err", errText(error));
+      show("ok", "Compte debloque."); $("cSearch").requestSubmit();
+    });
+    $("cBody").querySelectorAll("button[data-archive]").forEach(b => b.onclick = async () => {
+      if (!confirm("Archiver ce compte ? La connexion est bloquee, l'equipe et l'historique sont conserves, et l'ID en jeu redevient libre.")) return;
+      const { data: res, error } = await sb.functions.invoke("captain-auth", { body: { action: "staff_archive_captain", user_id: b.dataset.archive } });
+      if (error || !res || !res.ok) return show("err", "Archivage impossible.");
+      show("ok", "Compte archive."); $("cSearch").requestSubmit();
+    });
+    $("cBody").querySelectorAll("button[data-restore]").forEach(b => b.onclick = async () => {
+      const { data: res, error } = await sb.functions.invoke("captain-auth", { body: { action: "staff_restore_captain", user_id: b.dataset.restore } });
+      if (error || !res || !res.ok) return show("err", "Restauration impossible (l'ID en jeu est peut-etre utilise par un autre compte actif).");
+      show("ok", "Compte restaure."); $("cSearch").requestSubmit();
+    });
   };
 
   boot();

@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PMMC Capitaine</title>
+<link rel="icon" href="favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" href="favicon.png?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#07090d">
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="styles.css?v=2">
+<style>
+  .ev-card { border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-top: 12px; }
+  .ev-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+  .ev-head h3 { margin: 0; font-size: 17px; }
+  .ev-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .room { margin-top: 12px; padding: 12px; border-radius: 12px; background: var(--ok-bg); border: 1px solid rgba(46, 229, 157, 0.3); }
+  .room b { font-size: 20px; letter-spacing: 1px; }
+  .pl-grid { display: grid; grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: center; }
+  .pl-grid .n { color: var(--mut); font-weight: 700; text-align: center; }
+  .warn { color: var(--acc-hi); font-weight: 600; }
+  .notice a, .mut a { color: var(--acc-hi); }
+  .seg { display: grid; gap: 8px; margin-top: 6px; }
+  @media (max-width: 560px) { .pl-grid { grid-template-columns: 26px minmax(0, 1fr); } .pl-grid .uid { grid-column: 2; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <a class="brand" href="index.html" style="text-decoration:none;color:inherit">
+      <img src="logo.png?v=2" alt="PMMC" width="38" height="38">
+      <div class="brand-text">
+        <h1>PMMC <span>Capitaine</span></h1>
+        <span class="brand-sub">ESPACE EQUIPE</span>
+      </div>
+    </a>
+    <div class="bar"><a class="lnk" href="results.html">Resultats</a><span class="mut" id="who"></span><button id="logout" class="hide">Deconnexion</button></div>
+  </header>
+  <div class="msg" id="msg" role="status" aria-live="polite"></div>
+
+  <!-- LOGIN / SIGNUP -->
+  <div class="card" id="auth">
+    <nav class="tabs" id="authTabs">
+      <button type="button" data-a="login" class="on">Connexion</button>
+      <button type="button" data-a="signup">Creer un compte capitaine</button>
+    </nav>
+    <form id="lf">
+      <label for="lUid">ID en jeu (PUBG Mobile)</label><input id="lUid" inputmode="numeric" pattern="[0-9]{5,12}" autocomplete="username" required>
+      <label for="lPw">Mot de passe PMMC</label><input id="lPw" type="password" autocomplete="current-password" required>
+      <div style="margin-top:14px"><button class="pri" type="submit">Se connecter</button></div>
+      <p class="notice">3 essais faux = compte bloque 15 minutes. Mot de passe oublie ? Ouvrez un ticket sur le <a class="discordLink" target="_blank" rel="noopener noreferrer">Discord PMMC</a> avec votre ID en jeu : le staff vous donnera un mot de passe temporaire.</p>
+    </form>
+    <form id="sf" class="hide">
+      <label for="sUid">ID en jeu (PUBG Mobile) : votre identifiant de connexion</label><input id="sUid" inputmode="numeric" pattern="[0-9]{5,12}" autocomplete="username" required>
+      <label for="sIgn">Pseudo en jeu (IGN)</label><input id="sIgn" maxlength="20" minlength="2" required>
+      <label for="sDc">Pseudo Discord (pour recuperer le compte)</label><input id="sDc" maxlength="40" minlength="2" required>
+      <label for="sPw">Nouveau mot de passe PMMC (8 caracteres minimum)</label><input id="sPw" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+      <label for="sPw2">Confirmer le mot de passe</label><input id="sPw2" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+      <p class="warn">N'utilisez JAMAIS votre mot de passe PUBG Mobile, Facebook ou Google. Le staff PMMC ne vous demandera jamais ces mots de passe.</p>
+      <div class="check"><input id="sAcc" type="checkbox" required><label for="sAcc">J'accepte le reglement PMMC. Je comprends que mon ID en jeu, mon IGN et mon pseudo Discord sont conserves pour organiser les evenements, et que seuls les noms d'equipe, tags, IGN et statistiques sont publies.</label></div>
+      <div style="margin-top:14px"><button class="pri" type="submit">Creer mon compte</button></div>
+    </form>
+  </div>
+
+  <!-- FORCED PASSWORD CHANGE -->
+  <div class="card hide" id="mustChange">
+    <h2>Choisissez un nouveau mot de passe</h2>
+    <p class="mut">Vous utilisez un mot de passe temporaire donne par le staff.</p>
+    <form id="pf1">
+      <label for="p1Cur">Mot de passe temporaire</label><input id="p1Cur" type="password" autocomplete="current-password" required>
+      <label for="p1New">Nouveau mot de passe (8 caracteres minimum)</label><input id="p1New" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+      <label for="p1New2">Confirmer</label><input id="p1New2" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+      <div style="margin-top:14px"><button class="pri" type="submit">Enregistrer</button></div>
+    </form>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dash" class="hide">
+    <div class="card">
+      <h2>Evenements</h2>
+      <p class="mut" id="evHint"></p>
+      <div id="evList"></div>
+    </div>
+
+    <div class="card">
+      <h2>Mon equipe</h2>
+      <p class="mut">Enregistree une fois, reutilisee pour chaque inscription. Modifiable jusqu'a la fermeture du check-in (le staff verifie les changements apres approbation).</p>
+      <form id="tf">
+        <div class="row">
+          <div><label for="tName">Nom d'equipe</label><input id="tName" minlength="2" maxlength="30" required></div>
+          <div><label for="tTag">Tag (2 a 6)</label><input id="tTag" minlength="2" maxlength="6" required></div>
+        </div>
+        <label>Joueurs (4 titulaires obligatoires, 2 remplacants optionnels)</label>
+        <div class="pl-grid" id="plGrid"></div>
+        <label style="margin-top:14px">Age des joueurs</label>
+        <div class="seg">
+          <div class="check"><input type="radio" name="age" id="ageA" value="all_adults" required><label for="ageA">Tous les joueurs ont 18 ans ou plus.</label></div>
+          <div class="check"><input type="radio" name="age" id="ageM" value="minors_with_guardian"><label for="ageM">Certains joueurs ont 16 ou 17 ans et leur parent ou tuteur est d'accord. (Moins de 16 ans : non accepte.)</label></div>
+        </div>
+        <div style="margin-top:14px"><button class="pri" type="submit">Enregistrer l'equipe</button></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <details>
+        <summary><b>Changer mon mot de passe</b></summary>
+        <form id="pf2" style="margin-top:10px">
+          <label for="p2Cur">Mot de passe actuel</label><input id="p2Cur" type="password" autocomplete="current-password" required>
+          <label for="p2New">Nouveau mot de passe</label><input id="p2New" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+          <label for="p2New2">Confirmer</label><input id="p2New2" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+          <div style="margin-top:14px"><button class="pri" type="submit">Changer</button></div>
+        </form>
+      </details>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+(function(){
+  const C = window.PMMC_CONFIG;
+  const sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_PUBLISHABLE_KEY);
+  const DISCORD = C.DISCORD_URL || "https://discord.gg/6yCSj99D5A";
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  document.querySelectorAll(".discordLink").forEach(a => a.href = DISCORD);
+  let dash = null;
+
+  const ERR = {
+    BAD_UID: "ID en jeu invalide (5 a 12 chiffres).", BAD_IGN: "Pseudo en jeu : 2 a 20 caracteres.", BAD_DISCORD: "Pseudo Discord : 2 a 40 caracteres.",
+    WEAK_PASSWORD: "Mot de passe trop faible : 8 caracteres minimum, different de votre ID.", NOT_ACCEPTED: "Acceptez le reglement pour continuer.",
+    TOO_MANY_SIGNUPS: "Trop de comptes crees depuis ce reseau. Reessayez dans une heure.",
+    UID_TAKEN: "Un compte existe deja pour cet ID en jeu. Si ce n'est pas vous, ouvrez un ticket sur le Discord PMMC.",
+    BAD_LOGIN: "ID en jeu ou mot de passe incorrect.", LOCKED: "Compte bloque 15 minutes apres 3 essais.",
+    NOT_CAPTAIN: "Ce compte n'est pas un compte capitaine.", NO_TEAM: "Enregistrez d'abord votre equipe.",
+    EVENT_CLOSED: "Les inscriptions sont fermees.", EVENT_FULL: "Evenement complet.", ALREADY_REGISTERED: "Votre equipe est deja inscrite.",
+    TEAM_TAKEN: "Une autre equipe inscrite utilise deja ce nom ou ce tag.", UID_TAKEN_EV: "Un joueur de votre roster est deja inscrit dans une autre equipe pour cet evenement",
+    BAD_TEAM: "Nom (2 a 30) ou tag (2 a 6, sans espace) invalide.", BAD_PLAYERS: "4 a 6 joueurs requis.", BAD_PLAYER: "Joueur invalide (IGN 2 a 20 caracteres, ID 5 a 12 chiffres) : ligne",
+    DUP_UID_IN_FORM: "Le meme ID en jeu apparait deux fois.", BAD_AGE: "Indiquez l'age des joueurs.",
+    NOT_APPROVED: "Votre equipe n'est pas encore approuvee.", CHECKIN_NOT_OPEN: "Le check-in n'est pas encore ouvert.",
+    CHECKIN_CLOSED: "Le check-in est ferme.", NO_CHECKIN: "Pas de check-in pour cet evenement.", NOT_REGISTERED: "Votre equipe n'est pas inscrite.",
+    ALREADY_PLAYED: "Votre equipe a deja joue : retrait impossible.", NETWORK: "Connexion impossible. Reessayez."
+  };
+  const errText = e => {
+    const raw = String((e && (e.message || e.error)) || e || ""); const [code, extra] = raw.split(":").map(x => (x || "").trim());
+    if (code === "UID_TAKEN" && extra) return ERR.UID_TAKEN_EV + " (" + extra + ").";
+    if (code === "BAD_PLAYER" && extra) return ERR.BAD_PLAYER + " " + extra + ".";
+    if (code === "LOCKED" && e.locked_until) return "Compte bloque jusqu'a " + new Date(e.locked_until).toLocaleTimeString("fr-MA", { hour: "2-digit", minute: "2-digit" }) + ".";
+    return ERR[code] || ("Erreur : " + raw);
+  };
+  function show(k, t){ const m = $("msg"); m.className = "msg " + k; m.textContent = t; if (k === "ok") setTimeout(() => m.className = "msg", 3500); window.scrollTo({ top: 0, behavior: "smooth" }); }
+  const fmt = iso => iso ? new Date(iso).toLocaleString("fr-MA", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+
+  async function fx(body){
+    const { data, error } = await sb.functions.invoke("captain-auth", { body });
+    if (error){ let p = {}; try { p = await error.context.json(); } catch {} return { error: p.error || "NETWORK", ...p }; }
+    return data || { error: "NETWORK" };
+  }
+
+  // ---------- auth tabs
+  $("authTabs").querySelectorAll("button").forEach(b => b.onclick = () => {
+    $("authTabs").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    $("lf").classList.toggle("hide", b.dataset.a !== "login"); $("sf").classList.toggle("hide", b.dataset.a !== "signup");
+  });
+
+  async function useSession(session){
+    if (!session) return show("err", ERR.NETWORK);
+    await sb.auth.setSession({ access_token: session.access_token, refresh_token: session.refresh_token });
+    boot();
+  }
+
+  $("lf").onsubmit = async e => {
+    e.preventDefault();
+    const r = await fx({ action: "login", uid: $("lUid").value.trim(), password: $("lPw").value });
+    $("lPw").value = "";
+    if (r.error) return show("err", errText(r));
+    useSession(r.session);
+  };
+  $("sf").onsubmit = async e => {
+    e.preventDefault();
+    if ($("sPw").value !== $("sPw2").value) return show("err", "Les deux mots de passe ne correspondent pas.");
+    const r = await fx({ action: "signup", uid: $("sUid").value.trim(), ign: $("sIgn").value.trim(), discord: $("sDc").value.trim(),
+      password: $("sPw").value, accept: $("sAcc").checked });
+    if (r.error) return show("err", errText(r));
+    $("sPw").value = $("sPw2").value = "";
+    show("ok", "Compte cree. Enregistrez maintenant votre equipe.");
+    useSession(r.session);
+  };
+
+  async function changePassword(cur, next, next2){
+    if (next !== next2) return show("err", "Les deux mots de passe ne correspondent pas.");
+    const r = await fx({ action: "change_password", current_password: cur, next_password: next });
+    if (r.error) return show("err", errText(r));
+    show("ok", "Mot de passe change.");
+    useSession(r.session);
+  }
+  $("pf1").onsubmit = e => { e.preventDefault(); changePassword($("p1Cur").value, $("p1New").value, $("p1New2").value); e.target.reset(); };
+  $("pf2").onsubmit = e => { e.preventDefault(); changePassword($("p2Cur").value, $("p2New").value, $("p2New2").value); e.target.reset(); };
+  $("logout").onclick = async () => { await sb.auth.signOut(); dash = null; boot(); };
+
+  // ---------- team form
+  function renderTeam(){
+    const t = dash.team, pl = t ? t.players : [];
+    $("tName").value = t ? t.name : ""; $("tTag").value = t ? t.tag : "";
+    $("plGrid").innerHTML = [1, 2, 3, 4, 5, 6].map(n => {
+      const p = pl.find(x => x.slot === n) || {}; const req = n <= 4;
+      return `<span class="n">${n}${req ? "" : "*"}</span>
+        <input data-ign="${n}" maxlength="20" placeholder="IGN ${req ? "" : "(remplacant)"}" value="${esc(p.ign)}" ${req ? "required" : ""} aria-label="IGN joueur ${n}">
+        <input class="uid" data-uid="${n}" inputmode="numeric" pattern="[0-9]{5,12}" placeholder="ID en jeu" value="${esc(p.uid)}" ${req ? "required" : ""} aria-label="ID en jeu joueur ${n}">`;
+    }).join("");
+    $("ageA").checked = !!t && t.age_status === "all_adults"; $("ageM").checked = !!t && t.age_status === "minors_with_guardian";
+  }
+  $("tf").onsubmit = async e => {
+    e.preventDefault();
+    const players = [];
+    for (let n = 1; n <= 6; n++){
+      const ign = document.querySelector(`[data-ign="${n}"]`).value.trim(), uid = document.querySelector(`[data-uid="${n}"]`).value.trim();
+      if (!ign && !uid) continue;
+      if (!ign || !uid) return show("err", `Joueur ${n} : remplissez l'IGN et l'ID en jeu, ou laissez les deux vides.`);
+      players.push({ ign, uid });
+    }
+    const age = (document.querySelector('input[name="age"]:checked') || {}).value;
+    const { error } = await sb.rpc("captain_save_team", { p_name: $("tName").value.trim(), p_tag: $("tTag").value.trim(), p_players: players, p_age: age });
+    if (error) return show("err", errText(error));
+    show("ok", "Equipe enregistree."); load();
+  };
+
+  // ---------- events
+  function statusPill(r){
+    if (!r) return "";
+    const label = { pending: "En attente du staff", approved: "Approuvee", waitlist: "Liste d'attente", rejected: "Refusee" }[r.status] || r.status;
+    return `<span class="pill ${esc(r.status)}">${esc(label)}</span>`;
+  }
+  function renderEvents(){
+    const list = dash.events || [];
+    $("evHint").textContent = dash.team ? "" : "Enregistrez votre equipe ci-dessous pour pouvoir vous inscrire.";
+    $("evList").innerHTML = list.map(ev => {
+      const r = ev.registration, now = new Date();
+      const ciOpen = ev.checkin_opens_at && new Date(ev.checkin_opens_at) <= now && now < new Date(ev.checkin_closes_at);
+      const lines = [];
+      if (ev.start_at) lines.push(`Match : <b>${esc(fmt(ev.start_at))}</b>`);
+      if (ev.type === "training" && ev.checkin_opens_at) lines.push(`Check-in : ${esc(fmt(ev.checkin_opens_at))} &rarr; ${esc(fmt(ev.checkin_closes_at))}`);
+      const acts = [];
+      if (!r && ev.registration_open && dash.team) acts.push(`<button class="pri" data-reg="${esc(ev.id)}">Inscrire ${esc(dash.team.tag)}</button>`);
+      if (r && r.status === "approved" && ev.type === "training" && !r.checked_in_at && ciOpen) acts.push(`<button class="pri" data-ci="${esc(ev.id)}">Confirmer notre presence (check-in)</button>`);
+      if (r && r.status !== "rejected" && r.roster_editable) acts.push(`<button class="dan" data-wd="${esc(ev.id)}">Se retirer</button>`);
+      const notes = [];
+      if (r && r.checked_in_at) notes.push(`<span class="pill on">Check-in fait</span>`);
+      if (r && r.status === "approved" && ev.type === "training" && !r.checked_in_at && ev.checkin_closes_at && new Date(ev.checkin_closes_at) <= now) notes.push(`<span class="pill rejected">Check-in manque : place pouvant etre donnee a la liste d'attente</span>`);
+      if (r && r.roster_changed) notes.push(`<span class="pill pending">Roster modifie : le staff verifie</span>`);
+      const room = ev.room ? `<div class="room">Room ID : <b>${esc(ev.room.room_id)}</b> <button type="button" data-copy="${esc(ev.room.room_id)}">Copier</button><br>
+        Mot de passe : <b>${esc(ev.room.room_password)}</b> <button type="button" data-copy="${esc(ev.room.room_password)}">Copier</button>
+        <div class="notice">Ne partagez jamais la room. Mis a jour : ${esc(fmt(ev.room.updated_at))}</div></div>` : "";
+      return `<div class="ev-card"><div class="ev-head"><div><h3>${esc(ev.name)}</h3><span class="mut">${ev.type === "tournament" ? "Tournoi" : "Training"}${ev.registration_open ? " · inscriptions ouvertes" : ""}</span></div>${statusPill(r)}</div>
+        ${lines.length ? `<div class="notice">${lines.join("<br>")}</div>` : ""}${notes.length ? `<div style="margin-top:8px">${notes.join(" ")}</div>` : ""}
+        ${room}${acts.length ? `<div class="ev-actions">${acts.join("")}</div>` : ""}</div>`;
+    }).join("") || `<p class="mut">Aucun evenement ouvert pour le moment. Suivez les annonces sur le <a href="${esc(DISCORD)}" target="_blank" rel="noopener noreferrer">Discord PMMC</a>.</p>`;
+    const on = (attr, fn, okMsg, ask) => $("evList").querySelectorAll(`button[${attr}]`).forEach(b => b.onclick = async () => {
+      if (ask && !confirm(ask)) return;
+      b.disabled = true;
+      const args = { p_event: b.getAttribute(attr) }; if (fn === "captain_register") args.p_notice = C.NOTICE_VERSION || "";
+      const { error } = await sb.rpc(fn, args);
+      b.disabled = false;
+      if (error) return show("err", errText(error));
+      show("ok", okMsg); load();
+    });
+    on("data-reg", "captain_register", "Inscription envoyee. Le staff va la verifier.", null);
+    on("data-ci", "captain_check_in", "Check-in confirme. La room s'affichera ici des que le staff la publie.", null);
+    on("data-wd", "captain_withdraw", "Equipe retiree de l'evenement.", "Retirer votre equipe de cet evenement ?");
+    $("evList").querySelectorAll("button[data-copy]").forEach(b => b.onclick = async () => {
+      try { await navigator.clipboard.writeText(b.dataset.copy); show("ok", "Copie."); } catch { show("err", "Copie refusee par le navigateur."); }
+    });
+  }
+
+  async function load(){
+    const { data, error } = await sb.rpc("captain_dashboard");
+    if (error){ show("err", errText(error)); await sb.auth.signOut(); return boot(); }
+    dash = data;
+    $("who").textContent = `${dash.captain.ign} (${dash.captain.game_uid})`;
+    if (dash.captain.must_change_password){ $("mustChange").classList.remove("hide"); $("dash").classList.add("hide"); return; }
+    $("mustChange").classList.add("hide"); $("dash").classList.remove("hide");
+    renderEvents(); if (!document.activeElement || !$("tf").contains(document.activeElement)) renderTeam();
+  }
+
+  async function boot(){
+    const { data: { session } } = await sb.auth.getSession();
+    const inside = !!session;
+    $("auth").classList.toggle("hide", inside); $("logout").classList.toggle("hide", !inside);
+    if (!inside){ $("dash").classList.add("hide"); $("mustChange").classList.add("hide"); $("who").textContent = ""; return; }
+    load();
+  }
+  setInterval(() => { if (dash && !$("dash").classList.contains("hide") && !$("tf").contains(document.activeElement)) load(); }, 60000);
+  boot();
+})();
+</script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 -- Phase 2 verification tests inside ROLLBACK (no data modified).
--- Run in Supabase SQL Editor after sql/03-phase2.sql.
+-- Run in Supabase SQL Editor after sql/03-phase2.sql and sql/05-hardening.sql.
 begin;
 
 do $$
@@ -127,8 +127,18 @@ begin
   perform public.results_save_draft(v_m, v_rows);
   perform public.results_publish(v_m);
 
+  -- Nothing qualifies before the stage is closed
+  assert (select count(*) from public.pmmc_public_qualified(v_fin)) = 0, 'no team may qualify before stage close';
+  perform public.staff_close_stage(v_w1);
+  perform public.staff_close_stage(v_w1); -- closing twice must not add more teams
   select array_agg(team_tag order by team_tag) into v_q_tags from public.pmmc_public_qualified(v_fin);
-  assert v_q_tags = array['T01','T02','T03','T04'], 'expected T01..T04 qualified from Week 1';
+  assert v_q_tags = array['T01','T02','T03','T04'], 'expected T01..T04 qualified from Week 1, got ' || array_to_string(v_q_tags, ',');
+  begin
+    perform public.results_publish(v_m);
+    raise exception 'TEST_FAIL: publish allowed in closed stage';
+  exception when others then
+    assert sqlerrm like '%STAGE_CLOSED%', 'expected STAGE_CLOSED, got ' || sqlerrm;
+  end;
 
   -- Week 2: also test 3-of-4 UID rule on renamed team cloning T01's first 3 UIDs
   reset role;
@@ -161,6 +171,7 @@ begin
   set local role authenticated;
   perform set_config('request.jwt.claim.sub', v_admin::text, true);
   perform public.results_publish(v_m);
+  perform public.staff_close_stage(v_w2);
 
   select array_agg(team_tag order by team_tag) into v_q_tags from public.pmmc_public_qualified(v_fin);
   assert v_q_tags = array['T01','T02','T03','T04','T05','T06','T07','T08'],

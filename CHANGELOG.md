@@ -13,3 +13,15 @@
 
 ## Phase 1 (Staff Core)
 - `sql/02-phase1.sql` & `staff.html`: roles `admin`/`organiser`, evenements/etapes, approbation des equipes, tirage aleatoire et publication des groupes, audit log.
+
+## captain-accounts (2026-11-30)
+- Captain accounts (`captain.html`): sign up with in-game ID + password, save the team once, register in one click,
+  check-in for Trainings, room ID/password shown to approved (and checked-in) teams, under-18 (16-17) guardian consent.
+- Edge Function `captain-auth`: sign-up (5/hour/network), login with 3 tries -> 15 min lock (peppered passwords so the
+  lock cannot be bypassed), password change, staff temporary-password reset, archive/restore (never delete).
+- Staff: "Soiree de match" tab (check-in times, room, check-in list, promote / free slot, roster-change review,
+  Discord copy) and "Capitaines" tab (search, reset, unlock, archive/restore).
+- 05-hardening: approved-only "event full" + pending cap (anti-flood), one registration at a time per event;
+  PMCI fix: teams qualify once when staff close a stage (was: top N added after every published match).
+- Withdrawals and captain removal archive instead of deleting.
+- check-security.sql: read-only RLS/grants/version check.
