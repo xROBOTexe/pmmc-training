@@ -69,6 +69,18 @@ alter table pmmc.registrations add column if not exists roster_changed boolean n
 alter table pmmc.registrations add column if not exists withdrawn_at timestamptz null;
 create index if not exists registrations_team_idx on pmmc.registrations(team_id);
 
+-- Allow re-registration after withdraw (archived rows keep withdrawn_at set)
+alter table pmmc.players add column if not exists withdrawn_at timestamptz null;
+alter table pmmc.registrations drop constraint if exists reg_unique_name;
+alter table pmmc.registrations drop constraint if exists reg_unique_tag;
+alter table pmmc.players drop constraint if exists players_unique_uid;
+drop index if exists pmmc.reg_unique_name;
+drop index if exists pmmc.reg_unique_tag;
+drop index if exists pmmc.players_unique_uid;
+create unique index if not exists reg_unique_name on pmmc.registrations(event_id, lower(team_name)) where withdrawn_at is null;
+create unique index if not exists reg_unique_tag on pmmc.registrations(event_id, upper(team_tag)) where withdrawn_at is null;
+create unique index if not exists players_unique_uid on pmmc.players(event_id, uid) where withdrawn_at is null;
+
 alter table pmmc.events add column if not exists start_at timestamptz null;
 alter table pmmc.events add column if not exists checkin_opens_at timestamptz null;
 alter table pmmc.events add column if not exists checkin_closes_at timestamptz null;
@@ -299,6 +311,7 @@ begin
   if exists (select 1 from pmmc.match_results where registration_id = v_reg) then raise exception 'ALREADY_PLAYED'; end if;
   -- Archived, never deleted: kept for the record, frees the slot, team can register again.
   update pmmc.registrations set status = 'rejected', withdrawn_at = now(), checked_in_at = null where id = v_reg;
+  update pmmc.players set withdrawn_at = now() where registration_id = v_reg;
   perform pmmc.log_audit('captain.withdraw', v_reg::text, jsonb_build_object('event', p_event), jsonb_build_object('archived', true));
 end $$;
 
