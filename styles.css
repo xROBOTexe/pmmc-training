@@ -404,6 +404,18 @@ input:focus, select:focus {
   box-shadow: 0 0 0 3px rgba(245, 179, 1, 0.22);
 }
 input:disabled, select:disabled { opacity: 0.55; cursor: not-allowed; }
+input[type="datetime-local"], input[type="date"] { color-scheme: dark; font-variant-numeric: tabular-nums; }
+input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.85;
+  filter: sepia(1) saturate(4) hue-rotate(5deg) brightness(1.05);
+}
+input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover,
+input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
+.clock-badge { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--acc); border-color: var(--line-gold); }
+.sched-presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+.sched-presets button { width: auto; min-height: 36px; padding: 6px 12px; font-size: 12px; }
 .row { display: grid; grid-template-columns: 1fr; gap: 10px; align-items: end; }
 
 /* Compact Player Cards */

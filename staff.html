@@ -57,8 +57,11 @@
     <!-- MATCH NIGHT TAB (check-in, room, promotions) -->
     <section id="tab-night" class="hide">
       <div class="card">
-        <div class="bar" style="justify-content:space-between;margin-bottom:10px">
-          <h2 style="margin:0">Soiree de match</h2>
+        <div class="bar" style="justify-content:space-between;margin-bottom:10px;gap:8px;flex-wrap:wrap">
+          <div class="bar" style="gap:10px;flex-wrap:wrap">
+            <h2 style="margin:0">Soiree de match</h2>
+            <span id="nClock" class="pill clock-badge">--:--:--</span>
+          </div>
           <select id="nEv" style="width:auto;min-width:220px"></select>
         </div>
         <form id="nSched" class="row">
@@ -67,6 +70,12 @@
           <div><label for="nClose">Check-in ferme</label><input id="nClose" type="datetime-local"></div>
           <div><button class="pri" type="submit">Enregistrer l'horaire</button></div>
         </form>
+        <div id="nPresets" class="sched-presets">
+          <span class="mut" style="font-size:12px">Raccourcis :</span>
+          <button type="button" class="sec" data-open="0" data-close="15" data-start="30">Maintenant +15m / +30m</button>
+          <button type="button" class="sec" data-open="0" data-close="30" data-start="60">Maintenant +30m / +60m</button>
+          <button type="button" class="sec" data-clear="1">Vider</button>
+        </div>
         <p class="notice">Trainings : seuls les capitaines approuves peuvent confirmer leur presence entre l'ouverture et la fermeture du check-in. Laissez vide pour ne pas utiliser de check-in.</p>
       </div>
       <div class="card">
@@ -924,6 +933,23 @@
   const fmtTime = iso => iso ? new Date(iso).toLocaleString("fr-MA", { dateStyle: "short", timeStyle: "short" }) : "";
   let nightRows = [], nightRoom = null;
   async function copyText(t, okMsg){ try { await navigator.clipboard.writeText(t); show("ok", okMsg); } catch { show("err", "Copie refusee par le navigateur."); } }
+
+  function pad2(n){ return String(n).padStart(2, "0"); }
+  function fmtLocalInput(d){ return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`; }
+  function tickNightClock(){
+    const el = $("nClock"); if (!el) return;
+    const d = new Date();
+    el.textContent = `Heure locale : ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+  }
+  tickNightClock(); setInterval(tickNightClock, 1000);
+  $("nPresets").addEventListener("click", (e) => {
+    const btn = e.target.closest("button"); if (!btn) return;
+    if (btn.dataset.clear){ $("nOpen").value = ""; $("nClose").value = ""; $("nStart").value = ""; return; }
+    const now = Date.now();
+    $("nOpen").value = fmtLocalInput(new Date(now + Number(btn.dataset.open) * 60000));
+    $("nClose").value = fmtLocalInput(new Date(now + Number(btn.dataset.close) * 60000));
+    $("nStart").value = fmtLocalInput(new Date(now + Number(btn.dataset.start) * 60000));
+  });
 
   async function loadNight(){
     const cur = $("nEv").value;
