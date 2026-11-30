@@ -140,7 +140,10 @@ begin
     assert sqlerrm like '%STAGE_CLOSED%', 'expected STAGE_CLOSED, got ' || sqlerrm;
   end;
 
-  -- Week 2: also test 3-of-4 UID rule on renamed team cloning T01's first 3 UIDs
+  -- Week 2 (separate qualifier event feeding same final): test 3-of-4 UID rule on renamed team cloning T01's first 3 UIDs
+  v_trn := public.staff_create_event('tournament', 'Qualifiers W2 P2', 32);
+  v_w2 := public.staff_create_stage(v_trn, 1, 'Week 2', 16, 4, v_fin);
+
   reset role;
   insert into pmmc.registrations (event_id, team_name, team_tag, status)
   values (v_trn, 'T01 Renamed', 'CLN', 'approved') returning id into v_r_clone;
@@ -150,23 +153,29 @@ begin
     (v_r_clone, v_trn, 3, 'Clone3', '700013'),
     (v_r_clone, v_trn, 4, 'Clone4', '799999');
 
-  -- Put T01, T02, T03, CLN, T05..T16 into Week 2 group (16 teams)
+  v_regs := '{}';
+  for v_i in 5..19 loop
+    insert into pmmc.registrations (event_id, team_name, team_tag, status)
+    values (v_trn, 'W2 Team ' || v_i, 'T' || lpad(v_i::text, 2, '0'), 'approved')
+    returning id into v_r;
+    v_regs := array_append(v_regs, v_r);
+    insert into pmmc.players (registration_id, event_id, slot, ign, uid)
+    values (v_r, v_trn, 1, 'W2P_' || v_i, '800' || lpad(v_i::text, 2, '0') || '1');
+  end loop;
+
   set local role authenticated;
   perform set_config('request.jwt.claim.sub', v_admin::text, true);
-  -- Reject T04 temporarily so draw has 16 teams (T01..T03, T05..T16 + CLN)
-  perform public.staff_set_team_status(v_regs[4], 'rejected');
   perform public.staff_draw_groups(v_w2);
   select group_id into v_g2 from public.staff_list_groups(v_w2) limit 1;
   v_m := public.staff_create_match(v_w2, v_g2, 1, 'Erangel');
 
-  -- Place T01=1st, CLN=2nd, T02=3rd, T03=4th, T05=5th, T06=6th, T07=7th, T08=8th ...
-  -- Already-qualified T01, T02, T03 AND 3-of-4-UID CLN must all be skipped -> T05, T06, T07, T08 qualify!
+  -- Place CLN=1st, T05=2nd, T06=3rd, T07=4th, T08=5th ...
+  -- 3-of-4-UID CLN must be skipped -> T05, T06, T07, T08 qualify!
   reset role;
-  insert into pmmc.match_results (match_id, registration_id, placement) values
-    (v_m, v_regs[1], 1), (v_m, v_r_clone, 2), (v_m, v_regs[2], 3), (v_m, v_regs[3], 4),
-    (v_m, v_regs[5], 5), (v_m, v_regs[6], 6), (v_m, v_regs[7], 7), (v_m, v_regs[8], 8),
-    (v_m, v_regs[9], 9), (v_m, v_regs[10], 10), (v_m, v_regs[11], 11), (v_m, v_regs[12], 12),
-    (v_m, v_regs[13], 13), (v_m, v_regs[14], 14), (v_m, v_regs[15], 15), (v_m, v_regs[16], 16);
+  insert into pmmc.match_results (match_id, registration_id, placement) values (v_m, v_r_clone, 1);
+  for v_i in 1..15 loop
+    insert into pmmc.match_results (match_id, registration_id, placement) values (v_m, v_regs[v_i], v_i + 1);
+  end loop;
 
   set local role authenticated;
   perform set_config('request.jwt.claim.sub', v_admin::text, true);
