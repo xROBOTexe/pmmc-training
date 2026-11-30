@@ -81,7 +81,9 @@ begin
   set local role anon;
   assert (select count(*) from public.pmmc_public_groups(v_trn)) = 2, 'anon should see 2 published teams';
 
-  -- 7. Last admin cannot be removed
+  -- 7. Last admin cannot be removed (isolate inside this ROLLBACK transaction)
+  reset role;
+  delete from pmmc.staff where user_id <> v_admin and role = 'admin';
   set local role authenticated;
   perform set_config('request.jwt.claim.sub', v_admin::text, true);
   begin
