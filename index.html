@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PMMC Training - Inscription</title>
+<title>PMMC Training</title>
 <link rel="icon" href="favicon.ico?v=2" sizes="any">
 <link rel="icon" type="image/png" href="favicon.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
@@ -53,387 +53,60 @@
 </header>
 
 <main class="wrap">
-  <nav class="wizard-progress" aria-label="Progression">
-    <div class="progress-track-wrap">
-      <div class="progress-rail" aria-hidden="true"><div class="progress-rail-fill" id="railFill"></div></div>
-      <ol class="progress-steps">
-        <li class="progress-step is-active" data-s="1"><button type="button" class="step-trigger"><span class="step-dot">1</span><span class="step-label" data-t="st1"></span></button></li>
-        <li class="progress-step" data-s="2"><button type="button" class="step-trigger"><span class="step-dot">2</span><span class="step-label" data-t="st2"></span></button></li>
-        <li class="progress-step" data-s="3"><button type="button" class="step-trigger"><span class="step-dot">3</span><span class="step-label" data-t="st3"></span></button></li>
-        <li class="progress-step" data-s="4"><button type="button" class="step-trigger"><span class="step-dot">4</span><span class="step-label" data-t="st4"></span></button></li>
-      </ol>
+  <section class="card">
+    <h2 data-t="howTitle"></h2>
+    <ol class="how">
+      <li><b data-t="s1t"></b><span data-t="s1d"></span></li>
+      <li><b data-t="s2t"></b><span data-t="s2d"></span></li>
+      <li><b data-t="s3t"></b><span data-t="s3d"></span></li>
+      <li><b data-t="s4t"></b><span data-t="s4d"></span></li>
+    </ol>
+    <div class="cta">
+      <a class="btn pri-link" href="captain.html" data-t="ctaCaptain"></a>
+      <a class="btn" href="results.html" data-t="resultsLink"></a>
+      <a class="btn" href="https://discord.gg/6yCSj99D5A" target="_blank" rel="noopener noreferrer" data-t="ctaDiscord"></a>
     </div>
-    <div class="mobile-caption" id="mobCap"></div>
-  </nav>
-
-  <form id="f" novalidate>
-    <!-- STEP 1: TEAM -->
-    <section class="card wiz-step" data-step="1">
-      <div class="step-head">
-        <div>
-          <div class="step-eyebrow" data-t="ey1"></div>
-          <h2 data-t="team"></h2>
-        </div>
-        <span class="step-tag">SQUAD</span>
-      </div>
-      <div class="squad-preview">
-        <span class="preview-label" data-t="livePlate"></span>
-        <div class="preview-plate"><span id="prevName">TEAM NAME</span><span class="preview-tag" id="prevTag">TAG</span></div>
-      </div>
-      <div class="bar" style="margin-bottom:12px">
-        <button type="button" id="togglePaste" data-t="pasteBtn"></button>
-        <button type="button" id="copyTpl" data-t="copyTpl"></button>
-      </div>
-      <div class="paste-box hide" id="pasteBox">
-        <label for="pasteTxt" data-t="pasteLabel"></label>
-        <textarea id="pasteTxt" spellcheck="false" placeholder="TEAM REGISTRATION - PMCI&#10;Team Name: Atlas Wolves&#10;Team Tag: AW1&#10;1. Captain: AW_Lead&#10;UID: 5100000001&#10;..."></textarea>
-        <div class="bar" style="margin-top:10px;justify-content:flex-end">
-          <button type="button" id="closePaste" data-t="close"></button>
-          <button type="button" class="pri" id="applyPaste" data-t="fillBtn"></button>
-        </div>
-      </div>
-      <label for="event" data-t="event"></label>
-      <select id="event" required></select>
-      <div class="row two">
-        <div><label for="team" data-t="teamName"></label><input id="team" maxlength="30" required></div>
-        <div><label for="tag" data-t="teamTag"></label><input id="tag" maxlength="6" required></div>
-      </div>
-      <input class="hp" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <div class="wiz-nav"><span></span><div class="wiz-nav-right"><button type="button" class="pri" data-next="1" data-t="next"></button></div></div>
-    </section>
-
-    <!-- STEP 2: STARTERS 1-4 -->
-    <section class="card wiz-step hide" data-step="2">
-      <div class="step-head">
-        <div>
-          <div class="step-eyebrow" data-t="ey2"></div>
-          <h2 data-t="st2"></h2>
-        </div>
-        <span class="step-tag green">4 STARTERS</span>
-      </div>
-      <div id="starters"></div>
-      <div class="wiz-nav">
-        <button type="button" data-prev="2" data-t="back"></button>
-        <div class="wiz-nav-right"><button type="button" class="pri" data-next="2" data-t="next"></button></div>
-      </div>
-    </section>
-
-    <!-- STEP 3: OPTIONAL SUBS 1-2 -->
-    <section class="card wiz-step hide" data-step="3">
-      <div class="step-head">
-        <div>
-          <div class="step-eyebrow" data-t="ey3"></div>
-          <h2 data-t="st3"></h2>
-        </div>
-        <span class="step-tag red" data-t="optTag"></span>
-      </div>
-      <div id="subs"></div>
-      <div class="wiz-nav">
-        <button type="button" data-prev="3" data-t="back"></button>
-        <div class="wiz-nav-right">
-          <button type="button" id="skipBtn" data-t="skip"></button>
-          <button type="button" class="pri" data-next="3" data-t="next"></button>
-        </div>
-      </div>
-    </section>
-
-    <!-- STEP 4: REVIEW & SUBMIT -->
-    <section class="card wiz-step hide" data-step="4">
-      <div class="step-head">
-        <div>
-          <div class="step-eyebrow" data-t="ey4"></div>
-          <h2 data-t="st4"></h2>
-        </div>
-        <span class="step-tag">FINAL</span>
-      </div>
-      <div class="rev-box" id="revBox"></div>
-      <div class="check"><input type="checkbox" id="adults"><label for="adults" data-t="adults"></label></div>
-      <div class="check"><input type="checkbox" id="consent"><label for="consent" data-t="consent"></label></div>
-      <div class="wiz-nav">
-        <button type="button" data-prev="4" data-t="back"></button>
-        <div class="wiz-nav-right" style="flex:1"><button class="go" id="go" type="submit" style="margin-top:0" data-t="submit"></button></div>
-      </div>
-      <p class="notice" id="notice"></p>
-    </section>
-
-    <div class="msg" id="msg"></div>
-  </form>
+    <p class="notice" data-t="notice"></p>
+  </section>
 </main>
 
-<script src="config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+  .how { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+  .how li b { display: block; }
+  .how li span { color: var(--mut); }
+  .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .cta .btn { min-height: 48px; }
+  .pri-link { background: linear-gradient(135deg, #f5b301, #ffd24c); color: #0b0d12; border: 0; font-weight: 800; }
+  @media (max-width: 560px) { .cta .btn { flex: 1 1 100%; } }
+</style>
 <script>
 (function(){
-  const C = window.PMMC_CONFIG;
   const T = {
-    fr:{kicker:"Saison Officielle",heroDesc:"4 titulaires + jusqu'a 2 remplacants. Inscription rapide par etapes.",
-      resultsLink:"Resultats", captainLink: "Espace capitaine",st1:"Equipe",st2:"Titulaires 1-4",st3:"Remplacants",st4:"Validation",
-      ey1:"Etape 01 · Identite",ey2:"Etape 02 · Titulaires",ey3:"Etape 03 · Reserve",ey4:"Etape 04 · Confirmation",
-      livePlate:"Affichage Lobby",optTag:"Optionnel",next:"Suivant",back:"Retour",skip:"Passer",
-      pasteBtn:"Coller la fiche d'equipe",copyTpl:"Copier le modele vierge",copiedTpl:"Modele copie !",
-      pasteLabel:"Collez votre fiche TEAM REGISTRATION - PMCI (seuls Nom, Tag, IGN et UID sont conserves)",
-      close:"Fermer",fillBtn:"Remplir le formulaire",
-      pasteOk:"Fiche importee ! Verifiez le resume puis cochez les deux cases.",
-      pastePartial:"Fiche importee partiellement. Verifiez les champs manquants.",
-      team:"Equipe",event:"Training / Tournoi",teamName:"Nom de l'equipe",teamTag:"Tag (2 a 6 lettres/chiffres)",
-      player:"Joueur",sub:"Remplacant",opt:"(optionnel)",ign:"Pseudo en jeu (IGN)",uid:"UID du jeu (chiffres)",
-      adults:"Je confirme que tous les joueurs ont 18 ans ou plus.",
-      consent:"J'accepte que ces informations (nom d'equipe, tag, pseudos et UID) soient enregistrees pour organiser les Trainings PMMC.",
-      submit:"Inscrire l'equipe",sending:"Envoi...",
-      notice:"Test d'inscription PMMC. Nous enregistrons uniquement le nom d'equipe, le tag, les pseudos et UID pour organiser les Trainings. Donnees hebergees dans l'UE (Francfort) et supprimees apres la phase de test. Pas d'email, pas de telephone, pas d'adresse IP. Contact : ",
-      noEvent:"Aucun Training ouvert pour le moment.",
-      ok:"Inscription recue, en attente de validation par l'organisation / Registration received, waiting for organiser approval",
-      EVENT_CLOSED:"Ce Training est ferme.",EVENT_FULL:"Ce Training est complet.",NOT_ADULT:"Tous les joueurs doivent avoir 18 ans ou plus.",
-      TEAM_TAKEN:"Ce nom d'equipe ou ce tag est deja inscrit.",UID_TAKEN:"Cet UID est deja inscrit : ",DUP_UID_IN_FORM:"Le meme UID est utilise deux fois.",
-      BAD_PLAYER:"Verifiez le joueur ",BAD_TEAM:"Verifiez le nom et le tag de l'equipe.",BAD_PLAYERS:"Il faut 4 joueurs (plus jusqu'a 2 remplacants optionnels).",
-      fillTeam:"Remplissez un nom (2-30 car.) et un tag (2-6 lettres/chiffres).",
-      fillStarters:"Remplissez les 4 titulaires (IGN 2-20 car. + UID 5-12 chiffres, sans doublon).",
-      fillSub:"Pour un remplacant saisi, IGN et UID sont requis (sans doublon).",
-      tick:"Cochez les deux cases.",generic:"Erreur. Reessayez dans un instant."},
-    en:{kicker:"Official Season",heroDesc:"4 starters + up to 2 substitutes. Fast step-by-step registration.",
-      resultsLink:"Results", captainLink: "Captain area",st1:"Team",st2:"Starters 1-4",st3:"Substitutes",st4:"Confirm",
-      ey1:"Step 01 · Identity",ey2:"Step 02 · Starters",ey3:"Step 03 · Reserve",ey4:"Step 04 · Confirmation",
-      livePlate:"Lobby Plate",optTag:"Optional",next:"Next",back:"Back",skip:"Skip",
-      pasteBtn:"Paste team sheet",copyTpl:"Copy blank template",copiedTpl:"Template copied!",
-      pasteLabel:"Paste your TEAM REGISTRATION - PMCI sheet (only Team Name, Tag, IGNs and UIDs are kept)",
-      close:"Close",fillBtn:"Fill the form",
-      pasteOk:"Sheet imported! Review the summary and tick both boxes.",
-      pastePartial:"Sheet partially imported. Check the missing fields.",
-      team:"Team",event:"Training / Tournament",teamName:"Team name",teamTag:"Tag (2 to 6 letters/digits)",
-      player:"Player",sub:"Substitute",opt:"(optional)",ign:"In-game name (IGN)",uid:"Game UID (digits)",
-      adults:"I confirm all players are 18 or older.",
-      consent:"I agree that this information (team name, tag, in-game names and UIDs) is stored to run PMMC Trainings.",
-      submit:"Register team",sending:"Sending...",
-      notice:"PMMC registration test. We only store team name, tag, in-game names and UIDs to run Trainings. Hosted in the EU (Frankfurt) and deleted after the test phase. No email, no phone, no IP address. Contact: ",
-      noEvent:"No Training open right now.",
-      ok:"Inscription recue, en attente de validation par l'organisation / Registration received, waiting for organiser approval",
-      EVENT_CLOSED:"This Training is closed.",EVENT_FULL:"This Training is full.",NOT_ADULT:"All players must be 18 or older.",
-      TEAM_TAKEN:"This team name or tag is already registered.",UID_TAKEN:"This UID is already registered: ",DUP_UID_IN_FORM:"The same UID is used twice.",
-      BAD_PLAYER:"Check player ",BAD_TEAM:"Check the team name and tag.",BAD_PLAYERS:"You need 4 players (plus up to 2 optional substitutes).",
-      fillTeam:"Enter a team name (2-30 chars) and tag (2-6 letters/digits).",
-      fillStarters:"Fill all 4 starters (IGN 2-20 chars + UID 5-12 digits, no duplicates).",
-      fillSub:"If a substitute is filled, both IGN and UID are required (no duplicates).",
-      tick:"Tick both boxes.",generic:"Error. Try again in a moment."}
+    fr:{kicker:"Saison Officielle",heroDesc:"Inscrivez votre equipe une seule fois, puis chaque Training en un clic.",
+      resultsLink:"Resultats",captainLink:"Espace capitaine",howTitle:"Comment inscrire votre equipe",
+      s1t:"1. Le capitaine cree son compte",s1d:"Dans l'Espace capitaine, avec son ID en jeu, son pseudo, son Discord et un mot de passe.",
+      s2t:"2. Le staff PMMC valide le compte",s2d:"Verification sur le Discord PMMC. Ensuite, le capitaine peut se connecter.",
+      s3t:"3. Enregistrez votre equipe une fois",s3d:"Nom, tag et 4 a 6 joueurs (pseudo + ID en jeu). Modifiable plus tard.",
+      s4t:"4. Inscrivez-vous a chaque Training en un clic",s4d:"Puis confirmez votre presence (check-in) : la room s'affiche pour les equipes confirmees.",
+      ctaCaptain:"Espace capitaine",ctaDiscord:"Aide sur Discord",
+      notice:"Mot de passe oublie ou probleme de compte : ouvrez un ticket sur le Discord PMMC."},
+    en:{kicker:"Official Season",heroDesc:"Register your team once, then every Training in one click.",
+      resultsLink:"Results",captainLink:"Captain area",howTitle:"How to register your team",
+      s1t:"1. The captain creates an account",s1d:"In the Captain area, with in-game ID, in-game name, Discord and a password.",
+      s2t:"2. PMMC staff validate the account",s2d:"Checked on the PMMC Discord. Then the captain can log in.",
+      s3t:"3. Save your team once",s3d:"Name, tag and 4 to 6 players (in-game name + ID). Editable later.",
+      s4t:"4. Join each Training in one click",s4d:"Then check in: the room appears for confirmed teams.",
+      ctaCaptain:"Captain area",ctaDiscord:"Help on Discord",
+      notice:"Forgot your password or account problem: open a ticket on the PMMC Discord."}
   };
-  let L = "fr", curStep = 1, maxStep = 1;
-  const $ = id => document.getElementById(id);
-  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_PUBLISHABLE_KEY, {auth:{persistSession:false}});
-
-  function slotHtml(i){
-    const cls = i===1 ? "cap" : i>=5 ? "sub" : "";
-    const num = i<=4 ? "0"+i : "S"+(i-4);
-    return `<div class="p-slot">
-      <div class="p-slot-head"><span class="p-num"><span class="p-dot ${cls}">${num}</span><span data-p="${i}"></span></span><span class="p-badge ${cls}" data-b="${i}"></span></div>
-      <div class="row two"><div><label data-t="ign"></label><input id="ign${i}" maxlength="20"></div><div><label data-t="uid"></label><input id="uid${i}" inputmode="numeric" maxlength="12"></div></div>
-    </div>`;
-  }
-  for (let i=1;i<=4;i++) $("starters").insertAdjacentHTML("beforeend", slotHtml(i));
-  for (let i=5;i<=6;i++) $("subs").insertAdjacentHTML("beforeend", slotHtml(i));
-
-  function updatePlate(){
-    $("prevName").textContent = $("team").value.trim() || "TEAM NAME";
-    $("prevTag").textContent = ($("tag").value.trim() || "TAG").toUpperCase();
-  }
-  $("team").oninput = updatePlate;
-  $("tag").oninput = () => { $("tag").value = $("tag").value.toUpperCase(); updatePlate(); };
-
+  let L = "fr";
   function render(){
     document.documentElement.lang = L;
     document.querySelectorAll("[data-t]").forEach(e => e.textContent = T[L][e.dataset.t]);
-    document.querySelectorAll("[data-p]").forEach(e => {
-      const n = Number(e.dataset.p);
-      e.textContent = n >= 5 ? `${T[L].sub} ${n - 4}` : `${T[L].player} ${n}`;
-    });
-    document.querySelectorAll("[data-b]").forEach(e => {
-      const n = Number(e.dataset.b);
-      e.textContent = n === 1 ? (L==="fr"?"Capitaine":"Captain") : n >= 5 ? T[L].opt : (L==="fr"?"Titulaire":"Starter");
-    });
-    $("notice").textContent = T[L].notice + (C.CONTACT_EMAIL || "");
     document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("on", b.dataset.l === L));
-    updateProgress();
-    if (curStep === 4) buildReview();
   }
   document.querySelectorAll(".lang button").forEach(b => b.onclick = () => { L = b.dataset.l; render(); });
-
-  function show(kind, text){ const m = $("msg"); m.className = "msg " + kind; m.textContent = text; }
-  function clearMsg(){ $("msg").className = "msg"; $("msg").textContent = ""; }
-
-  function updateProgress(){
-    $("railFill").style.transform = `scaleX(${(curStep - 1) / 3})`;
-    document.querySelectorAll(".progress-step").forEach(li => {
-      const n = Number(li.dataset.s);
-      li.classList.toggle("is-active", n === curStep);
-      li.classList.toggle("is-done", n < curStep);
-    });
-    $("mobCap").innerHTML = `<span>${L==="fr"?"Etape":"Step"} ${curStep} / 4</span><strong>${esc(T[L]["st" + curStep])}</strong>`;
-  }
-
-  function goStep(n){
-    clearMsg();
-    curStep = n;
-    if (n > maxStep) maxStep = n;
-    document.querySelectorAll(".wiz-step").forEach(s => s.classList.toggle("hide", Number(s.dataset.step) !== n));
-    if (n === 4) buildReview();
-    updateProgress();
-  }
-
-  function checkStep(n){
-    if (n === 1){
-      if (!$("event").value){ show("err", T[L].noEvent); return false; }
-      const tm = $("team").value.trim(), tg = $("tag").value.trim();
-      if (tm.length < 2 || !/^[\p{L}\p{N}]{2,6}$/u.test(tg)){ show("err", T[L].fillTeam); return false; }
-      return true;
-    }
-    const uids = new Set();
-    for (let i=1;i<=4;i++){
-      const ign = $("ign"+i).value.trim(), uid = $("uid"+i).value.trim();
-      if (n === 2){
-        if (ign.length < 2 || !/^[0-9]{5,12}$/.test(uid) || uids.has(uid)){ show("err", T[L].fillStarters); return false; }
-      }
-      if (uid) uids.add(uid);
-    }
-    if (n === 3){
-      for (let i=5;i<=6;i++){
-        const ign = $("ign"+i).value.trim(), uid = $("uid"+i).value.trim();
-        if (!ign && !uid) continue;
-        if (ign.length < 2 || !/^[0-9]{5,12}$/.test(uid) || uids.has(uid)){ show("err", T[L].fillSub); return false; }
-        uids.add(uid);
-      }
-    }
-    return true;
-  }
-
-  function buildReview(){
-    const evTxt = ($("event").selectedOptions[0] || {}).textContent || "—";
-    let html = `<div class="rev-row"><span>${esc(T[L].event)}</span><strong>${esc(evTxt)}</strong></div>
-      <div class="rev-row"><span>${esc(T[L].team)}</span><strong>[${esc($("tag").value.trim().toUpperCase())}] ${esc($("team").value.trim())}</strong></div>`;
-    for (let i=1;i<=6;i++){
-      const ign = $("ign"+i).value.trim(), uid = $("uid"+i).value.trim();
-      if (i>=5 && !ign && !uid) continue;
-      html += `<div class="rev-row"><span>${i>=5 ? "Sub " + (i-4) : "J" + i}</span><strong>${esc(ign)} · ${esc(uid)}</strong></div>`;
-    }
-    $("revBox").innerHTML = html;
-  }
-
-  document.querySelectorAll("[data-next]").forEach(b => b.onclick = () => { const n = Number(b.dataset.next); if (checkStep(n)) goStep(n + 1); });
-  document.querySelectorAll("[data-prev]").forEach(b => b.onclick = () => goStep(Number(b.dataset.prev) - 1));
-  document.querySelectorAll(".progress-step").forEach(li => li.onclick = () => { const n = Number(li.dataset.s); if (n <= maxStep) goStep(n); });
-  $("skipBtn").onclick = () => { [5,6].forEach(i => { $("ign"+i).value=""; $("uid"+i).value=""; }); goStep(4); };
-
-  const BLANK_TPL = [
-    "TEAM REGISTRATION - PMCI", "",
-    "Team Name: [Team Name]", "Team Tag: [Tag]", "Display Name: [TEAM NAME | Tag]", "",
-    "STARTING LINEUP (4/4)", "",
-    "1. Captain: [Player 1 IGN]", "UID: [Player 1 UID]", "",
-    "2. Player 2: [Player 2 IGN]", "UID: [Player 2 UID]", "",
-    "3. Player 3: [Player 3 IGN]", "UID: [Player 3 UID]", "",
-    "4. Player 4: [Player 4 IGN]", "UID: [Player 4 UID]", "",
-    "SUBSTITUTES (2/2)", "",
-    "5. Sub 1: [Sub 1 IGN]", "UID: [Sub 1 UID]", "",
-    "6. Sub 2: [Sub 2 IGN]", "UID: [Sub 2 UID]"
-  ].join("\n");
-
-  const cleanVal = s => {
-    const v = (s || "").trim();
-    return (!v || /^(\[.*\]|<.*>|-|—|n\/?a|none)$/i.test(v)) ? "" : v;
-  };
-
-  function parseTeamSheet(raw){
-    let slot = 0;
-    const data = { team: "", tag: "", ign: {}, uid: {} };
-    for (const rawLine of String(raw || "").split(/\r?\n/)) {
-      const line = rawLine.trim();
-      if (!line) continue;
-      let m = line.match(/^team\s*name\s*:\s*(.+)$/i);
-      if (m) { data.team = cleanVal(m[1]); continue; }
-      m = line.match(/^(?:team\s*)?tag\s*:\s*(.+)$/i);
-      if (m) { data.tag = cleanVal(m[1]).replace(/[\[\]]/g, "").toUpperCase(); continue; }
-      m = line.match(/^player\s*([1-6])$/i);
-      if (m) { slot = Number(m[1]); continue; }
-      m = line.match(/^([1-6])\s*[.)]\s*(?:captain|player\s*[1-6]|sub\s*[12])(?:\s*\([^)]*\))?\s*:\s*(.*)$/i);
-      if (m) {
-        slot = Number(m[1]);
-        const ign = cleanVal(m[2]);
-        if (ign) data.ign[slot] = ign;
-        continue;
-      }
-      m = line.match(/^(?:name\s+in\s+game|ign)\s*:\s*(.+)$/i);
-      if (m && slot >= 1 && slot <= 6) {
-        const ign = cleanVal(m[1].split("|")[0]);
-        if (ign) data.ign[slot] = ign;
-        continue;
-      }
-      m = line.match(/^(?:uid|id\s+in\s+game)\s*:\s*(.+)$/i);
-      if (m && slot >= 1 && slot <= 6) {
-        const rawUid = cleanVal(m[1].split("|")[0]);
-        const uidM = rawUid.match(/\d{5,12}/);
-        if (uidM) data.uid[slot] = uidM[0];
-      }
-    }
-    return data;
-  }
-
-  $("togglePaste").onclick = () => $("pasteBox").classList.toggle("hide");
-  $("closePaste").onclick = () => $("pasteBox").classList.add("hide");
-  $("copyTpl").onclick = async () => {
-    await navigator.clipboard.writeText(BLANK_TPL);
-    const b = $("copyTpl"); b.textContent = T[L].copiedTpl;
-    setTimeout(() => b.textContent = T[L].copyTpl, 2000);
-  };
-  $("applyPaste").onclick = () => {
-    const parsed = parseTeamSheet($("pasteTxt").value);
-    if (parsed.team) $("team").value = parsed.team.slice(0, 30);
-    if (parsed.tag) $("tag").value = parsed.tag.slice(0, 6);
-    for (let i = 1; i <= 6; i++) {
-      if (parsed.ign[i]) $("ign" + i).value = parsed.ign[i].slice(0, 20);
-      if (parsed.uid[i]) $("uid" + i).value = parsed.uid[i].slice(0, 12);
-    }
-    updatePlate();
-    $("pasteBox").classList.add("hide");
-    if (checkStep(1) && checkStep(2) && checkStep(3)) {
-      maxStep = 4; goStep(4); show("ok", T[L].pasteOk);
-    } else if (!checkStep(1)) {
-      goStep(1); show("err", T[L].pastePartial);
-    } else {
-      maxStep = Math.max(maxStep, 2); goStep(2); show("err", T[L].pastePartial);
-    }
-  };
-
   render();
-
-  async function loadEvents(){
-    const { data, error } = await sb.rpc("pmmc_open_events");
-    const s = $("event"); s.innerHTML = "";
-    if (error || !data || !data.length){ show("err", T[L].noEvent); $("go").disabled = true; return; }
-    data.forEach(e => s.insertAdjacentHTML("beforeend", `<option value="${esc(e.id)}"></option>`));
-    [...s.options].forEach((o, i) => o.textContent = data[i].name);
-  }
-  loadEvents();
-
-  $("f").onsubmit = async ev => {
-    ev.preventDefault();
-    if ($("website").value) return;
-    if (!checkStep(1) || !checkStep(2) || !checkStep(3)) return;
-    if (!$("adults").checked || !$("consent").checked) return show("err", T[L].tick);
-
-    const team = $("team").value.trim(), tag = $("tag").value.trim().toUpperCase(), players = [];
-    for (let i=1;i<=6;i++){
-      const ign = $("ign"+i).value.trim(), uid = $("uid"+i).value.trim();
-      if (i>=5 && !ign && !uid) continue;
-      players.push({ign, uid});
-    }
-
-    $("go").disabled = true; $("go").textContent = T[L].sending;
-    const { error } = await sb.rpc("register_training", {
-      p_event: $("event").value, p_team: team, p_tag: tag, p_players: players,
-      p_adults: true, p_notice: C.NOTICE_VERSION });
-    $("go").disabled = false; $("go").textContent = T[L].submit;
-    if (!error){ show("ok", T[L].ok); $("f").reset(); updatePlate(); maxStep = 1; goStep(1); show("ok", T[L].ok); return; }
-    const rawErr = String(error.message || "");
-    const [code, extra] = rawErr.split(":");
-    show("err", T[L][code] ? T[L][code] + (extra || "") : (T[L].generic + (rawErr ? " (" + rawErr + ")" : "")));
-  };
 })();
 </script>
 </body>

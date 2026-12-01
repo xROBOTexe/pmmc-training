@@ -34,3 +34,10 @@
   in-game ID can sign up again; Restore gives the email back.
 - New: `staff_list_pending_captains`, `staff_approve_captain`, `svc_captain_status`, `svc_captain_refuse`;
   `check-security.sql` reports `file_06_latest`. Tests: `tests-captains.sql` sections 3b and 15.
+
+## 2026-12-01: Security Advisor fixes, old public form retired
+- `sql/07-advisor-fixes.sql`: search_path pinned on `placement_points` / `kill_points`, 11 missing foreign-key
+  indexes, `rls_auto_enable()` no longer callable through the API.
+- Old anonymous Training form retired: `register_training` and `pmmc_open_events` no longer callable (data kept).
+  `index.html` now explains the 4 steps and links to the captain area. Public (anon) can call only `pmmc_public_*`.
+- `check-security.sql` reports `file_07_applied`. `.gitignore` for `supabase/.temp/`.

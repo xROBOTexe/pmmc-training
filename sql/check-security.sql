@@ -22,7 +22,7 @@ select has_schema_privilege('anon', 'pmmc', 'usage') as anon_schema_usage,
 -- Every policy on pmmc tables (should be empty or staff-only):
 select tablename, policyname, roles, cmd, qual from pg_policies where schemaname = 'pmmc' order by 1, 2;
 
--- Functions anyone (anon) can call. Expected: only register_training and the pmmc_public_* functions.
+-- Functions anyone (anon) can call. Expected: only the pmmc_public_* functions (register_training too if 07 is not applied yet).
 select p.oid::regprocedure as function_anyone_can_call
 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
 where n.nspname in ('public', 'pmmc') and has_function_privilege('anon', p.oid, 'execute')
@@ -43,4 +43,6 @@ select
           where n.nspname = 'public' and p.proname = 'register_training'
             and p.prosrc like '%pg_advisory_xact_lock%')                                       as file_05_applied,
   exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-          where n.nspname = 'public' and p.proname = 'svc_captain_status')                     as file_06_latest;
+          where n.nspname = 'public' and p.proname = 'svc_captain_status')                     as file_06_latest,
+  exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+          where n.nspname = 'pmmc' and p.proname = 'placement_points' and p.proconfig is not null) as file_07_applied;

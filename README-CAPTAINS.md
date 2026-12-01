@@ -18,6 +18,24 @@ puis s'inscrivent a chaque Training en **un clic**. Page joueurs : `captain.html
 > Important (05) : les equipes PMCI ne sont plus qualifiees apres chaque match publie.
 > Quand une etape est terminee, cliquez **Cloturer & qualifier le top N** (onglet Evenements > Etapes du tournoi).
 
+## 1b. Supabase Security Advisor (avertissements)
+Executez `sql/07-advisor-fixes.sql` (apres 06, re-executable). Il corrige :
+- **Function Search Path Mutable** (`placement_points`, `kill_points`), **Unindexed foreign keys** (11 index ajoutes),
+- **Public Can Execute** sur `rls_auto_enable()` (fonction Supabase qui active RLS sur les nouvelles tables ; elle continue de marcher).
+- **Ancien formulaire public** : `register_training` et `pmmc_open_events` ne sont plus appelables. Les equipes s'inscrivent
+  uniquement via un compte capitaine valide par le staff. Rien n'est supprime (les equipes deja inscrites restent).
+  La page d'accueil (`index.html`) explique maintenant les etapes et renvoie vers l'Espace capitaine.
+  Relancer `05-hardening.sql` rouvre l'ancien formulaire : executez toujours 07 apres 05 et 06.
+
+Avertissements **normaux**, a laisser :
+- **Signed-In Users Can Execute SECURITY DEFINER** (`staff_*`, `captain_*`, `results_*`...) : le site les appelle ;
+  chacune verifie elle-meme le role (staff ou capitaine valide) et refuse tous les autres.
+- **Public Can Execute** sur `pmmc_public_*` : pages de resultats publiques, lecture seule, sans ID joueur.
+- **RLS Enabled No Policy** : voulu, personne ne lit les tables directement.
+- **Unused Index** : base neuve, a ignorer.
+- **Leaked Password Protection** : utile seulement pour les comptes staff (offre Pro de Supabase) ; les mots de passe
+  capitaines sont deja transformes par la fonction (`HMAC`), ce controle ne les concerne pas.
+
 ## 2. Secret et fonction de connexion
 Dans le dossier `pmmc-training` (PowerShell) :
 ```powershell
@@ -78,11 +96,8 @@ Rien n'est jamais efface :
 - **Se retirer** d'un evenement archive l'inscription (marquee retiree, avec la date) au lieu de l'effacer ;
   l'equipe peut se reinscrire.
 
-## 7. Ancien formulaire anonyme (`index.html`)
-Il fonctionne toujours (equipes 18+ uniquement). Quand tous les capitaines ont un compte, fermez-le :
-```sql
-revoke execute on function public.register_training(text, text, text, jsonb, boolean, text) from anon, authenticated;
-```
+## 7. Ancien formulaire anonyme
+Ferme par `sql/07-advisor-fixes.sql` (voir 1b). La page d'accueil renvoie vers l'Espace capitaine.
 
 ## 8. Donnees et mineurs
 - Stockes : ID en jeu, IGN et pseudo Discord du capitaine ; nom, tag et roster (IGN + ID en jeu) de l'equipe ;
