@@ -761,3 +761,10 @@ button.dan { background: transparent; border-color: rgba(255, 107, 114, 0.55); c
 th { background: rgba(227, 178, 60, 0.05); }
 
 .hero-cinema { border-bottom-color: var(--line-gold); background: var(--bg); }
+
+/* Pro layout pass (2026-12): no shimmer, no pulsing dots, calmer hero */
+button.pri::after, button.go::after { display: none; }
+.hero-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--acc); }
+.hero-display { font-size: clamp(32px, 6vw, 48px); line-height: 1.05; margin: 6px 0 8px; }
+.hero-kicker .dot { animation: none; }
+button:active, .lnk:active, .btn:active { transform: none; }

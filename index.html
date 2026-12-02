@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#07090d">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
 <header class="hero-cinema">
@@ -43,10 +43,10 @@
 
     <div class="hero-copy">
       <div class="bar" style="margin-bottom:8px">
-        <div class="hero-kicker" style="margin-bottom:0"><span class="dot"></span><span data-t="kicker"></span></div>
+        <div class="hero-eyebrow" data-t="kicker"></div>
         <img src="assets/img/pubgm-esports.png" alt="PUBG Mobile Esports" style="height:26px;width:auto;opacity:.92">
       </div>
-      <h2 class="hero-display">TRAINING <span class="accent">SEASON</span></h2>
+      <h2 class="hero-display" data-t="heroTitle"></h2>
       <p class="hero-desc" data-t="heroDesc"></p>
     </div>
   </div>
@@ -81,7 +81,7 @@
 <script>
 (function(){
   const T = {
-    fr:{kicker:"Saison Officielle",heroDesc:"Inscrivez votre equipe une seule fois, puis chaque Training en un clic.",
+    fr:{kicker:"PUBG Mobile Morocco",heroTitle:"Trainings PMMC",heroDesc:"Inscrivez votre equipe une seule fois, puis chaque Training en un clic.",
       resultsLink:"Resultats",captainLink:"Espace capitaine",howTitle:"Comment inscrire votre equipe",
       s1t:"1. Le capitaine cree son compte",s1d:"Dans l'Espace capitaine, avec son ID en jeu, son pseudo, son Discord et un mot de passe.",
       s2t:"2. Le staff PMMC valide le compte",s2d:"Verification sur le Discord PMMC. Ensuite, le capitaine peut se connecter.",
@@ -89,7 +89,7 @@
       s4t:"4. Inscrivez-vous a chaque Training en un clic",s4d:"Puis confirmez votre presence (check-in) : la room s'affiche pour les equipes confirmees.",
       ctaCaptain:"Espace capitaine",ctaDiscord:"Aide sur Discord",
       notice:"Mot de passe oublie ou probleme de compte : ouvrez un ticket sur le Discord PMMC."},
-    en:{kicker:"Official Season",heroDesc:"Register your team once, then every Training in one click.",
+    en:{kicker:"PUBG Mobile Morocco",heroTitle:"PMMC Trainings",heroDesc:"Register your team once, then every Training in one click.",
       resultsLink:"Results",captainLink:"Captain area",howTitle:"How to register your team",
       s1t:"1. The captain creates an account",s1d:"In the Captain area, with in-game ID, in-game name, Discord and a password.",
       s2t:"2. PMMC staff validate the account",s2d:"Checked on the PMMC Discord. Then the captain can log in.",
