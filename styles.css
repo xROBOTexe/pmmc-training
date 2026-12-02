@@ -661,3 +661,103 @@ th { color: var(--mut); font-size: 11px; font-weight: 700; letter-spacing: 0.7px
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* ==========================================================================
+   PMMC theme B "Arches" (2026-12): Moroccan green night, gold accents,
+   arch-shaped key cards, red/green flag stripe. Overrides the rules above.
+   ========================================================================== */
+:root {
+  --bg: #0a120e;
+  --surface: #122019;
+  --surface-2: #0e1a14;
+  --line: #284233;
+  --line-gold: rgba(227, 178, 60, 0.38);
+  --txt: #f3f1ec;
+  --mut: #a9b8ae;
+  --acc: #e3b23c;
+  --acc-hi: #f2cc66;
+  --acc-soft: rgba(227, 178, 60, 0.14);
+  --cta: #c1272d;
+  --cta-hi: #d8343b;
+}
+body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(900px 460px at 50% -10%, rgba(0, 98, 51, 0.22), transparent 65%),
+    radial-gradient(600px 300px at 100% 0%, rgba(193, 39, 45, 0.08), transparent 60%);
+  background-size: auto;
+  background-attachment: scroll;
+}
+/* Moroccan flag stripe on top of every page */
+body::before {
+  content: "";
+  display: block;
+  height: 4px;
+  background: linear-gradient(90deg, var(--ma-red) 0 50%, var(--ma-green) 50% 100%);
+}
+a { color: var(--acc); }
+
+.topbar {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+/* Logo in a horseshoe-arch frame */
+.brand img {
+  width: 34px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 17px 17px 6px 6px;
+  border: 2px solid var(--acc);
+  box-shadow: none;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+/* Arch-topped key cards (doorway shape) */
+.card.arch {
+  border-radius: 90px 90px var(--radius) var(--radius);
+  padding-top: 40px;
+  border-color: var(--line-gold);
+}
+.card.arch > h2:first-child,
+.card.arch > .arch-title { text-align: center; }
+
+input, select, textarea {
+  background: var(--bg);
+  border-color: var(--line);
+}
+input:focus, select:focus, textarea:focus { border-color: var(--acc); }
+
+button, .lnk, .btn { background: var(--surface-2); border-color: var(--line); }
+button:hover, .lnk:hover, .btn:hover { border-color: var(--acc); }
+button.pri {
+  background: var(--acc);
+  color: #17130a;
+  box-shadow: none;
+}
+button.pri:hover:not(:disabled) { background: var(--acc-hi); }
+/* Main player actions (register, check-in, captain area): Moroccan red */
+button.go, button.cta, .btn.cta, .pri-link {
+  background: var(--cta);
+  color: #ffffff;
+  border: 0;
+  box-shadow: none;
+  font-weight: 800;
+}
+button.go:hover:not(:disabled), button.cta:hover:not(:disabled), .btn.cta:hover, .pri-link:hover { background: var(--cta-hi); }
+button.dan { background: transparent; border-color: rgba(255, 107, 114, 0.55); color: #ff8a8f; }
+
+.tabs { background: var(--bg); border-color: var(--line); }
+.tabs button.on { background: var(--acc); color: #17130a; }
+.lang { background: var(--bg); border-color: var(--line); }
+th { background: rgba(227, 178, 60, 0.05); }
+
+.hero-cinema { border-bottom-color: var(--line-gold); background: var(--bg); }

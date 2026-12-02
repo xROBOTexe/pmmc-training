@@ -10,13 +10,14 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#07090d">
 <meta name="robots" content="noindex, nofollow">
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=3">
 <style>
   .ev-card { border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-top: 12px; }
   .ev-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
   .ev-head h3 { margin: 0; font-size: 17px; }
   .ev-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-  .room { margin-top: 12px; padding: 12px; border-radius: 12px; background: var(--ok-bg); border: 1px solid rgba(46, 229, 157, 0.3); }
+  .room { margin-top: 12px; padding: 12px; border-radius: 12px; background: var(--bg); border: 1px solid rgba(227, 178, 60, 0.45); }
+  .room button { border-color: var(--acc); color: var(--acc); background: transparent; min-height: 44px; }
   .room b { font-size: 20px; letter-spacing: 1px; }
   .pl-grid { display: grid; grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: center; }
   .pl-grid .n { color: var(--mut); font-weight: 700; text-align: center; }
@@ -41,7 +42,7 @@
   <div class="msg" id="msg" role="status" aria-live="polite"></div>
 
   <!-- LOGIN / SIGNUP -->
-  <div class="card" id="auth">
+  <div class="card arch" id="auth">
     <nav class="tabs" id="authTabs">
       <button type="button" data-a="login" class="on">Connexion</button>
       <button type="button" data-a="signup">Creer un compte capitaine</button>
@@ -79,7 +80,7 @@
 
   <!-- DASHBOARD -->
   <div id="dash" class="hide">
-    <div class="card">
+    <div class="card arch">
       <h2>Evenements</h2>
       <p class="mut" id="evHint"></p>
       <div id="evList"></div>
@@ -249,8 +250,8 @@
       if (ev.start_at) lines.push(`Match : <b>${esc(fmt(ev.start_at))}</b>`);
       if (ev.type === "training" && ev.checkin_opens_at) lines.push(`Check-in : ${esc(fmt(ev.checkin_opens_at))} &rarr; ${esc(fmt(ev.checkin_closes_at))}`);
       const acts = [];
-      if (!r && ev.registration_open && dash.team) acts.push(`<button class="pri" data-reg="${esc(ev.id)}">Inscrire ${esc(dash.team.tag)}</button>`);
-      if (r && r.status === "approved" && ev.type === "training" && !r.checked_in_at && ciOpen) acts.push(`<button class="pri" data-ci="${esc(ev.id)}">Confirmer notre presence (check-in)</button>`);
+      if (!r && ev.registration_open && dash.team) acts.push(`<button class="pri cta" data-reg="${esc(ev.id)}">Inscrire ${esc(dash.team.tag)}</button>`);
+      if (r && r.status === "approved" && ev.type === "training" && !r.checked_in_at && ciOpen) acts.push(`<button class="pri cta" data-ci="${esc(ev.id)}">Confirmer notre presence (check-in)</button>`);
       if (r && r.status !== "rejected" && r.roster_editable) acts.push(`<button class="dan" data-wd="${esc(ev.id)}">Se retirer</button>`);
       const notes = [];
       if (r && r.checked_in_at) notes.push(`<span class="pill on">Check-in fait</span>`);

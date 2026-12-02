@@ -41,3 +41,8 @@
 - Old anonymous Training form retired: `register_training` and `pmmc_open_events` no longer callable (data kept).
   `index.html` now explains the 4 steps and links to the captain area. Public (anon) can call only `pmmc_public_*`.
 - `check-security.sql` reports `file_07_applied`. `.gitignore` for `supabase/.temp/`.
+
+## 2026-12-02: Design B "Arches"
+- `styles.css`: Moroccan green night background, gold accents, red/green flag stripe, logo in an arch frame,
+  arch-topped key cards (`.card.arch`), gold standard buttons, red main player actions (`.cta`: register, check-in).
+- Pages tagged: index, captain (login + events), staff (login), results (filters); `styles.css?v=3` cache bump.

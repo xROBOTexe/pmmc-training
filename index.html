@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#07090d">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 <header class="hero-cinema">
@@ -53,7 +53,7 @@
 </header>
 
 <main class="wrap">
-  <section class="card">
+  <section class="card arch">
     <h2 data-t="howTitle"></h2>
     <ol class="how">
       <li><b data-t="s1t"></b><span data-t="s1d"></span></li>
@@ -62,7 +62,7 @@
       <li><b data-t="s4t"></b><span data-t="s4d"></span></li>
     </ol>
     <div class="cta">
-      <a class="btn pri-link" href="captain.html" data-t="ctaCaptain"></a>
+      <a class="btn cta" href="captain.html" data-t="ctaCaptain"></a>
       <a class="btn" href="results.html" data-t="resultsLink"></a>
       <a class="btn" href="https://discord.gg/6yCSj99D5A" target="_blank" rel="noopener noreferrer" data-t="ctaDiscord"></a>
     </div>
@@ -76,7 +76,6 @@
   .how li span { color: var(--mut); }
   .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
   .cta .btn { min-height: 48px; }
-  .pri-link { background: linear-gradient(135deg, #f5b301, #ffd24c); color: #0b0d12; border: 0; font-weight: 800; }
   @media (max-width: 560px) { .cta .btn { flex: 1 1 100%; } }
 </style>
 <script>
