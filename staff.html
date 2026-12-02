@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#07090d">
 <meta name="robots" content="noindex, nofollow">
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
 <div class="wrap wide">
@@ -202,6 +202,16 @@
             <select id="resMa" style="width:auto"></select>
           </div>
         </div>
+        <details class="tool-box" id="lobbyBox" open>
+          <summary><b>Lobby (liste des slots)</b> <span class="mut">Trainings : sans etapes ni groupes</span></summary>
+          <p class="mut">Cree la liste des slots a partir des equipes approuvees (equipes check-in en premier). Relancez apres avoir approuve ou retire des equipes : les slots deja donnes ne changent pas. Modifiez un numero pour coller a la room (echange automatique).</p>
+          <div class="bar">
+            <label for="lobFirst" style="margin:0">Premier slot</label><input id="lobFirst" type="number" min="1" max="50" value="1" style="width:84px">
+            <button type="button" class="pri" id="lobBtn">Preparer / mettre a jour le lobby</button>
+            <button type="button" id="lobCopy">Copier la liste (Discord)</button>
+          </div>
+          <div class="tw hide" id="lobWrap" style="margin-top:10px"><table><thead><tr><th>Slot</th><th>Equipe</th></tr></thead><tbody id="lobBody"></tbody></table></div>
+        </details>
         <form id="mf" class="row" style="margin-bottom:12px">
           <div><label for="mnum">Match #</label><input id="mnum" type="number" min="1" value="1" required></div>
           <div><label for="mmap">Carte (opt.)</label><input id="mmap" list="mapOpts" maxlength="30" placeholder="Erangel"><datalist id="mapOpts"><option value="Erangel"><option value="Miramar"><option value="Sanhok"><option value="Vikendi"></datalist></div>
@@ -214,9 +224,15 @@
           <span class="mut" id="aiStatus"></span>
         </div>
         <div class="thumb-strip hide" id="aiThumbs"></div>
+        <details class="tool-box" id="pasteBox">
+          <summary><b>Coller le resultat (texte)</b> <span class="mut">comme l'ancienne app</span></summary>
+          <p class="mut">Une ligne par equipe : <code>1 iNexorable 9</code>, <code>#2 FOR ARAB - 13 kills</code>, <code>3. [M2] M2 ESPORTS 3</code>, <code>4 slot 12 5</code>. Ou un tableau copie de Sheets avec les colonnes RANK, TEAM / TAG / SLOT, KILLS. Les equipes absentes du texte restent sans place (absentes).</p>
+          <textarea id="pasteTxt" rows="6" spellcheck="false" placeholder="1 iNexorable 9&#10;2 FOR ARAB 13&#10;3 M2 ESPORTS 3"></textarea>
+          <div class="bar" style="margin-top:8px"><button type="button" class="pri" id="pasteBtn">Remplir le tableau</button><span class="mut" id="pasteMsg"></span></div>
+        </details>
         <div class="tw">
           <table>
-            <thead><tr><th>Equipe</th><th>Place</th><th>Kills par joueur</th><th>Kills</th><th>Pts</th></tr></thead>
+            <thead><tr><th>Slot</th><th>Equipe</th><th>Place</th><th>Kills par joueur</th><th>Kills equipe</th><th>Pts</th></tr></thead>
             <tbody id="resBody"></tbody>
           </table>
         </div>
@@ -300,6 +316,9 @@
     NOT_STAFF: "Ce compte n'est pas autorise (staff requis).",
     NOT_ADMIN: "Action reservee a l'administrateur.",
     NOT_PENDING: "Ce compte n'est plus en attente (deja valide, refuse ou archive).",
+    USE_GROUPS: "Cet evenement a plusieurs etapes ou groupes : utilisez l'onglet Groupes pour le tirage.",
+    LOBBY_FULL: "Plus de 25 equipes approuvees : une room PUBG Mobile accepte 25 equipes maximum.",
+    BAD_SLOT: "Numero de slot invalide (1 a 100).",
     BAD_TYPE: "Type d'evenement invalide.",
     BAD_NAME: "Le nom doit contenir entre 3 et 60 caracteres.",
     BAD_MAX: "Le nombre maximum d'equipes doit etre entre 1 et 500.",
@@ -314,7 +333,7 @@
     TEAM_NOT_ELIGIBLE: "Seules les equipes approuvees de cet evenement peuvent etre deplacees.",
     MATCH_EXISTS: "Ce numero de match existe deja pour ce groupe.",
     MATCH_PUBLISHED: "Match deja publie. Depubliez-le d'abord pour modifier.",
-    BAD_PLACEMENTS: "Placements invalides : chaque place de 1 a N doit etre unique sans trou.",
+    BAD_PLACEMENTS: "Placements invalides. Tournoi : chaque equipe placee de 1 a N, sans trou. Training : au moins une equipe placee, chaque place (1 a 25) une seule fois.",
     BAD_KILLS: "Kills invalides (0 a 30 par joueur).",
     TOO_MANY_KILLS: "Total des kills trop eleve pour ce lobby.",
     EMPTY_GROUP: "Ce groupe ne contient aucune equipe.",
@@ -721,6 +740,99 @@
   $("resGr").onchange = loadResMatches;
   $("resMa").onchange = loadMatchEditor;
 
+  // ---------------- Lobby (slot list) for Trainings
+  let curEventType = "", lastLobby = null;
+  function renderLobby(lob){
+    lastLobby = lob;
+    $("lobWrap").classList.remove("hide");
+    $("lobBody").innerHTML = (lob.teams || []).map(t => `<tr><td><input type="number" min="1" max="100" value="${t.slot ?? ""}" data-slot-reg="${esc(t.registration_id)}" style="width:72px" aria-label="Slot"></td><td><strong>[${esc(t.team_tag)}]</strong> ${esc(t.team_name)}</td></tr>`).join("")
+      || `<tr><td colspan="2" class="mut">Aucune equipe approuvee.</td></tr>`;
+    $("lobBody").querySelectorAll("input[data-slot-reg]").forEach(inp => inp.onchange = async () => {
+      const v = parseInt(inp.value, 10);
+      const { error } = await sb.rpc("staff_set_slot", { p_group: lob.group_id, p_registration: inp.dataset.slotReg, p_slot: v });
+      if (error) return show("err", errText(error));
+      await prepareLobby(true);
+    });
+  }
+  async function prepareLobby(quiet){
+    const ev = $("resEv").value;
+    if (!ev) return show("err", "Choisissez un evenement.");
+    const { data, error } = await sb.rpc("staff_prepare_lobby", { p_event: ev, p_first_slot: parseInt($("lobFirst").value, 10) || 1 });
+    if (error) return show("err", errText(error));
+    renderLobby(data);
+    await loadResStages();
+    if ($("resSt").value !== data.stage_id){ $("resSt").value = data.stage_id; await loadResGroups(); }
+    if ($("resGr").value !== data.group_id){ $("resGr").value = data.group_id; await loadResMatches(); }
+    if (!quiet) show("ok", `Lobby pret : ${(data.teams || []).length} equipe(s).`);
+  }
+  $("lobBtn").onclick = () => prepareLobby(false);
+  $("lobCopy").onclick = async () => {
+    if (!lastLobby || lastLobby.teams === undefined) await prepareLobby(true);
+    if (!lastLobby) return;
+    const ev = $("resEv").selectedOptions[0] ? $("resEv").selectedOptions[0].textContent : "";
+    const txt = [`**${ev}** · Slots`, ...(lastLobby.teams || []).map(t => `SLOT ${pad2(t.slot)} - ${t.team_name} | ${t.team_tag}`)].join("\n");
+    try { await navigator.clipboard.writeText(txt); show("ok", "Liste copiee : collez-la sur Discord."); } catch { show("err", "Copie impossible : selectionnez le tableau a la main."); }
+  };
+
+  // ---------------- Paste results as text (old app style)
+  const normT = x => String(x || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}]+/gu, "");
+  function findRow(text, rows){
+    const raw = String(text).trim();
+    const slotM = raw.match(/^(?:slot|s)\s*#?\s*(\d{1,3})$/i) || raw.match(/^#?(\d{1,3})$/);
+    if (slotM) return rows.find(r => r.dataset.slot === String(parseInt(slotM[1], 10)));
+    const tagBr = raw.match(/^\[([^\]]{1,10})\]/);
+    const t = normT(raw), first = normT(raw.split(/\s+/)[0]);
+    return (tagBr && rows.find(r => normT(r.dataset.tag) === normT(tagBr[1])))
+      || rows.find(r => normT(r.dataset.name) === t)
+      || rows.find(r => normT(r.dataset.tag) === t)
+      || rows.find(r => t.length >= 3 && (normT(r.dataset.name).includes(t) || t.includes(normT(r.dataset.name))))
+      || rows.find(r => normT(r.dataset.tag) === first && first.length >= 1);
+  }
+  function parseResultText(txt){
+    const lines = txt.split(/\r?\n/).map(l => l.replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F\u200D]/gu, "").replace(/[*_`~]/g, "").trim()).filter(Boolean);
+    const out = [];
+    const head = lines[0] && /\t|;|,/.test(lines[0]) && /rank|place|top/i.test(lines[0]) ? lines[0].split(/\t|;|,/).map(h => h.trim().toUpperCase()) : null;
+    if (head){
+      const ix = keys => head.findIndex(h => keys.some(k => h === k || h.startsWith(k)));
+      const iR = ix(["RANK","PLACE","TOP","#"]), iS = ix(["SLOT"]), iN = ix(["TEAM NAME","TEAM","EQUIPE","NAME"]), iT = ix(["TAG"]), iK = ix(["KILL PTS","KILLS","KILL","ELIMS","FRAGS"]);
+      lines.slice(1).forEach(l => {
+        const c = l.split(/\t|;|,/).map(x => x.trim());
+        const rank = parseInt(c[iR], 10); if (!rank) return;
+        out.push({ line: l, rank, kills: iK >= 0 ? parseInt(c[iK], 10) || 0 : null,
+          team: iS >= 0 && c[iS] ? "slot " + c[iS] : (iT >= 0 && c[iT] && !(iN >= 0 && c[iN]) ? c[iT] : (iN >= 0 ? c[iN] : c[iT])) });
+      });
+      return out;
+    }
+    lines.forEach(l => {
+      let m = l.match(/^(?:#|top\s*)?(\d{1,2})\s*[.)\-–—:]?\s+(.+?)\s*[-–—:|,]?\s*(\d{1,2})\s*(?:kills?|kill|k|elims?|frags?|pts? kills?)?\s*$/i);
+      if (m) return out.push({ line: l, rank: +m[1], team: m[2].replace(/[-–—:|,]+$/, "").trim(), kills: +m[3] });
+      m = l.match(/^(?:#|top\s*)?(\d{1,2})\s*[.)\-–—:]?\s+(.+)$/i);
+      if (m) out.push({ line: l, rank: +m[1], team: m[2].trim(), kills: null });
+    });
+    return out;
+  }
+  $("pasteBtn").onclick = () => {
+    if (!$("resMa").value) return show("err", "Selectionnez un match d'abord.");
+    const parsed = parseResultText($("pasteTxt").value);
+    if (!parsed.length) return show("err", "Aucune ligne reconnue. Exemple : 1 iNexorable 9");
+    const rows = [...$("resBody").querySelectorAll("tr[data-reg]")];
+    const used = new Set(), bad = [];
+    rows.forEach(tr => { tr.querySelector(".pl-sel").value = ""; tr.querySelector(".tk-in").value = ""; tr.querySelectorAll(".ai-ok,.ai-warn").forEach(x => x.classList.remove("ai-ok","ai-warn")); });
+    parsed.forEach(p => {
+      const tr = findRow(p.team, rows);
+      if (!tr || used.has(tr)) return bad.push(p.line);
+      used.add(tr);
+      const sel = tr.querySelector(".pl-sel");
+      if (![...sel.options].some(o => o.value === String(p.rank))) return bad.push(p.line);
+      sel.value = String(p.rank); sel.classList.add("ai-ok");
+      tr.querySelectorAll(".k-in").forEach(inp => inp.value = 0);
+      const tki = tr.querySelector(".tk-in"); tki.value = p.kills ?? 0; tki.classList.add(p.kills === null ? "ai-warn" : "ai-ok");
+    });
+    recalcMatchUI();
+    $("pasteMsg").textContent = `${used.size} equipe(s) remplie(s)` + (bad.length ? ` · ${bad.length} ligne(s) non reconnue(s) : ${bad.slice(0, 4).join(" / ")}` : "") + ". Verifiez puis enregistrez.";
+    if (bad.length) show("err", bad.length + " ligne(s) non reconnue(s) : corrigez le nom ou utilisez le slot (ex. 4 slot 12 5).");
+  };
+
   $("mf").onsubmit = async e => {
     e.preventDefault();
     const st = $("resSt").value, gr = $("resGr").value;
@@ -755,22 +867,25 @@
 
     const teams = data.teams || [];
     const n = teams.length;
-    const pOpts = `<option value="">—</option>` + Array.from({length: n}, (_, i) => `<option value="${i+1}">#${i+1}</option>`).join("");
+    curEventType = data.match.event_type || "";
+    const maxPl = curEventType === "training" ? 25 : n;
+    const pOpts = `<option value="">${curEventType === "training" ? "absent" : "—"}</option>` + Array.from({length: maxPl}, (_, i) => `<option value="${i+1}">#${i+1}</option>`).join("");
     $("resBody").innerHTML = teams.map(t => `
-      <tr data-reg="${esc(t.registration_id)}">
+      <tr data-reg="${esc(t.registration_id)}" data-tag="${esc(t.team_tag)}" data-name="${esc(t.team_name)}" data-slot="${t.slot ?? ""}">
+        <td class="mut">${t.slot ?? "—"}</td>
         <td><strong>[${esc(t.team_tag)}]</strong> ${esc(t.team_name)}</td>
-        <td><select class="pl-sel" ${isPub ? "disabled" : ""} style="width:76px">${pOpts}</select></td>
+        <td><select class="pl-sel" ${isPub ? "disabled" : ""} style="width:96px">${pOpts}</select></td>
         <td><div class="kill-grid">${(t.players || []).map(p => `
           <div class="kill-item"><span title="${esc(p.ign)}">${esc(p.ign)}</span>
           <input type="number" min="0" max="30" class="k-in" data-pid="${esc(p.player_id)}" value="${p.kills}" ${isPub ? "disabled" : ""}></div>`).join("")}</div></td>
-        <td class="t-kills">0</td>
+        <td><input type="number" min="0" max="99" class="tk-in" value="${t.team_kills ?? ""}" style="width:70px" aria-label="Kills equipe" ${isPub ? "disabled" : ""}></td>
         <td class="t-pts">0</td>
       </tr>`).join("");
     teams.forEach(t => {
       const sel = $("resBody").querySelector(`tr[data-reg="${t.registration_id}"] .pl-sel`);
       if (sel && t.placement) sel.value = String(t.placement);
     });
-    $("resBody").querySelectorAll(".pl-sel, .k-in").forEach(el => el.oninput = recalcMatchUI);
+    $("resBody").querySelectorAll(".pl-sel, .k-in, .tk-in").forEach(el => el.oninput = recalcMatchUI);
     recalcMatchUI();
   }
 
@@ -782,33 +897,40 @@
     rowsEl.forEach(tr => {
       const sel = tr.querySelector(".pl-sel");
       const pl = parseInt(sel.value, 10) || 0;
-      sel.classList.toggle("bad-cell", !sel.value || dupPlace.has(sel.value));
-      let tk = 0;
+      sel.classList.toggle("bad-cell", (!sel.value && curEventType !== "training") || dupPlace.has(sel.value));
+      let ps = 0;
       tr.querySelectorAll(".k-in").forEach(inp => {
         totalPlayers++;
         const k = Number(inp.value);
         const bad = inp.value === "" || !Number.isInteger(k) || k < 0 || k > 30;
         inp.classList.toggle("bad-cell", bad);
-        if (!bad) tk += k;
+        if (!bad) ps += k;
       });
+      // per-player kills win; otherwise the team kills box counts (pasted text / old app style)
+      const tki = tr.querySelector(".tk-in");
+      let tk = ps;
+      if (ps > 0){ tki.value = ps; tki.readOnly = true; }
+      else { tki.readOnly = false; const v = Number(tki.value); tk = Number.isInteger(v) && v >= 0 && v <= 99 ? v : 0; tki.classList.toggle("bad-cell", tki.value !== "" && tk !== v); }
+      if (!pl) tk = 0;
       totalLobbyKills += tk;
-      tr.querySelector(".t-kills").textContent = tk;
-      tr.querySelector(".t-pts").textContent = (PMGC_PTS[pl] || 0) + tk;
+      tr.querySelector(".t-pts").textContent = pl ? (PMGC_PTS[pl] || 0) + tk : "—";
     });
-    const maxK = Math.max(0, totalPlayers - 1);
+    const maxK = curEventType === "training" ? 99 : Math.max(0, totalPlayers - 1);
     $("resLobbyCheck").textContent = `Kills lobby : ${totalLobbyKills} / ${maxK} max`;
     $("resLobbyCheck").style.color = totalLobbyKills > maxK ? "var(--err)" : "var(--mut)";
   }
 
   function collectMatchRows(){
-    return [...$("resBody").querySelectorAll("tr[data-reg]")].map(tr => ({
-      registration_id: tr.dataset.reg,
-      placement: tr.querySelector(".pl-sel").value ? parseInt(tr.querySelector(".pl-sel").value, 10) : null,
-      players: [...tr.querySelectorAll(".k-in")].map(inp => ({
-        player_id: inp.dataset.pid,
-        kills: parseInt(inp.value, 10) || 0
-      }))
-    }));
+    return [...$("resBody").querySelectorAll("tr[data-reg]")].map(tr => {
+      const players = [...tr.querySelectorAll(".k-in")].map(inp => ({ player_id: inp.dataset.pid, kills: parseInt(inp.value, 10) || 0 }));
+      const ps = players.reduce((a, p) => a + p.kills, 0);
+      return {
+        registration_id: tr.dataset.reg,
+        placement: tr.querySelector(".pl-sel").value ? parseInt(tr.querySelector(".pl-sel").value, 10) : null,
+        team_kills: ps === 0 ? (parseInt(tr.querySelector(".tk-in").value, 10) || 0) : null,
+        players
+      };
+    });
   }
 
   $("saveDraftBtn").onclick = async () => {

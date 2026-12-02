@@ -36,6 +36,18 @@ Avertissements **normaux**, a laisser :
 - **Leaked Password Protection** : utile seulement pour les comptes staff (offre Pro de Supabase) ; les mots de passe
   capitaines sont deja transformes par la fonction (`HMAC`), ce controle ne les concerne pas.
 
+## 1c. Resultats rapides (lobby + texte), comme l'ancienne app
+Executez `sql/08-quick-results.sql` (apres 05, 06 et 07 ; re-executable), puis `sql/tests-quick-results.sql`.
+Dans staff.html > Resultats, pour un Training :
+1. Choisissez l'evenement, **Premier slot** (ex. 3), puis **Preparer / mettre a jour le lobby** : la liste des slots
+   est creee depuis les equipes approuvees (check-in en premier). Pas besoin d'etape ni de groupe.
+   **Copier la liste (Discord)** donne `SLOT 03 - EQUIPE | TAG`. Changez un numero pour coller a la room (echange auto).
+2. **Creer match**, puis remplissez : **Lire les captures (IA)**, ou **Coller le resultat (texte)**
+   (`1 iNexorable 9`, `#2 FOR ARAB - 13 kills`, `4 slot 12 5`, ou un tableau RANK / TEAM / SLOT / KILLS copie de Sheets),
+   ou a la main. Les kills peuvent etre par joueur ou seulement par equipe (colonne **Kills equipe**).
+3. Training : les equipes absentes restent sans place et les trous sont acceptes. Tournoi : regle stricte 1 a N.
+Relancer 03 ou 05 annule une partie de 08 : relancez alors 08.
+
 ## 2. Secret et fonction de connexion
 Dans le dossier `pmmc-training` (PowerShell) :
 ```powershell

@@ -46,3 +46,11 @@
 - `styles.css`: Moroccan green night background, gold accents, red/green flag stripe, logo in an arch frame,
   arch-topped key cards (`.card.arch`), gold standard buttons, red main player actions (`.cta`: register, check-in).
 - Pages tagged: index, captain (login + events), staff (login), results (filters); `styles.css?v=3` cache bump.
+
+## 2026-12-02: Quick results (lobby + text), pro layout pass
+- `sql/08-quick-results.sql`: `staff_prepare_lobby` builds a Training slot list from approved teams (no stage/group setup),
+  `staff_set_slot` (swap), team-only kills (pasted / old-app results), Training publish allows no-shows and gaps.
+  `results_get` returns slots and event type. Tests: `sql/tests-quick-results.sql`. `check-security.sql`: `file_08_applied`.
+- staff.html Results: Lobby panel (prepare, edit slots, copy for Discord), Slot column, "Kills equipe" box,
+  "Coller le resultat (texte)" (lines like `1 TEAM 9`, `#2 TEAM - 13 kills`, `4 slot 12 5`, or a RANK/TEAM/SLOT/KILLS table).
+- Pro layout pass: calmer home hero, no shimmer/pulse effects. styles.css?v=5.
