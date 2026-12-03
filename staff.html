@@ -120,7 +120,10 @@
     <!-- EVENTS TAB -->
     <section id="tab-events">
       <div class="card">
-        <h2>Creer un evenement</h2>
+        <div class="bar" style="justify-content:space-between;margin-bottom:10px;gap:8px;flex-wrap:wrap">
+          <h2 style="margin:0">Creer un evenement</h2>
+          <button type="button" id="evImpBtn">Creer depuis une slot-list</button>
+        </div>
         <form id="cf" class="row">
           <div><label for="et">Type</label><select id="et"><option value="training">Training</option><option value="tournament">Tournoi</option></select></div>
           <div><label for="en">Nom (visible par les joueurs)</label><input id="en" maxlength="60" placeholder="PMMC Training #1" required></div>
@@ -909,6 +912,14 @@
     return { ...meta, slots };
   }
 
+  $("evImpBtn").onclick = () => {
+    setTab("results");
+    $("impTarget").value = "";
+    $("impName").disabled = false;
+    $("importSlotBox").open = true;
+    $("importSlotBox").scrollIntoView({ behavior: "smooth", block: "start" });
+    $("impTxt").focus();
+  };
   $("impTarget").onchange = () => { $("impName").disabled = !!$("impTarget").value; };
   $("impParseBtn").onclick = () => {
     const parsed = parseSlotListText($("impTxt").value);
