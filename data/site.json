@@ -1,0 +1,203 @@
+{
+  "name": "PUBG MOBILE MOROCCO",
+  "short": "PMMC",
+  "city": "Casablanca, Maroc",
+  "tagline": {
+    "fr": "La communauté compétitive PUBG Mobile du Maroc. Tournois, classements et scène LAN à Casablanca.",
+    "en": "Morocco's competitive PUBG Mobile community. Tournaments, standings and a LAN stage in Casablanca."
+  },
+  "about": {
+    "fr": "PUBG MOBILE MOROCCO (PMM / PMMC) est la communauté compétitive PUBG Mobile basée à Casablanca. Elle est animée par des joueurs, hosts et organisateurs marocains, pour les joueurs marocains : tournois hebdomadaires, finales mensuelles, sessions Ladies Training et finales LAN sur scène.",
+    "en": "PUBG MOBILE MOROCCO (PMM / PMMC) is the competitive PUBG Mobile community based in Casablanca. It is run by Moroccan players, hosts and organizers, for Moroccan players: weekly tournaments, monthly finals, Ladies Training sessions and on-stage LAN finals."
+  },
+  "pillars": [
+    {
+      "t": {
+        "fr": "Parcours clair",
+        "en": "A clear pathway"
+      },
+      "d": {
+        "fr": "Du jeu entre amis aux tournois hebdomadaires, aux finales mensuelles puis à la scène nationale.",
+        "en": "From casual play to weekly events, monthly finals and the national stage."
+      }
+    },
+    {
+      "t": {
+        "fr": "Fair-play",
+        "en": "Fair play"
+      },
+      "d": {
+        "fr": "Règles officielles, calcul automatique des points et résultats publiés que chaque équipe peut vérifier.",
+        "en": "Official rules, automated scoring and published results every team can check."
+      }
+    },
+    {
+      "t": {
+        "fr": "Femmes dans l'e-sport",
+        "en": "Women in esports"
+      },
+      "d": {
+        "fr": "Ladies Training et qualifications féminines régionales pour amener plus de joueuses en compétition.",
+        "en": "Ladies Training and regional girls qualifiers to bring more women into competition."
+      }
+    },
+    {
+      "t": {
+        "fr": "Vraies scènes",
+        "en": "Real stages"
+      },
+      "d": {
+        "fr": "Finales LAN, diffusion avec casters et visibilité pour joueurs, casters et équipes.",
+        "en": "LAN finals, cast broadcasts and visibility for players, casters and teams."
+      }
+    },
+    {
+      "t": {
+        "fr": "Communauté sûre",
+        "en": "Safe community"
+      },
+      "d": {
+        "fr": "Standards anti-triche et comportement respectueux sur tous nos canaux.",
+        "en": "Anti-cheat standards and respectful behaviour on every channel."
+      }
+    },
+    {
+      "t": {
+        "fr": "Partenaires",
+        "en": "Partners"
+      },
+      "d": {
+        "fr": "Des marques qui financent les prix, le matériel et les activations pour faire grandir la communauté.",
+        "en": "Brands that fund prizes, hardware and activations so the community keeps growing."
+      }
+    }
+  ],
+  "stats": [
+    {
+      "v": "409+",
+      "l": {
+        "fr": "contenus tournoi publiés",
+        "en": "tournament posts published"
+      }
+    },
+    {
+      "v": "40.5K+",
+      "l": {
+        "fr": "vues cumulées par mois",
+        "en": "combined monthly views"
+      }
+    },
+    {
+      "v": "2,297+",
+      "l": {
+        "fr": "athlètes et abonnés inscrits",
+        "en": "registered athletes and subscribers"
+      }
+    },
+    {
+      "v": "55.9K",
+      "l": {
+        "fr": "portée organique record (finale)",
+        "en": "peak organic reach (finals)"
+      }
+    }
+  ],
+  "circuits": [
+    {
+      "id": "PMCI",
+      "t": "PMCI Morocco",
+      "d": {
+        "fr": "PUBG Mobile Community Invasion : tournois hebdomadaires en ligne, finales mensuelles et grandes finales LAN trimestrielles. Saisons 2 à 6.",
+        "en": "PUBG Mobile Community Invasion: weekly online events, monthly finals and quarterly LAN grand finals. Seasons 2 to 6."
+      }
+    },
+    {
+      "id": "FLASH",
+      "t": "PUBG MOBILE FLASH",
+      "d": {
+        "fr": "Événement phare : qualifications en ligne en 3 groupes et finale LAN à Casablanca.",
+        "en": "Flagship event: online qualifiers in 3 groups and a LAN final in Casablanca."
+      }
+    },
+    {
+      "id": "LADIES",
+      "t": "Ladies Training",
+      "d": {
+        "fr": "Sessions d'entraînement dédiées aux joueuses, à horaire fixe, maps Erangel, Miramar et Rondo.",
+        "en": "Dedicated training sessions for women, on a fixed schedule, maps Erangel, Miramar and Rondo."
+      }
+    },
+    {
+      "id": "PMMC",
+      "t": "PMMC Championship",
+      "d": {
+        "fr": "Championnat national à 48 équipes : phase de groupes, Survival Stage, Last Chance et Grand Final.",
+        "en": "48-team national championship: group stage, Survival Stage, Last Chance and Grand Final."
+      }
+    }
+  ],
+  "teams": [
+    "Cyber Dragons",
+    "DWW Esports",
+    "Apex Warriors",
+    "Fear Esports",
+    "Roubal Gaming",
+    "HollyRush",
+    "Unix Esports"
+  ],
+  "socials": [
+    {
+      "id": "discord",
+      "label": "Discord",
+      "url": "https://discord.gg/6yCSj99D5A"
+    },
+    {
+      "id": "tiktok",
+      "label": "TikTok",
+      "url": "https://www.tiktok.com/@pubgm.morocco"
+    },
+    {
+      "id": "instagram",
+      "label": "Instagram",
+      "url": "https://www.instagram.com/pubgmobile.morocco"
+    },
+    {
+      "id": "youtube",
+      "label": "YouTube",
+      "url": "https://www.youtube.com/@MOROCCANEsportCommunity"
+    },
+    {
+      "id": "links",
+      "label": "Linktree",
+      "url": "https://linktr.ee/PubgmMar"
+    },
+    {
+      "id": "facebook",
+      "label": "Facebook",
+      "url": ""
+    }
+  ],
+  "staff": [
+    {
+      "name": "Mohamed Souhail Sabour",
+      "ign": "Abyss",
+      "role": {
+        "fr": "Directeur de projet & Lead Host",
+        "en": "Project Director & Lead Host"
+      }
+    },
+    {
+      "name": "Ahmed Arif",
+      "ign": "Xrobot",
+      "role": {
+        "fr": "Opérations & moteur de tournoi",
+        "en": "Operations & Tournament Engine Lead"
+      }
+    }
+  ],
+  "platform": {
+    "captain": "captain.html",
+    "results": "results.html"
+  },
+  "legalUpdated": "2026-11-24"
+}

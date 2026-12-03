@@ -63,3 +63,5 @@
   with editable preview before 1-click lobby creation.
 - `staff.html` Evenements: added 1-click "Creer depuis une slot-list" shortcut and persistent "Masquer les fermes" filter
   so closed/archived events stay hidden from the table and dropdowns by default.
+- Unified site (`index.html`, `site.css`, `site.js`, `captain.html`, `results.html`): merged the public PMMC community hub
+  into `pmmc-training` with direct same-tab navigation and zero duplicated features (`pmmc-website` redirects here).

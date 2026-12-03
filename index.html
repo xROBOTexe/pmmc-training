@@ -1,112 +1,45 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PMMC Training</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>PUBG MOBILE MOROCCO — PMMC</title>
+<meta name="description" content="La communauté compétitive PUBG Mobile du Maroc : tournois PMCI, PUBG MOBILE FLASH, Ladies Training, classements officiels et finales LAN à Casablanca.">
+<meta name="theme-color" content="#0a120e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PMMC">
+<meta property="og:title" content="PUBG MOBILE MOROCCO — PMMC">
+<meta property="og:description" content="Tournois, classements et scène LAN de la communauté PUBG Mobile au Maroc.">
+<meta property="og:image" content="assets/img/flash_keyart.jpg">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.ico?v=2" sizes="any">
 <link rel="icon" type="image/png" href="favicon.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#07090d">
-<meta name="robots" content="noindex">
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="preload" href="assets/fonts/archivo-cond-700.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="site.css?v=1">
 </head>
 <body>
-<header class="hero-cinema">
-  <picture class="hero-media" aria-hidden="true">
-    <source media="(max-width: 767px)" srcset="assets/img/hero-mobile.webp">
-    <img src="assets/img/hero.webp" alt="" width="1920" height="1080" decoding="async">
-  </picture>
-  <div class="hero-scrim" aria-hidden="true"></div>
-
-  <div class="hero-inner">
-    <div class="topbar">
-      <a class="brand" href="index.html" style="text-decoration:none;color:inherit">
-        <img src="logo.png?v=2" alt="PMMC" width="36" height="36">
-        <div class="brand-text">
-          <h1>PMMC <span>Training</span></h1>
-          <span class="brand-sub">
-            <svg class="ma-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <polygon points="12 2 14.9 8.6 22 9.3 16.6 14 18.2 21 12 17.3 5.8 21 7.4 14 2 9.3 9.1 8.6 12 2"/>
-            </svg>
-            <span>MOROCCO ESPORTS CIRCUIT</span>
-          </span>
-        </div>
-      </a>
-      <div class="bar">
-        <a class="lnk" href="captain.html" data-t="captainLink" style="font-weight:700"></a>
-        <a class="lnk" href="results.html" data-t="resultsLink"></a>
-        <div class="lang"><button type="button" data-l="fr" class="on">FR</button><button type="button" data-l="en">EN</button></div>
-      </div>
-    </div>
-
-    <div class="hero-copy">
-      <div class="bar" style="margin-bottom:8px">
-        <div class="hero-eyebrow" data-t="kicker"></div>
-        <img src="assets/img/pubgm-esports.png" alt="PUBG Mobile Esports" style="height:26px;width:auto;opacity:.92">
-      </div>
-      <h2 class="hero-display" data-t="heroTitle"></h2>
-      <p class="hero-desc" data-t="heroDesc"></p>
-    </div>
+<header class="top">
+ <div class="wrap">
+  <a class="logo" href="#home" aria-label="PMMC accueil"><img src="assets/img/pmmc-logo.png" alt="" width="34" height="40"><b>PMMC</b><span>PUBG MOBILE MOROCCO</span></a>
+  <nav class="nav" id="nav" aria-label="Navigation principale"></nav>
+  <div class="tools">
+   <button class="btn sm ghost" id="installBtn" hidden></button>
+   <button class="btn sm ghost" id="langBtn" aria-label="Language">EN</button>
   </div>
+ </div>
 </header>
-
-<main class="wrap">
-  <section class="card arch">
-    <h2 data-t="howTitle"></h2>
-    <ol class="how">
-      <li><b data-t="s1t"></b><span data-t="s1d"></span></li>
-      <li><b data-t="s2t"></b><span data-t="s2d"></span></li>
-      <li><b data-t="s3t"></b><span data-t="s3d"></span></li>
-      <li><b data-t="s4t"></b><span data-t="s4d"></span></li>
-    </ol>
-    <div class="cta">
-      <a class="btn cta" href="captain.html" data-t="ctaCaptain"></a>
-      <a class="btn" href="results.html" data-t="resultsLink"></a>
-      <a class="btn" href="https://discord.gg/6yCSj99D5A" target="_blank" rel="noopener noreferrer" data-t="ctaDiscord"></a>
-    </div>
-    <p class="notice" data-t="notice"></p>
-  </section>
-</main>
-
-<style>
-  .how { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; }
-  .how li b { display: block; }
-  .how li span { color: var(--mut); }
-  .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-  .cta .btn { min-height: 48px; }
-  @media (max-width: 560px) { .cta .btn { flex: 1 1 100%; } }
-</style>
-<script>
-(function(){
-  const T = {
-    fr:{kicker:"PUBG Mobile Morocco",heroTitle:"Trainings PMMC",heroDesc:"Inscrivez votre equipe une seule fois, puis chaque Training en un clic.",
-      resultsLink:"Resultats",captainLink:"Espace capitaine",howTitle:"Comment inscrire votre equipe",
-      s1t:"1. Le capitaine cree son compte",s1d:"Dans l'Espace capitaine, avec son ID en jeu, son pseudo, son Discord et un mot de passe.",
-      s2t:"2. Le staff PMMC valide le compte",s2d:"Verification sur le Discord PMMC. Ensuite, le capitaine peut se connecter.",
-      s3t:"3. Enregistrez votre equipe une fois",s3d:"Nom, tag et 4 a 6 joueurs (pseudo + ID en jeu). Modifiable plus tard.",
-      s4t:"4. Inscrivez-vous a chaque Training en un clic",s4d:"Puis confirmez votre presence (check-in) : la room s'affiche pour les equipes confirmees.",
-      ctaCaptain:"Espace capitaine",ctaDiscord:"Aide sur Discord",
-      notice:"Mot de passe oublie ou probleme de compte : ouvrez un ticket sur le Discord PMMC."},
-    en:{kicker:"PUBG Mobile Morocco",heroTitle:"PMMC Trainings",heroDesc:"Register your team once, then every Training in one click.",
-      resultsLink:"Results",captainLink:"Captain area",howTitle:"How to register your team",
-      s1t:"1. The captain creates an account",s1d:"In the Captain area, with in-game ID, in-game name, Discord and a password.",
-      s2t:"2. PMMC staff validate the account",s2d:"Checked on the PMMC Discord. Then the captain can log in.",
-      s3t:"3. Save your team once",s3d:"Name, tag and 4 to 6 players (in-game name + ID). Editable later.",
-      s4t:"4. Join each Training in one click",s4d:"Then check in: the room appears for confirmed teams.",
-      ctaCaptain:"Captain area",ctaDiscord:"Help on Discord",
-      notice:"Forgot your password or account problem: open a ticket on the PMMC Discord."}
-  };
-  let L = "fr";
-  function render(){
-    document.documentElement.lang = L;
-    document.querySelectorAll("[data-t]").forEach(e => e.textContent = T[L][e.dataset.t]);
-    document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("on", b.dataset.l === L));
-  }
-  document.querySelectorAll(".lang button").forEach(b => b.onclick = () => { L = b.dataset.l; render(); });
-  render();
-})();
-</script>
+<main id="main" tabindex="-1"></main>
+<footer><div class="wrap" id="foot"></div></footer>
+<nav class="tabbar" id="tabbar" aria-label="Navigation"></nav>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><div class="wrap" style="padding:40px 0">Activez JavaScript pour voir les événements PMMC. Enable JavaScript to view PMMC events.</div></noscript>
+<script src="engine.js"></script>
+<script src="site.js?v=1"></script>
 </body>
 </html>

@@ -1,0 +1,1410 @@
+{
+ "updated": "2026-11-25",
+ "events": [
+  {
+   "id": "flash-2026",
+   "title": "PUBG MOBILE FLASH — Launch Celebration",
+   "circuit": "FLASH",
+   "status": "auto",
+   "start": "2026-11-16",
+   "end": "2026-11-22",
+   "regStart": "2026-11-12",
+   "regEnd": "2026-11-14",
+   "mode": "lan",
+   "location": "PlayerZ Gaming Arena, Casablanca",
+   "image": "assets/img/flash_keyart.jpg",
+   "gallery": [
+    "assets/img/flash_registration.jpg",
+    "assets/img/flash_format.jpg",
+    "assets/img/flash_prizepool.jpg"
+   ],
+   "summary": {
+    "fr": "Qualifications en ligne pour 48 squads en 3 groupes, puis finale offline à Casablanca le 22 novembre.",
+    "en": "Online qualifiers for 48 squads in 3 groups, then an offline final in Casablanca on 22 November."
+   },
+   "teams": 48,
+   "format": [
+    {
+     "d": "2026-11-12",
+     "t": {
+      "fr": "Inscriptions ouvertes (12–14 nov., QR code)",
+      "en": "Registration open (12–14 Nov, QR code)"
+     }
+    },
+    {
+     "d": "2026-11-16",
+     "t": {
+      "fr": "Groupe A — 16 équipes",
+      "en": "Group A — 16 teams"
+     }
+    },
+    {
+     "d": "2026-11-17",
+     "t": {
+      "fr": "Groupe B — 16 équipes",
+      "en": "Group B — 16 teams"
+     }
+    },
+    {
+     "d": "2026-11-18",
+     "t": {
+      "fr": "Groupe C — 16 équipes",
+      "en": "Group C — 16 teams"
+     }
+    },
+    {
+     "d": "2026-11-22",
+     "t": {
+      "fr": "Finale offline : top 4 de chaque groupe",
+      "en": "Offline final: top 4 from each group"
+     }
+    }
+   ],
+   "prizes": [
+    {
+     "p": 1,
+     "v": "2500 DH"
+    },
+    {
+     "p": 2,
+     "v": "1500 DH"
+    },
+    {
+     "p": 3,
+     "v": "1000 DH"
+    }
+   ],
+   "prizeNote": {
+    "fr": "D'autres récompenses en plus des cashprizes.",
+    "en": "More rewards on top of the cash prizes."
+   },
+   "supportedBy": "KRAFTON · LEVEL INFINITE · LIGHTSPEED STUDIOS",
+   "register": {
+    "type": "discord",
+    "url": "https://discord.gg/6yCSj99D5A"
+   },
+   "results": null
+  },
+  {
+   "id": "ladies-training-07",
+   "title": "Ladies Training — Series 07",
+   "circuit": "LADIES",
+   "status": "finished",
+   "start": "2026-11-02",
+   "end": "2026-11-02",
+   "mode": "online",
+   "location": "Online",
+   "summary": {
+    "fr": "Série d'entraînement féminine, 3 maps, 19 équipes inscrites.",
+    "en": "Women's training series, 3 maps, 19 registered teams."
+   },
+   "teams": 19,
+   "time": "20:00",
+   "register": {
+    "type": "discord",
+    "url": "https://discord.gg/6yCSj99D5A"
+   },
+   "results": {
+    "slots": {
+     "3": {
+      "name": "DNA GIRLS",
+      "tag": "DNG"
+     },
+     "4": {
+      "name": "POWER GIRLS HAIDY",
+      "tag": "pwr"
+     },
+     "5": {
+      "name": "PWR GIRLS MALAK",
+      "tag": "pwr"
+     },
+     "6": {
+      "name": "X SEVEN SISTERS",
+      "tag": "x7"
+     },
+     "7": {
+      "name": "WARN US",
+      "tag": "Warn"
+     },
+     "8": {
+      "name": "M2 ESPORTS",
+      "tag": "M2"
+     },
+     "9": {
+      "name": "IMPERIAL VIXENS",
+      "tag": "iv"
+     },
+     "10": {
+      "name": "MIDIGHT SPECTRE SQUAD",
+      "tag": "mss"
+     },
+     "11": {
+      "name": "CRY FOR US",
+      "tag": "Cry"
+     },
+     "12": {
+      "name": "LAVA GIRLS ESP",
+      "tag": "Lava"
+     },
+     "13": {
+      "name": "iNexorable",
+      "tag": "iN"
+     },
+     "14": {
+      "name": "UN REAL",
+      "tag": "Ur"
+     },
+     "15": {
+      "name": "MINIONS",
+      "tag": "mns"
+     },
+     "16": {
+      "name": "BEG FOR MERCY",
+      "tag": "Beg"
+     },
+     "17": {
+      "name": "BEG FOR MERCY T2",
+      "tag": "Beg"
+     },
+     "18": {
+      "name": "IQ GIRLS",
+      "tag": "IQ"
+     },
+     "19": {
+      "name": "Z1’ GIRLS",
+      "tag": "Z1’"
+     },
+     "20": {
+      "name": "ETHEREAL LADIES",
+      "tag": "e"
+     },
+     "21": {
+      "name": "FOR ARAB",
+      "tag": "4r"
+     }
+    },
+    "matches": [
+     {
+      "map": "",
+      "results": [
+       {
+        "slot": 13,
+        "rank": 1,
+        "kills": 9
+       },
+       {
+        "slot": 14,
+        "rank": 2,
+        "kills": 6
+       },
+       {
+        "slot": 21,
+        "rank": 3,
+        "kills": 13
+       },
+       {
+        "slot": 8,
+        "rank": 4,
+        "kills": 3
+       },
+       {
+        "slot": 18,
+        "rank": 5,
+        "kills": 2
+       },
+       {
+        "slot": 19,
+        "rank": 6,
+        "kills": 4
+       },
+       {
+        "slot": 7,
+        "rank": 7,
+        "kills": 1
+       },
+       {
+        "slot": 12,
+        "rank": 8,
+        "kills": 2
+       },
+       {
+        "slot": 6,
+        "rank": 10,
+        "kills": 1
+       },
+       {
+        "slot": 5,
+        "rank": 11,
+        "kills": 4
+       },
+       {
+        "slot": 20,
+        "rank": 12,
+        "kills": 3
+       },
+       {
+        "slot": 11,
+        "rank": 13,
+        "kills": 1
+       },
+       {
+        "slot": 9,
+        "rank": 14,
+        "kills": 4
+       },
+       {
+        "slot": 3,
+        "rank": 15,
+        "kills": 0
+       },
+       {
+        "slot": 16,
+        "rank": 16,
+        "kills": 1
+       }
+      ]
+     },
+     {
+      "map": "",
+      "results": [
+       {
+        "slot": 8,
+        "rank": 1,
+        "kills": 11
+       },
+       {
+        "slot": 9,
+        "rank": 2,
+        "kills": 10
+       },
+       {
+        "slot": 21,
+        "rank": 3,
+        "kills": 13
+       },
+       {
+        "slot": 12,
+        "rank": 4,
+        "kills": 8
+       },
+       {
+        "slot": 11,
+        "rank": 5,
+        "kills": 6
+       },
+       {
+        "slot": 15,
+        "rank": 6,
+        "kills": 6
+       },
+       {
+        "slot": 16,
+        "rank": 7,
+        "kills": 1
+       },
+       {
+        "slot": 13,
+        "rank": 8,
+        "kills": 20
+       },
+       {
+        "slot": 14,
+        "rank": 9,
+        "kills": 8
+       },
+       {
+        "slot": 6,
+        "rank": 10,
+        "kills": 4
+       },
+       {
+        "slot": 7,
+        "rank": 11,
+        "kills": 2
+       },
+       {
+        "slot": 17,
+        "rank": 12,
+        "kills": 4
+       },
+       {
+        "slot": 3,
+        "rank": 13,
+        "kills": 2
+       },
+       {
+        "slot": 19,
+        "rank": 14,
+        "kills": 2
+       },
+       {
+        "slot": 20,
+        "rank": 15,
+        "kills": 4
+       },
+       {
+        "slot": 18,
+        "rank": 16,
+        "kills": 4
+       },
+       {
+        "slot": 5,
+        "rank": 17,
+        "kills": 3
+       }
+      ]
+     },
+     {
+      "map": "",
+      "results": [
+       {
+        "slot": 13,
+        "rank": 1,
+        "kills": 18
+       },
+       {
+        "slot": 19,
+        "rank": 2,
+        "kills": 13
+       },
+       {
+        "slot": 6,
+        "rank": 3,
+        "kills": 4
+       },
+       {
+        "slot": 21,
+        "rank": 4,
+        "kills": 11
+       },
+       {
+        "slot": 18,
+        "rank": 5,
+        "kills": 5
+       },
+       {
+        "slot": 7,
+        "rank": 6,
+        "kills": 3
+       },
+       {
+        "slot": 15,
+        "rank": 7,
+        "kills": 10
+       },
+       {
+        "slot": 9,
+        "rank": 8,
+        "kills": 2
+       },
+       {
+        "slot": 14,
+        "rank": 9,
+        "kills": 4
+       },
+       {
+        "slot": 17,
+        "rank": 11,
+        "kills": 3
+       },
+       {
+        "slot": 20,
+        "rank": 12,
+        "kills": 3
+       },
+       {
+        "slot": 5,
+        "rank": 13,
+        "kills": 9
+       },
+       {
+        "slot": 8,
+        "rank": 14,
+        "kills": 4
+       },
+       {
+        "slot": 3,
+        "rank": 15,
+        "kills": 1
+       },
+       {
+        "slot": 11,
+        "rank": 16,
+        "kills": 2
+       },
+       {
+        "slot": 4,
+        "rank": 17,
+        "kills": 0
+       },
+       {
+        "slot": 16,
+        "rank": 18,
+        "kills": 0
+       }
+      ]
+     }
+    ],
+    "players": [
+     {
+      "ign": "iNxBBB",
+      "slot": 13,
+      "k": [
+       5,
+       8,
+       6
+      ]
+     },
+     {
+      "ign": "ivDa198",
+      "slot": 21,
+      "k": [
+       8,
+       6,
+       0
+      ]
+     },
+     {
+      "ign": "4rHEDAYA",
+      "slot": 21,
+      "k": [
+       1,
+       5,
+       5
+      ]
+     },
+     {
+      "ign": "ur G",
+      "slot": 14,
+      "k": [
+       4,
+       4,
+       3
+      ]
+     },
+     {
+      "ign": "iNxEMÁN",
+      "slot": 13,
+      "k": [
+       0,
+       9,
+       0
+      ]
+     },
+     {
+      "ign": "ivRAGHAD",
+      "slot": 9,
+      "k": [
+       4,
+       3,
+       1
+      ]
+     },
+     {
+      "ign": "4rTheBest",
+      "slot": 21,
+      "k": [
+       2,
+       2,
+       4
+      ]
+     },
+     {
+      "ign": "snpMlUU",
+      "slot": 19,
+      "k": [
+       0,
+       0,
+       8
+      ]
+     },
+     {
+      "ign": "MOLE iQ",
+      "slot": 18,
+      "k": [
+       2,
+       2,
+       3
+      ]
+     },
+     {
+      "ign": "pwrFIRE",
+      "slot": 5,
+      "k": [
+       1,
+       3,
+       3
+      ]
+     },
+     {
+      "ign": "OVFASTchance",
+      "slot": 15,
+      "k": [
+       0,
+       0,
+       7
+      ]
+     },
+     {
+      "ign": "iNxELUUU5",
+      "slot": 13,
+      "k": [
+       1,
+       0,
+       5
+      ]
+     },
+     {
+      "ign": "M2ROSÈ",
+      "slot": 8,
+      "k": [
+       1,
+       3,
+       2
+      ]
+     },
+     {
+      "ign": "M2Malak",
+      "slot": 8,
+      "k": [
+       0,
+       5,
+       1
+      ]
+     },
+     {
+      "ign": "iNxGEM",
+      "slot": 13,
+      "k": [
+       3,
+       0,
+       2
+      ]
+     },
+     {
+      "ign": "eROZEEY",
+      "slot": 20,
+      "k": [
+       1,
+       2,
+       2
+      ]
+     },
+     {
+      "ign": "iNxEMN",
+      "slot": 13,
+      "k": [
+       0,
+       0,
+       5
+      ]
+     },
+     {
+      "ign": "cry4REEVA",
+      "slot": 11,
+      "k": [
+       0,
+       4,
+       0
+      ]
+     },
+     {
+      "ign": "ur 777",
+      "slot": 14,
+      "k": [
+       1,
+       2,
+       1
+      ]
+     },
+     {
+      "ign": "7cSALMA",
+      "slot": 19,
+      "k": [
+       0,
+       1,
+       3
+      ]
+     },
+     {
+      "ign": "LAVA | KUKY¹",
+      "slot": 12,
+      "k": [
+       1,
+       3,
+       0
+      ]
+     },
+     {
+      "ign": "Sky¹A",
+      "slot": 6,
+      "k": [
+       0,
+       3,
+       1
+      ]
+     },
+     {
+      "ign": "pwr・DIANA",
+      "slot": 5,
+      "k": [
+       1,
+       0,
+       2
+      ]
+     },
+     {
+      "ign": "pwrMAHA",
+      "slot": 5,
+      "k": [
+       0,
+       0,
+       3
+      ]
+     },
+     {
+      "ign": "Zi'TALA",
+      "slot": 19,
+      "k": [
+       1,
+       0,
+       2
+      ]
+     },
+     {
+      "ign": "4r259",
+      "slot": 21,
+      "k": [
+       2,
+       0,
+       1
+      ]
+     },
+     {
+      "ign": "cry4ZAHO¹",
+      "slot": 11,
+      "k": [
+       1,
+       2,
+       0
+      ]
+     },
+     {
+      "ign": "M2Dior",
+      "slot": 8,
+      "k": [
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "ign": "M2Marlin",
+      "slot": 8,
+      "k": [
+       1,
+       2,
+       0
+      ]
+     },
+     {
+      "ign": "LAVA | MALAK",
+      "slot": 12,
+      "k": [
+       0,
+       3,
+       0
+      ]
+     },
+     {
+      "ign": "x7·Vanta",
+      "slot": 6,
+      "k": [
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "ign": "MZN",
+      "slot": 5,
+      "k": [
+       2,
+       0,
+       1
+      ]
+     },
+     {
+      "ign": "eCOCIES¹",
+      "slot": 20,
+      "k": [
+       1,
+       2,
+       0
+      ]
+     },
+     {
+      "ign": "BVSMAI431'iQ",
+      "slot": 9,
+      "k": [
+       0,
+       3,
+       0
+      ]
+     },
+     {
+      "ign": "ivFAR3ONA",
+      "slot": 9,
+      "k": [
+       0,
+       2,
+       1
+      ]
+     },
+     {
+      "ign": "OVLASTchance",
+      "slot": 15,
+      "k": [
+       0,
+       3,
+       0
+      ]
+     },
+     {
+      "ign": "INxELUUI5",
+      "slot": 13,
+      "k": [
+       0,
+       3,
+       0
+      ]
+     },
+     {
+      "ign": "EVEs",
+      "slot": 17,
+      "k": [
+       0,
+       2,
+       1
+      ]
+     },
+     {
+      "ign": "JAWxNonna¹A",
+      "slot": 15,
+      "k": [
+       0,
+       0,
+       3
+      ]
+     },
+     {
+      "ign": "cry4BecBec",
+      "slot": 11,
+      "k": [
+       0,
+       0,
+       2
+      ]
+     },
+     {
+      "ign": "Zi'HANA",
+      "slot": 19,
+      "k": [
+       2,
+       0,
+       0
+      ]
+     },
+     {
+      "ign": "REHAM'iQ",
+      "slot": 18,
+      "k": [
+       0,
+       1,
+       1
+      ]
+     },
+     {
+      "ign": "ur QUEEN",
+      "slot": 14,
+      "k": [
+       0,
+       2,
+       0
+      ]
+     },
+     {
+      "ign": "HANA iQ",
+      "slot": 18,
+      "k": [
+       0,
+       1,
+       1
+      ]
+     },
+     {
+      "ign": "snpMIIU",
+      "slot": 19,
+      "k": [
+       1,
+       1,
+       0
+      ]
+     },
+     {
+      "ign": "WUxTOKA",
+      "slot": 7,
+      "k": [
+       1,
+       1,
+       0
+      ]
+     },
+     {
+      "ign": "LAVA | GOGZ",
+      "slot": 12,
+      "k": [
+       1,
+       1,
+       0
+      ]
+     },
+     {
+      "ign": "Hardshift",
+      "slot": 9,
+      "k": [
+       0,
+       2,
+       0
+      ]
+     },
+     {
+      "ign": "JAW×Nonna¹A",
+      "slot": 15,
+      "k": [
+       0,
+       2,
+       0
+      ]
+     },
+     {
+      "ign": "ONGxrrr",
+      "slot": 3,
+      "k": [
+       0,
+       2,
+       0
+      ]
+     },
+     {
+      "ign": "WUIXTOKA",
+      "slot": 7,
+      "k": [
+       0,
+       0,
+       2
+      ]
+     },
+     {
+      "ign": "Llkk",
+      "slot": 17,
+      "k": [
+       0,
+       0,
+       2
+      ]
+     },
+     {
+      "ign": "ur NA",
+      "slot": 14,
+      "k": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "ign": "x7 • N I N A",
+      "slot": 6,
+      "k": [
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "ign": "X7 * Mira",
+      "slot": 6,
+      "k": [
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "ign": "eBLOSSOM¹",
+      "slot": 20,
+      "k": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "ign": "WUxTOMA",
+      "slot": 7,
+      "k": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "ign": "LAVA | DIVA",
+      "slot": 12,
+      "k": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "ign": "ALX",
+      "slot": 16,
+      "k": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "ign": "Zi'Mumy",
+      "slot": 16,
+      "k": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "ign": "iNxSÁRA",
+      "slot": 17,
+      "k": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "ign": "JAW×SONBOLA",
+      "slot": 15,
+      "k": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "ign": "Ltik",
+      "slot": 17,
+      "k": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "ign": "YARVIN'",
+      "slot": 3,
+      "k": [
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "ign": "ivDai98",
+      "slot": 21,
+      "k": [
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "ign": "WUIXTOMA",
+      "slot": 7,
+      "k": [
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "ign": "nhI0I",
+      "slot": 20,
+      "k": [
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "ign": "cry4RVN",
+      "slot": 11,
+      "k": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "ign": "DNGxCOUCOU",
+      "slot": 3,
+      "k": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "ign": "begMOUSTACHAA",
+      "slot": 3,
+      "k": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "ign": "DNGxrrr",
+      "slot": 3,
+      "k": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "ign": "BVSMA143¹iQ",
+      "slot": 18,
+      "k": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "ign": "WUxSOMA",
+      "slot": 7,
+      "k": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "ign": "ONLY ᚲ BOYKA",
+      "slot": 7,
+      "k": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "ign": "nhl01",
+      "slot": 20,
+      "k": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "ign": "ivFAR3DNA",
+      "slot": 9,
+      "k": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "ign": "begSNICKERSSSS",
+      "slot": 3,
+      "k": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "ign": "urANGE",
+      "slot": 16,
+      "k": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "ign": "ur MOMMY",
+      "slot": 14,
+      "k": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "ign": "ONLY✉BOYKA",
+      "slot": 7,
+      "k": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "ign": "SnpHONDAs",
+      "slot": 17,
+      "k": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "ign": "ONGxCOUCOU",
+      "slot": 3,
+      "k": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "ign": "kiki",
+      "slot": 3,
+      "k": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "ign": "nh101",
+      "slot": 20,
+      "k": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "ign": "DIA IQ",
+      "slot": 18,
+      "k": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "ign": "sayłARA",
+      "slot": 5,
+      "k": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "ign": "UnFERIDA",
+      "slot": 9,
+      "k": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "ign": "WUIXSOMA",
+      "slot": 7,
+      "k": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "ign": "JAWxAKALI",
+      "slot": 15,
+      "k": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "ign": "JAWxSONBOLA",
+      "slot": 15,
+      "k": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "ign": "xpYOlLA",
+      "slot": 17,
+      "k": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "ign": "M2BABY",
+      "slot": 8,
+      "k": [
+       0,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "tz": "UTC+0"
+  },
+  {
+   "id": "ladies-training",
+   "title": "Ladies Training",
+   "circuit": "LADIES",
+   "status": "ongoing",
+   "recurring": true,
+   "mode": "online",
+   "location": "Online",
+   "time": "20:00",
+   "summary": {
+    "fr": "Sessions dédiées aux joueuses, horaire fixe 20:00, rotation Erangel, Miramar, Rondo. Inscription sur le Discord PMMC.",
+    "en": "Dedicated sessions for women players at a fixed 20:00, rotating Erangel, Miramar, Rondo. Register on the PMMC Discord."
+   },
+   "maps": [
+    "Erangel",
+    "Miramar",
+    "Rondo"
+   ],
+   "register": {
+    "type": "discord",
+    "url": "https://discord.gg/6yCSj99D5A"
+   },
+   "results": null,
+   "tz": "UTC+0"
+  },
+  {
+   "id": "pmci-s6",
+   "title": "PMCI Morocco — Season 6",
+   "circuit": "PMCI",
+   "status": "ongoing",
+   "mode": "online",
+   "location": "Online + LAN Casablanca",
+   "summary": {
+    "fr": "Saison 6 en cours : il reste environ 3 semaines avant la fin du chapitre. Weekly events, finales mensuelles et grande finale LAN. Programme et inscriptions sur Discord.",
+    "en": "Season 6 is running: about 3 weeks left in the chapter. Weekly events, monthly finals and a LAN grand final. Schedule and registration on Discord."
+   },
+   "format": [
+    {
+     "t": {
+      "fr": "Phase 1 — Weekly events en ligne, ouverts à toutes les squads",
+      "en": "Phase 1 — Weekly online events, open to every squad"
+     }
+    },
+    {
+     "t": {
+      "fr": "Phase 2 — Finales mensuelles et classement cumulé",
+      "en": "Phase 2 — Monthly finals and cumulative ranking"
+     }
+    },
+    {
+     "t": {
+      "fr": "Phase 3 — Grande finale LAN à Casablanca, 16 finalistes",
+      "en": "Phase 3 — LAN grand final in Casablanca, 16 finalists"
+     }
+    }
+   ],
+   "register": {
+    "type": "discord",
+    "url": "https://discord.gg/6yCSj99D5A"
+   },
+   "results": null,
+   "when": {
+    "fr": "En cours · fin du chapitre vers mi-décembre 2026",
+    "en": "Running · chapter ends around mid-December 2026"
+   }
+  },
+  {
+   "id": "pmmc-2025",
+   "title": "PMMC 2025 — National Championship",
+   "circuit": "PMMC",
+   "status": "finished",
+   "start": "2025-01-15",
+   "end": "2025-02-06",
+   "mode": "online",
+   "location": "Online",
+   "image": "assets/img/pmmc2025_format.jpg",
+   "summary": {
+    "fr": "48 équipes marocaines, trois groupes, Survival Stage, Last Chance et Grand Final à 16 équipes avec une équipe féminine invitée. Casté par Lwa3er & Denver.",
+    "en": "48 Moroccan teams, three groups, Survival Stage, Last Chance and a 16-team Grand Final with an invited women's team. Cast by Lwa3er & Denver."
+   },
+   "teams": 48,
+   "format": [
+    {
+     "d": "2025-01-15",
+     "t": {
+      "fr": "Groupe Red (15–17 jan.)",
+      "en": "Group Red (15–17 Jan)"
+     }
+    },
+    {
+     "d": "2025-01-19",
+     "t": {
+      "fr": "Groupe Green (19–21 jan.)",
+      "en": "Group Green (19–21 Jan)"
+     }
+    },
+    {
+     "d": "2025-01-23",
+     "t": {
+      "fr": "Groupe Yellow (23–25 jan.)",
+      "en": "Group Yellow (23–25 Jan)"
+     }
+    },
+    {
+     "d": "2025-01-27",
+     "t": {
+      "fr": "Survival Stage, 24 équipes (#4–11 de chaque groupe)",
+      "en": "Survival Stage, 24 teams (#4–11 of each group)"
+     }
+    },
+    {
+     "d": "2025-01-31",
+     "t": {
+      "fr": "Last Chance, 16 équipes (31 jan.–1 fév.)",
+      "en": "Last Chance, 16 teams (31 Jan–1 Feb)"
+     }
+    },
+    {
+     "d": "2025-02-04",
+     "t": {
+      "fr": "Grand Final, 16 équipes (4–6 fév.)",
+      "en": "Grand Final, 16 teams (4–6 Feb)"
+     }
+    }
+   ],
+   "supportedBy": "KRAFTON · LEVEL INFINITE · LIGHTSPEED STUDIOS",
+   "results": null
+  }
+ ]
+}
