@@ -202,6 +202,27 @@
             <select id="resMa" style="width:auto"></select>
           </div>
         </div>
+        <details class="tool-box" id="importSlotBox">
+          <summary><b>Importer une slot-list (WhatsApp / Discord)</b> <span class="mut">cree le Training + lobby en 1 clic</span></summary>
+          <p class="mut">Collez une annonce Discord ou WhatsApp (<code>3. ONE BAND LADIES | 1B</code>, <code>SLOT 03 - 47 RONIN</code>, <code>&gt; 5 LOOT ESPORTS</code>). L'entete detecte le nom et l'horaire ; ajustez l'apercu avant d'importer.</p>
+          <textarea id="impTxt" rows="6" spellcheck="false" placeholder="PUBG MOBILE MOROCCO - Training #12&#10;DATE: 02/12/2026 | Start: 21h00 | 4 MAPS&#10;3. JAW BREAKERS | JAW&#10;4. ONE BAND LADIES | 1B"></textarea>
+          <div class="row" style="margin-top:8px">
+            <div><label for="impTarget">Cible</label><select id="impTarget"><option value="">Nouveau Training (auto)</option></select></div>
+            <div><label for="impName">Nom du Training</label><input id="impName" maxlength="60" placeholder="Detecte depuis l'entete"></div>
+            <div><label for="impStart">Debut du match (opt.)</label><input id="impStart" type="datetime-local"></div>
+          </div>
+          <div class="bar" style="margin-top:8px">
+            <button type="button" id="impParseBtn">Analyser la liste</button>
+            <button type="button" class="pri" id="impGoBtn" disabled>Importer et preparer le lobby</button>
+            <span class="mut" id="impMsg"></span>
+          </div>
+          <div class="tw hide" id="impWrap" style="margin-top:10px">
+            <table>
+              <thead><tr><th>Slot</th><th>Equipe</th><th>Tag</th></tr></thead>
+              <tbody id="impBody"></tbody>
+            </table>
+          </div>
+        </details>
         <details class="tool-box" id="lobbyBox" open>
           <summary><b>Lobby (liste des slots)</b> <span class="mut">Trainings : sans etapes ni groupes</span></summary>
           <p class="mut">Cree la liste des slots a partir des equipes approuvees (equipes check-in en premier). Relancez apres avoir approuve ou retire des equipes : les slots deja donnes ne changent pas. Modifiez un numero pour coller a la room (echange automatique).</p>
@@ -319,6 +340,10 @@
     USE_GROUPS: "Cet evenement a plusieurs etapes ou groupes : utilisez l'onglet Groupes pour le tirage.",
     LOBBY_FULL: "Plus de 25 equipes approuvees : une room PUBG Mobile accepte 25 equipes maximum.",
     BAD_SLOT: "Numero de slot invalide (1 a 100).",
+    BAD_SLOTS: "La liste doit contenir entre 1 et 25 equipes.",
+    DUP_SLOT: "Deux equipes ont le meme numero de slot.",
+    DUP_TEAM: "Une equipe apparait deux fois dans la liste.",
+    NOT_TRAINING: "L'import de slot-list est reserve aux Trainings.",
     BAD_TYPE: "Type d'evenement invalide.",
     BAD_NAME: "Le nom doit contenir entre 3 et 60 caracteres.",
     BAD_MAX: "Le nombre maximum d'equipes doit etre entre 1 et 500.",
@@ -428,6 +453,11 @@
     fillSel($("resEv"), eventsCache, $("resEv").value);
     fillSel($("qualFin"), eventsCache, $("qualFin").value);
     fillSel($("qaSrcEv"), eventsCache, $("qaSrcEv").value);
+    const trainings = eventsCache.filter(e => e.type === "training");
+    const impKeep = $("impTarget").value;
+    $("impTarget").innerHTML = `<option value="">Nouveau Training (auto)</option>` + trainings.map(e => `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join("");
+    if (impKeep && trainings.some(e => e.id === impKeep)) $("impTarget").value = impKeep;
+    $("impName").disabled = !!$("impTarget").value;
     const tourns = eventsCache.filter(e => e.type === "tournament");
     fillSel($("trnSel"), tourns, $("trnSel").value);
     $("sfin").innerHTML = `<option value="">—</option>` + eventsCache.map(e => `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join("");
@@ -512,7 +542,7 @@
       return `<tr>
         <td>${first ? esc(r.team_name) : ""}</td><td>${first ? esc(r.team_tag) : ""}</td>
         <td>${first ? `<span class="pill ${esc(r.status)}">${esc(ST_LABEL[r.status] || r.status)}</span>` : ""}</td>
-        <td>${r.slot >= 5 ? "Remplacant " + (r.slot - 4) : "J" + r.slot}</td><td>${esc(r.ign)}</td><td>${esc(r.uid)}</td>
+        <td>${r.slot == null ? "—" : (r.slot >= 5 ? "Remplacant " + (r.slot - 4) : "J" + r.slot)}</td><td>${r.ign ? esc(r.ign) : "—"}</td><td>${r.uid ? esc(r.uid) : "—"}</td>
         <td>${first ? new Date(r.registered_at).toLocaleString("fr-FR") : ""}</td><td>${acts}</td>
       </tr>`;
     }).join("") || `<tr><td colspan="8" class="mut">Aucune inscription.</td></tr>`;
@@ -772,6 +802,162 @@
     const ev = $("resEv").selectedOptions[0] ? $("resEv").selectedOptions[0].textContent : "";
     const txt = [`**${ev}** · Slots`, ...(lastLobby.teams || []).map(t => `SLOT ${pad2(t.slot)} - ${t.team_name} | ${t.team_tag}`)].join("\n");
     try { await navigator.clipboard.writeText(txt); show("ok", "Liste copiee : collez-la sur Discord."); } catch { show("err", "Copie impossible : selectionnez le tableau a la main."); }
+  };
+
+  // ---------------- WhatsApp / Discord Slot-List Import (ported from slot_parser.py)
+  const SKIP_SLOT_TEAMS = new Set(["EMPTY","BYE","NONE","/","-","--","RESERVED","TBD","TBA","MAPS","MAP","ERA","MIR","RON","SANHOK","ERANGEL"]);
+  const cleanSlotLine = s => String(s || "")
+    .replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F\u200D]/gu, "")
+    .replace(/[*_`~]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  function parseSlotHeader(raw){
+    const lines = String(raw || "").split(/\r?\n/).map(cleanSlotLine).filter(Boolean);
+    let dateStr = "", timeStr = "", brand = "", season = "", stage = "";
+    const candidates = [];
+    let beforeSlots = true;
+    for (const line of lines){
+      const mDate = line.match(/\bDATE\s*:?\s*(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})/i)
+        || line.match(/\b(\d{1,2})[/-](\d{1,2})[/-](20\d{2}|\d{2})\b/);
+      if (mDate && !dateStr){
+        const dd = parseInt(mDate[1], 10), mm = parseInt(mDate[2], 10);
+        let yy = parseInt(mDate[3], 10); if (yy < 100) yy += 2000;
+        if (mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31) dateStr = `${yy}-${pad2(mm)}-${pad2(dd)}`;
+      }
+      const mTime = line.match(/\b(?:ID|START|HEURE|TIME)\s*:?\s*(\d{1,2})\s*[h:]\s*(\d{2})/i);
+      if (mTime && !timeStr){
+        const hh = parseInt(mTime[1], 10), mi = parseInt(mTime[2], 10);
+        if (hh >= 0 && hh <= 23 && mi >= 0 && mi <= 59) timeStr = `${pad2(hh)}:${pad2(mi)}`;
+      }
+      const s = line.replace(/^[#>\s\-–—:]+/, "").trim();
+      if (!s) continue;
+      if (/^(?:SLOT\s*)?\d{1,2}[\s.\-–—:)]+[A-Za-z0-9]/i.test(s)) beforeSlots = false;
+      if (beforeSlots && !/^(?:DATE|ID|START|HEURE|TIME|\d+\s*MAPS?|<@|TOP\s+\d+|https?:)/i.test(s)) candidates.push(s);
+    }
+    for (const h of candidates){
+      if (/\b(?:PUBG MOBILE|PMCI|PMSC|PMCO|ESL|PMMC)\b/i.test(h)){
+        if (!brand) brand = h;
+        const idx = h.search(/\s*[-–—|]\s*/);
+        if (idx > 0){
+          const rest = h.slice(idx).replace(/^\s*[-–—|]\s*/, "").trim();
+          if (rest && !season){ season = rest; break; }
+        }
+        continue;
+      }
+      const cleaned = h.replace(/^(?:SLOT\s*LIST|TEAM\s*SLOTS|SLOTS|ROSTER)\s*[-–—:]*\s*/i, "").replace(/^[-–—:\s]+|[-–—:\s]+$/g, "");
+      const parts = (cleaned || h).split(/\s*[-–—|]\s*/).map(p => p.trim()).filter(Boolean);
+      if (parts.length >= 2){ season = parts[0]; stage = parts.slice(1).join(" - "); break; }
+      if (parts.length === 1){ season = parts[0]; break; }
+    }
+    let suggestedName = [season, stage].filter(Boolean).join(" - ") || brand || "";
+    if (suggestedName.length < 3) suggestedName = "PMMC Training";
+    return {
+      suggestedName: suggestedName.slice(0, 60).trim(),
+      startLocal: dateStr ? `${dateStr}T${timeStr || "21:00"}` : ""
+    };
+  }
+
+  function makeFallbackTag(teamName, slot, usedTags){
+    const ascii = cleanSlotLine(teamName).normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
+    const words = ascii.match(/[A-Za-z0-9]+/g) || [];
+    let base = words.length >= 2 ? words.slice(0, 4).map(w => w[0]).join("") : (words[0] ? words[0].slice(0, 4) : "");
+    base = base.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (base.length < 2) base = "S" + slot;
+    base = base.slice(0, 8);
+    if (!usedTags.has(base)){ usedTags.add(base); return base; }
+    let cand = base.slice(0, 5) + slot;
+    let n = 2;
+    while (usedTags.has(cand)){ cand = base.slice(0, 5) + n++; }
+    usedTags.add(cand);
+    return cand;
+  }
+
+  function parseSlotListText(raw){
+    const meta = parseSlotHeader(raw);
+    const lines = String(raw || "").split(/\r?\n/);
+    const seenSlots = new Set(), seenNames = new Set(), usedTags = new Set(), rawSlots = [];
+    for (const orig of lines){
+      const line = cleanSlotLine(orig);
+      if (!line || line.startsWith("<@") || /^https?:/i.test(line) || /\bTOP\s+\d+/i.test(line)) continue;
+      const m = line.match(/^(?:>\s*)?(?:SLOT\s*)?(\d{1,2})[\s.\-–—:)]+([^|\n\r]+?)(?:\s*\|\s*([^\n\r]+))?$/i);
+      if (!m) continue;
+      const slot = parseInt(m[1], 10);
+      if (slot < 1 || slot > 100 || seenSlots.has(slot)) continue;
+      let teamName = m[2].replace(/^[\s.\-–—:·•]+|[\s.\-–—:·•]+$/g, "").trim();
+      let rawTag = (m[3] || "").replace(/^\[|\]$/g, "").replace(/[\s<>]+/g, "").trim().toUpperCase().slice(0, 8);
+      let explicitTag = !!rawTag;
+      if (!rawTag){
+        const bm = teamName.match(/^\[([A-Za-z0-9_.\-]{1,10})\]\s+(.+)$/);
+        if (bm){ rawTag = bm[1].toUpperCase().slice(0, 8); teamName = bm[2].trim(); explicitTag = true; }
+      }
+      if (!teamName || teamName.length < 2) continue;
+      const up = teamName.toUpperCase();
+      if (SKIP_SLOT_TEAMS.has(up) || /\bMAPS?\b/i.test(teamName) || /^\d+[/-]\d+/.test(teamName)) continue;
+      const nameKey = normT(teamName);
+      if (!nameKey || seenNames.has(nameKey)) continue;
+      seenSlots.add(slot); seenNames.add(nameKey);
+      rawSlots.push({ slot, team_name: teamName.slice(0, 40), rawTag, explicit_tag: explicitTag });
+    }
+    rawSlots.forEach(s => { if (s.rawTag) usedTags.add(s.rawTag); });
+    const slots = rawSlots.map(s => ({
+      slot: s.slot,
+      team_name: s.team_name,
+      team_tag: s.rawTag.length >= 2 ? s.rawTag : makeFallbackTag(s.team_name, s.slot, usedTags),
+      explicit_tag: s.explicit_tag
+    })).sort((a, b) => a.slot - b.slot);
+    return { ...meta, slots };
+  }
+
+  $("impTarget").onchange = () => { $("impName").disabled = !!$("impTarget").value; };
+  $("impParseBtn").onclick = () => {
+    const parsed = parseSlotListText($("impTxt").value);
+    if (!parsed.slots.length){
+      $("impWrap").classList.add("hide"); $("impBody").innerHTML = "";
+      $("impGoBtn").disabled = true; $("impMsg").textContent = "Aucun slot reconnu.";
+      return show("err", "Aucun slot reconnu. Exemple : 3. JAW BREAKERS | JAW");
+    }
+    if (!$("impTarget").value && parsed.suggestedName) $("impName").value = parsed.suggestedName;
+    if (parsed.startLocal) $("impStart").value = parsed.startLocal;
+    $("impWrap").classList.remove("hide");
+    $("impBody").innerHTML = parsed.slots.map(s => `<tr data-exp="${s.explicit_tag ? "1" : "0"}">
+      <td><input type="number" class="imp-slot" min="1" max="100" value="${s.slot}" style="width:72px" aria-label="Slot"></td>
+      <td><input type="text" class="imp-name" minlength="2" maxlength="40" value="${esc(s.team_name)}" aria-label="Equipe"></td>
+      <td><input type="text" class="imp-tag" minlength="2" maxlength="8" value="${esc(s.team_tag)}" style="width:96px" aria-label="Tag"></td>
+    </tr>`).join("");
+    $("impGoBtn").disabled = false;
+    $("impMsg").textContent = `${parsed.slots.length} equipe(s) detectee(s). Verifiez puis importez.`;
+  };
+  $("impGoBtn").onclick = async () => {
+    const target = $("impTarget").value || null;
+    const evName = $("impName").value.trim();
+    if (!target && evName.length < 3) return show("err", ERR.BAD_NAME);
+    const rowsImp = [...$("impBody").querySelectorAll("tr")];
+    if (!rowsImp.length) return show("err", ERR.BAD_SLOTS);
+    const payload = rowsImp.map(tr => ({
+      slot: parseInt(tr.querySelector(".imp-slot").value, 10),
+      team_name: tr.querySelector(".imp-name").value.trim(),
+      team_tag: tr.querySelector(".imp-tag").value.trim().toUpperCase(),
+      explicit_tag: tr.dataset.exp === "1"
+    }));
+    $("impGoBtn").disabled = true;
+    const { data, error } = await sb.rpc("staff_import_slotlist", {
+      p_event: target,
+      p_name: target ? null : evName,
+      p_start: fromLocalInput($("impStart").value),
+      p_slots: payload
+    });
+    $("impGoBtn").disabled = false;
+    if (error) return show("err", errText(error));
+    show("ok", `Slot-list importee : ${data.imported} creee(s), ${data.matched} existante(s).`);
+    $("impTxt").value = ""; $("impBody").innerHTML = ""; $("impWrap").classList.add("hide");
+    $("impGoBtn").disabled = true; $("impMsg").textContent = ""; $("importSlotBox").open = false;
+    await loadEvents(); await loadDashboardCounts();
+    $("resEv").value = data.event_id;
+    renderLobby(data);
+    await loadResStages();
+    if ($("resSt").value !== data.stage_id){ $("resSt").value = data.stage_id; await loadResGroups(); }
+    if ($("resGr").value !== data.group_id){ $("resGr").value = data.group_id; await loadResMatches(); }
   };
 
   // ---------------- Paste results as text (old app style)
