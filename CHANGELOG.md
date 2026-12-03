@@ -61,3 +61,5 @@
   on `pmmc.players` so imported 0-player teams appear in Equipes. Tests: `sql/tests-slotlist-import.sql`. `check-security.sql`: `file_09_applied`.
 - `staff.html` Results: collapsible "Importer une slot-list (WhatsApp / Discord)" panel porting header/date/slot parsing
   with editable preview before 1-click lobby creation.
+- `staff.html` Evenements: added 1-click "Creer depuis une slot-list" shortcut and persistent "Masquer les fermes" filter
+  so closed/archived events stay hidden from the table and dropdowns by default.

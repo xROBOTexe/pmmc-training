@@ -133,7 +133,10 @@
       </div>
 
       <div class="card">
-        <h2>Evenements</h2>
+        <div class="bar" style="justify-content:space-between;margin-bottom:10px;gap:8px;flex-wrap:wrap">
+          <h2 style="margin:0">Evenements</h2>
+          <label class="check" style="margin:0"><input type="checkbox" id="hideClosed"> <span>Masquer les fermes (<span id="closedCnt">0</span>)</span></label>
+        </div>
         <div class="tw"><table><thead><tr><th>Nom</th><th>Type</th><th>Equipes (approuvees / attente / max)</th><th>Statut</th><th></th></tr></thead><tbody id="evs"></tbody></table></div>
       </div>
 
@@ -430,20 +433,32 @@
   };
   $("logout").onclick = async () => { await sb.auth.signOut(); boot(); };
 
-  async function loadEvents(){
-    const { data, error } = await sb.rpc("staff_list_events");
-    if (error) return show("err", errText(error));
-    eventsCache = data || [];
-    $("evs").innerHTML = eventsCache.map(e => `<tr>
+  function activeEvents(){
+    return $("hideClosed").checked ? eventsCache.filter(e => e.is_open) : eventsCache;
+  }
+  try { $("hideClosed").checked = localStorage.getItem("pmmc_hide_closed") !== "0"; } catch { $("hideClosed").checked = true; }
+  $("hideClosed").onchange = () => {
+    try { localStorage.setItem("pmmc_hide_closed", $("hideClosed").checked ? "1" : "0"); } catch {}
+    renderEventsUI();
+  };
+
+  async function renderEventsUI(){
+    const closedCount = eventsCache.filter(e => !e.is_open).length;
+    $("closedCnt").textContent = closedCount;
+    const hideClosed = $("hideClosed").checked;
+    const visibleEvents = activeEvents();
+    $("evs").innerHTML = visibleEvents.map(e => `<tr>
       <td>${esc(e.name)}</td><td>${e.type === "tournament" ? "Tournoi" : "Training"}</td>
       <td>${e.approved_teams} approuvee(s) · ${e.pending_teams} attente / ${e.max_teams}</td>
       <td><span class="pill ${e.is_open ? "on" : "off"}">${e.is_open ? "Ouvert" : "Ferme"}</span></td>
       <td><button data-ev="${esc(e.id)}" data-open="${e.is_open ? 0 : 1}">${e.is_open ? "Fermer" : "Ouvrir"}</button></td>
-    </tr>`).join("") || `<tr><td colspan="5" class="mut">Aucun evenement.</td></tr>`;
+    </tr>`).join("") || `<tr><td colspan="5" class="mut">${closedCount ? `Tous les evenements sont fermes (${closedCount}). Decochez "Masquer les fermes" pour les afficher.` : "Aucun evenement."}</td></tr>`;
 
     $("evs").querySelectorAll("button[data-ev]").forEach(b => b.onclick = async () => {
-      const { error } = await sb.rpc("staff_set_event_open", { p_event: b.dataset.ev, p_open: b.dataset.open === "1" });
+      const opening = b.dataset.open === "1";
+      const { error } = await sb.rpc("staff_set_event_open", { p_event: b.dataset.ev, p_open: opening });
       if (error) return show("err", errText(error));
+      if (!opening && $("hideClosed").checked) show("ok", "Evenement ferme et masque (decochez 'Masquer les fermes' pour le revoir).");
       loadEvents();
     });
 
@@ -451,22 +466,30 @@
       el.innerHTML = list.map(e => `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join("");
       if (keep && list.some(e => e.id === keep)) el.value = keep;
     };
-    fillSel($("evsel"), eventsCache, $("evsel").value);
-    fillSel($("grEv"), eventsCache, $("grEv").value);
-    fillSel($("resEv"), eventsCache, $("resEv").value);
-    fillSel($("qualFin"), eventsCache, $("qualFin").value);
-    fillSel($("qaSrcEv"), eventsCache, $("qaSrcEv").value);
-    const trainings = eventsCache.filter(e => e.type === "training");
+    fillSel($("evsel"), visibleEvents, $("evsel").value);
+    fillSel($("grEv"), visibleEvents, $("grEv").value);
+    fillSel($("resEv"), visibleEvents, $("resEv").value);
+    fillSel($("qualFin"), visibleEvents, $("qualFin").value);
+    fillSel($("qaSrcEv"), visibleEvents, $("qaSrcEv").value);
+    const trainings = visibleEvents.filter(e => e.type === "training");
     const impKeep = $("impTarget").value;
     $("impTarget").innerHTML = `<option value="">Nouveau Training (auto)</option>` + trainings.map(e => `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join("");
     if (impKeep && trainings.some(e => e.id === impKeep)) $("impTarget").value = impKeep;
     $("impName").disabled = !!$("impTarget").value;
-    const tourns = eventsCache.filter(e => e.type === "tournament");
+    const tourns = visibleEvents.filter(e => e.type === "tournament");
     fillSel($("trnSel"), tourns, $("trnSel").value);
-    $("sfin").innerHTML = `<option value="">—</option>` + eventsCache.map(e => `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join("");
+    $("sfin").innerHTML = `<option value="">—</option>` + visibleEvents.map(e => `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join("");
     $("stageCard").classList.toggle("hide", tourns.length === 0);
     if (tourns.length) await loadStages();
     await loadRegs();
+    loadDashboardCounts();
+  }
+
+  async function loadEvents(){
+    const { data, error } = await sb.rpc("staff_list_events");
+    if (error) return show("err", errText(error));
+    eventsCache = data || [];
+    await renderEventsUI();
   }
 
   $("cf").onsubmit = async e => {
@@ -1271,9 +1294,10 @@
   });
 
   async function loadNight(){
+    const list = activeEvents();
     const cur = $("nEv").value;
-    $("nEv").innerHTML = eventsCache.map(e => `<option value="${esc(e.id)}">${esc(e.name)} (${e.type === "tournament" ? "Tournoi" : "Training"})</option>`).join("");
-    if (cur && eventsCache.some(e => e.id === cur)) $("nEv").value = cur;
+    $("nEv").innerHTML = list.map(e => `<option value="${esc(e.id)}">${esc(e.name)} (${e.type === "tournament" ? "Tournoi" : "Training"})</option>`).join("");
+    if (cur && list.some(e => e.id === cur)) $("nEv").value = cur;
     const ev = $("nEv").value; if (!ev){ $("nBody").innerHTML = ""; return; }
     const [{ data: ops, error: e1 }, { data, error: e2 }] = await Promise.all([
       sb.rpc("staff_get_event_ops", { p_event: ev }), sb.rpc("staff_list_checkins", { p_event: ev })]);
