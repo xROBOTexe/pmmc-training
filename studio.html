@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PMMC - Studio affiches &amp; diffusion</title>
+<link rel="icon" href="favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" href="favicon.png?v=2">
+<meta name="theme-color" content="#0a120e">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="styles.css?v=5">
+<style>
+  .studio { display: grid; gap: 16px; }
+  @media (min-width: 980px) { .studio { grid-template-columns: 340px minmax(0, 1fr); align-items: start; } }
+  .ptypes { display: grid; gap: 8px; }
+  .ptypes button { text-align: left; display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; min-height: 52px; }
+  .ptypes button small { color: var(--mut); font-weight: 500; }
+  .ptypes button.on { border-color: var(--acc); background: var(--acc-soft); }
+  .prev { background: repeating-conic-gradient(#0e1a14 0 25%, #0a120e 0 50%) 0 0 / 24px 24px; border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; justify-content: center; }
+  .prev img { max-width: 100%; max-height: 78vh; height: auto; display: block; }
+  .live-url { width: 100%; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+  body.live { background: transparent; }
+  body.live::before { display: none; }
+  body.live .wrap { display: none; }
+  #liveView { display: none; }
+  body.live #liveView { display: flex; position: fixed; inset: 0; align-items: center; justify-content: center; }
+  body.live #liveView img { max-width: 100vw; max-height: 100vh; }
+  body.live.solid { background: #0a120e; }
+</style>
+</head>
+<body>
+<div class="wrap wide">
+  <header class="topbar">
+    <a class="brand" href="index.html" style="text-decoration:none;color:inherit">
+      <img src="logo.png?v=2" alt="PMMC" width="38" height="38">
+      <div class="brand-text">
+        <h1>PMMC <span>Studio</span></h1>
+        <span class="brand-sub">AFFICHES &amp; DIFFUSION</span>
+      </div>
+    </a>
+    <div class="bar">
+      <a class="lnk" href="results.html">Resultats</a>
+      <a class="lnk" href="staff.html">Staff</a>
+    </div>
+  </header>
+
+  <div class="card arch">
+    <h2>Choisir le classement</h2>
+    <div class="row">
+      <div><label for="ev">Evenement</label><select id="ev"></select></div>
+      <div><label for="st">Etape</label><select id="st"></select></div>
+      <div><label for="gr">Groupe</label><select id="gr"></select></div>
+    </div>
+    <p class="mut" style="margin:10px 0 0">Seuls les matchs <b>publies</b> apparaissent. Les affiches se mettent a jour a chaque nouveau match publie.</p>
+  </div>
+
+  <div class="studio">
+    <div class="card" style="margin:0">
+      <h2>Affiche</h2>
+      <div class="ptypes" id="ptypes"></div>
+      <div id="maBox" style="margin-top:12px"><label for="ma">Match</label><select id="ma"></select></div>
+      <div style="margin-top:12px"><label for="sz">Taille</label>
+        <select id="sz"><option value="1">Normale (reseaux sociaux)</option><option value="2">x2 (ecran geant, impression)</option></select>
+      </div>
+      <div class="bar" style="margin-top:14px">
+        <button type="button" class="pri" id="dl">Telecharger le PNG</button>
+        <button type="button" id="redraw">Actualiser</button>
+      </div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+      <h3 style="margin:0 0 6px">Diffusion (OBS / ecran)</h3>
+      <p class="mut" style="margin:0 0 8px">Lien pour une <b>source navigateur OBS</b> ou un ecran sur place. Se met a jour toutes les 30 secondes, sans connexion staff. L'overlay est transparent.</p>
+      <input class="live-url" id="liveUrl" readonly aria-label="Lien de diffusion">
+      <div class="bar" style="margin-top:8px">
+        <button type="button" id="copyLive">Copier le lien</button>
+        <a class="btn" id="openLive" target="_blank" rel="noopener">Ouvrir</a>
+      </div>
+    </div>
+    <div class="card" style="margin:0">
+      <div class="prev"><img id="pImg" alt="Apercu de l'affiche"></div>
+      <p class="mut" id="pInfo" style="margin:10px 0 0"></p>
+    </div>
+  </div>
+</div>
+<div id="liveView"><img id="liveImg" alt="Classement en direct"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+  const C0 = window.PMMC_CONFIG; const sb = window.supabase.createClient(C0.SUPABASE_URL, C0.SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: false } });
+  const q = new URLSearchParams(location.search);
+  const LIVE = q.get("live") === "1";
+
+  const POSTERS = [
+    { id: "standings", t: "Classement general", d: "1080 x 1350 · post" },
+    { id: "match", t: "Resultat d'un match", d: "1080 x 1350 · un match" },
+    { id: "mvp", t: "MVP", d: "1080 x 1350 · meilleur fragger" },
+    { id: "fraggers", t: "Top 10 fraggers", d: "1080 x 1350 · joueurs" },
+    { id: "overlay", t: "Overlay stream", d: "1920 x 1080 · PNG transparent" }
+  ];
+  let poster = POSTERS.some(p => p.id === q.get("poster")) ? q.get("poster") : "standings";
+  let events = [], standings = [], matches = [], fraggers = [], pngURL = "";
+
+  // ---------------- palette (design B)
+  const C = { bg: "#0a120e", bg2: "#0e1a14", card: "#122019", line: "#284233", ink: "#f3f1ec", mut: "#a9b8ae", gold: "#e3b23c", red: "#c1272d", green: "#006233", chip: "#1d3326" };
+  const F = (w, s) => `${w} ${s}px Oswald, "Arial Narrow", sans-serif`;
+  const FI = (w, s) => `${w} ${s}px Inter, Arial, sans-serif`;
+  const logo = new Image(); logo.src = "logo.png?v=2";
+  const logoReady = new Promise(r => { logo.onload = r; logo.onerror = r; });
+
+  function fit(c, txt, max, size, w, fam = F){ let s = size; c.font = fam(w, s); while (c.measureText(txt).width > max && s > 12){ s -= 2; c.font = fam(w, s); } }
+  function evName(){ const e = events.find(x => x.id === $("ev").value); return e ? e.name : ""; }
+  function stName(){ return ($("st").selectedOptions[0] || {}).textContent || ""; }
+  function grName(){ return $("gr").value ? ($("gr").selectedOptions[0] || {}).textContent : ""; }
+  function rows(){ const g = $("gr").value; return g ? standings.filter(r => r.group_id === g) : standings; }
+
+  function background(c, W, H){
+    c.fillStyle = C.bg; c.fillRect(0, 0, W, H);
+    const g = c.createRadialGradient(W * .5, -H * .1, 40, W * .5, -H * .1, H * .9);
+    g.addColorStop(0, "rgba(0,98,51,.32)"); g.addColorStop(1, "rgba(0,98,51,0)");
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.fillStyle = C.red; c.fillRect(0, 0, W / 2, 10); c.fillStyle = C.green; c.fillRect(W / 2, 0, W / 2, 10);
+  }
+  function archLogo(c, x, y, w, h){
+    c.save(); c.beginPath();
+    c.moveTo(x, y + h); c.lineTo(x, y + w / 2); c.arc(x + w / 2, y + w / 2, w / 2, Math.PI, 0); c.lineTo(x + w, y + h); c.closePath();
+    c.clip(); if (logo.naturalWidth) c.drawImage(logo, x, y, w, h); else { c.fillStyle = C.card; c.fillRect(x, y, w, h); }
+    c.restore();
+    c.save(); c.strokeStyle = C.gold; c.lineWidth = 4; c.beginPath();
+    c.moveTo(x, y + h); c.lineTo(x, y + w / 2); c.arc(x + w / 2, y + w / 2, w / 2, Math.PI, 0); c.lineTo(x + w, y + h); c.closePath(); c.stroke(); c.restore();
+  }
+  function header(c, W, title, sub){
+    archLogo(c, 60, 56, 96, 114);
+    c.textBaseline = "alphabetic"; c.fillStyle = C.mut; c.font = FI(600, 22);
+    c.fillText("PUBG MOBILE MOROCCO", 186, 92);
+    c.fillStyle = C.ink; fit(c, title, W - 250, 76, 700); c.fillText(title, 184, 160);
+    c.fillStyle = C.gold; fit(c, sub, W - 130, 32, 600); c.fillText(sub, 62, 226);
+  }
+  function footer(c, W, H){
+    c.fillStyle = C.bg2; c.fillRect(0, H - 64, W, 64);
+    c.fillStyle = C.line; c.fillRect(0, H - 64, W, 2);
+    c.fillStyle = C.mut; c.font = FI(600, 20); c.textBaseline = "middle";
+    c.fillText("PMMC · PUBG MOBILE MOROCCO", 60, H - 32);
+    c.textAlign = "right"; c.fillText("linktr.ee/PubgmMar", W - 60, H - 32); c.textAlign = "left"; c.textBaseline = "alphabetic";
+  }
+  function table(c, W, top, list, cols, rowH){
+    c.font = FI(700, 17); c.fillStyle = C.mut; c.textBaseline = "middle";
+    cols.forEach(k => { c.textAlign = k.a || "left"; c.fillText(k.h, k.x, top - 22); }); c.textAlign = "left";
+    list.forEach((r, i) => {
+      const y = top + i * rowH, first = i === 0, cy = y + (rowH - 6) / 2;
+      c.fillStyle = first ? "rgba(227,178,60,.16)" : (i % 2 ? C.bg2 : C.card); c.fillRect(48, y, W - 96, rowH - 6);
+      if (first){ c.fillStyle = C.gold; c.fillRect(48, y, 6, rowH - 6); }
+      cols.forEach(k => {
+        const v = String(k.v(r, i)); c.textAlign = k.a || "left";
+        if (k.tag){
+          c.font = F(700, Math.min(22, rowH * .44)); const tw = Math.min(c.measureText(v).width + 18, 96);
+          c.fillStyle = first ? C.gold : C.chip; c.fillRect(k.x, cy - rowH * .25, tw, rowH * .5);
+          c.fillStyle = first ? "#17130a" : C.ink; c.save(); c.beginPath(); c.rect(k.x, cy - 24, tw, 48); c.clip(); c.fillText(v, k.x + 9, cy + 1); c.restore(); return;
+        }
+        c.fillStyle = k.col ? k.col(r, i) : C.ink;
+        if (k.w) fit(c, v, k.w, Math.min(30, rowH * .56), 600); else c.font = F(700, Math.min(k.big ? 34 : 28, rowH * (k.big ? .66 : .56)));
+        c.fillText(v, k.x, cy + 1);
+      });
+      c.textAlign = "left";
+    });
+    c.textBaseline = "alphabetic";
+  }
+  function empty(c, W, H, txt){ c.fillStyle = C.mut; c.font = FI(600, 30); c.textAlign = "center"; c.fillText(txt, W / 2, H / 2); c.textAlign = "left"; }
+
+  async function draw(){
+    try { await Promise.all([document.fonts.load(F(700, 40)), document.fonts.load(FI(600, 20)), logoReady]); } catch (e) {}
+    const ov = poster === "overlay", scale = Number($("sz").value) || 1;
+    const W = ov ? 1920 : 1080, H = ov ? 1080 : 1350;
+    const cv = document.createElement("canvas"); cv.width = W * scale; cv.height = H * scale;
+    const c = cv.getContext("2d"); c.scale(scale, scale);
+    const label = [evName(), stName(), grName()].filter(Boolean).join("  ·  ");
+    const played = new Set(matches.filter(m => !$("gr").value || m.group_id === $("gr").value).map(m => m.id)).size;
+
+    if (poster === "standings"){
+      background(c, W, H); header(c, W, "CLASSEMENT GENERAL", label + (played ? `  ·  APRES ${played} MATCH${played > 1 ? "S" : ""}` : ""));
+      const list = rows().slice(0, 20), rowH = Math.min(60, Math.floor((H - 64 - 320) / Math.max(list.length, 1)));
+      if (!list.length) empty(c, W, H, "Aucun match publie pour le moment");
+      else table(c, W, 312, list, [
+        { h: "#", x: 78, v: (r, i) => i + 1, col: (r, i) => i === 0 ? C.gold : C.ink },
+        { h: "EQUIPE", x: 136, tag: 1, v: r => r.team_tag },
+        { h: "", x: 246, w: 420, v: r => r.team_name },
+        { h: "WWCD", x: 748, a: "right", v: r => r.wwcd, col: r => r.wwcd > 0 ? C.gold : C.mut },
+        { h: "PLACE", x: 850, a: "right", v: r => r.placement_pts },
+        { h: "KILLS", x: 940, a: "right", v: r => r.kills },
+        { h: "TOTAL", x: 1000, big: 1, v: r => r.total_pts, col: () => C.gold }
+      ], rowH);
+      footer(c, W, H);
+    } else if (poster === "match"){
+      const mid = $("ma").value, m = matches.find(x => x.id === mid);
+      let res = [];
+      if (mid){ const { data } = await sb.rpc("pmmc_public_match", { p_match: mid }); res = (data || []).slice().sort((a, b) => a.placement - b.placement).slice(0, 20); }
+      background(c, W, H);
+      header(c, W, m ? `MATCH ${m.match_number} · RESULTATS` : "RESULTAT DU MATCH", [evName(), m ? m.group_name : "", m && m.map_name ? m.map_name.toUpperCase() : ""].filter(Boolean).join("  ·  "));
+      const rowH = Math.min(60, Math.floor((H - 64 - 320) / Math.max(res.length, 1)));
+      if (!res.length) empty(c, W, H, "Choisissez un match publie");
+      else table(c, W, 312, res, [
+        { h: "#", x: 78, v: r => r.placement, col: r => r.placement === 1 ? C.gold : C.ink },
+        { h: "EQUIPE", x: 136, tag: 1, v: r => r.team_tag },
+        { h: "", x: 246, w: 500, v: r => r.team_name },
+        { h: "PLACE", x: 850, a: "right", v: r => r.placement_pts },
+        { h: "KILLS", x: 940, a: "right", v: r => r.kills },
+        { h: "TOTAL", x: 1000, big: 1, v: r => r.total_pts, col: () => C.gold }
+      ], rowH);
+      footer(c, W, H);
+    } else if (poster === "mvp"){
+      const p = fraggers[0]; background(c, W, H); header(c, W, "MVP", evName());
+      if (!p) empty(c, W, H, "Pas encore de kills par joueur");
+      else {
+        c.fillStyle = "rgba(227,178,60,.08)"; c.font = F(700, 520); c.textAlign = "right"; c.fillText(String(p.kills), W - 40, 900); c.textAlign = "left";
+        c.fillStyle = C.ink; fit(c, p.ign, W - 120, 150, 700); c.fillText(p.ign, 56, 520);
+        c.fillStyle = C.mut; fit(c, `[${p.team_tag}] ${p.team_name}`.toUpperCase(), W - 120, 34, 600, FI); c.fillText(`[${p.team_tag}] ${p.team_name}`.toUpperCase(), 62, 580);
+        c.fillStyle = C.gold; c.font = F(700, 240); c.fillText(String(p.kills), 52, 860); const kw = c.measureText(String(p.kills)).width;
+        c.fillStyle = C.ink; c.font = F(700, 58); c.fillText("KILLS", 76 + kw, 790);
+        c.fillStyle = C.mut; c.font = FI(600, 28); c.fillText(`${p.matches_played} match${p.matches_played > 1 ? "s" : ""} · ${(p.kills / Math.max(1, p.matches_played)).toFixed(1)} par match`, 78 + kw, 840);
+        const others = fraggers.slice(1, 4);
+        others.forEach((o, i) => { const y = 980 + i * 76; c.fillStyle = i % 2 ? C.bg2 : C.card; c.fillRect(48, y, W - 96, 64); c.fillStyle = C.mut; c.font = F(700, 28); c.textBaseline = "middle"; c.fillText(`#${i + 2}`, 70, y + 32); c.fillStyle = C.ink; fit(c, `${o.ign}  ·  ${o.team_tag}`, 700, 30, 600); c.fillText(`${o.ign}  ·  ${o.team_tag}`, 140, y + 32); c.fillStyle = C.gold; c.font = F(700, 32); c.textAlign = "right"; c.fillText(`${o.kills}`, W - 70, y + 32); c.textAlign = "left"; c.textBaseline = "alphabetic"; });
+      }
+      footer(c, W, H);
+    } else if (poster === "fraggers"){
+      background(c, W, H); header(c, W, "TOP 10 FRAGGERS", evName());
+      const rowH = Math.min(86, Math.floor((H - 64 - 320) / Math.max(fraggers.length, 1)));
+      if (!fraggers.length) empty(c, W, H, "Pas encore de kills par joueur");
+      else table(c, W, 312, fraggers, [
+        { h: "#", x: 78, v: (r, i) => i + 1, col: (r, i) => i === 0 ? C.gold : C.ink },
+        { h: "JOUEUR", x: 136, w: 500, v: r => r.ign },
+        { h: "EQUIPE", x: 680, tag: 1, v: r => r.team_tag },
+        { h: "MATCHS", x: 900, a: "right", v: r => r.matches_played, col: () => C.mut },
+        { h: "KILLS", x: 1030, a: "right", big: 1, v: r => r.kills, col: () => C.gold }
+      ], rowH);
+      footer(c, W, H);
+    } else {
+      const list = rows().slice(0, 16), x0 = W - 640, top = 160, rowH = 50;
+      c.fillStyle = "rgba(10,18,14,.88)"; c.fillRect(x0, 60, 600, top - 60 + Math.max(list.length, 1) * rowH + 22);
+      c.fillStyle = C.red; c.fillRect(x0, 60, 300, 6); c.fillStyle = C.green; c.fillRect(x0 + 300, 60, 300, 6);
+      c.fillStyle = C.ink; c.font = F(700, 38); c.fillText("CLASSEMENT", x0 + 24, 118);
+      c.fillStyle = C.gold; c.font = FI(600, 17); c.textAlign = "right"; fit(c, [stName(), grName(), played ? `APRES ${played} MATCH${played > 1 ? "S" : ""}` : ""].filter(Boolean).join(" · "), 300, 17, 600, FI); c.fillText([stName(), grName(), played ? `APRES ${played} MATCH${played > 1 ? "S" : ""}` : ""].filter(Boolean).join(" · "), x0 + 576, 114); c.textAlign = "left";
+      list.forEach((r, i) => {
+        const y = top + i * rowH, cy = y + rowH / 2;
+        c.fillStyle = i % 2 ? "rgba(255,255,255,.03)" : "rgba(255,255,255,.06)"; c.fillRect(x0 + 12, y, 576, rowH - 4);
+        if (i === 0){ c.fillStyle = C.gold; c.fillRect(x0 + 12, y, 5, rowH - 4); }
+        c.textBaseline = "middle"; c.fillStyle = i === 0 ? C.gold : C.ink; c.font = F(700, 26); c.fillText(String(i + 1), x0 + 30, cy);
+        c.fillStyle = C.ink; fit(c, r.team_name, 320, 26, 600); c.fillText(r.team_name, x0 + 78, cy);
+        c.font = F(600, 22); c.fillStyle = C.mut; c.textAlign = "right"; c.fillText(`${r.kills}K`, x0 + 490, cy);
+        c.fillStyle = C.gold; c.font = F(700, 28); c.fillText(String(r.total_pts), x0 + 572, cy); c.textAlign = "left"; c.textBaseline = "alphabetic";
+      });
+      if (!list.length){ c.fillStyle = C.mut; c.font = FI(600, 20); c.fillText("En attente du premier match publie", x0 + 24, top + 30); }
+    }
+    pngURL = cv.toDataURL("image/png");
+    $("pImg").src = pngURL; $("liveImg").src = pngURL;
+    const p = POSTERS.find(x => x.id === poster);
+    $("pInfo").textContent = `${p.t} · ${W * scale} x ${H * scale} px`;
+    updateLiveUrl();
+  }
+
+  // ---------------- data
+  async function loadEvents(){
+    const { data } = await sb.rpc("pmmc_public_events");
+    events = (data || []).filter(e => (e.stages || []).length);
+    $("ev").innerHTML = events.map(e => `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join("") || `<option value="">Aucun evenement</option>`;
+    if (q.get("event") && events.some(e => e.id === q.get("event"))) $("ev").value = q.get("event");
+    fillStages(q.get("stage"));
+  }
+  function fillStages(preset){
+    const e = events.find(x => x.id === $("ev").value);
+    const stgs = e ? e.stages || [] : [];
+    $("st").innerHTML = stgs.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
+    if (preset && stgs.some(s => s.id === preset)) $("st").value = preset;
+  }
+  async function loadStage(presetGroup){
+    const st = $("st").value, ev = $("ev").value;
+    if (!st){ standings = []; matches = []; fraggers = []; $("gr").innerHTML = ""; $("ma").innerHTML = ""; return draw(); }
+    const [a, b, f] = await Promise.all([
+      sb.rpc("pmmc_public_standings", { p_stage: st }),
+      sb.rpc("pmmc_public_matches", { p_stage: st }),
+      sb.rpc("pmmc_public_top_fraggers", { p_event: ev })
+    ]);
+    standings = a.data || []; matches = b.data || []; fraggers = f.data || [];
+    const keepG = presetGroup ?? $("gr").value, keepM = $("ma").value;
+    const grps = new Map(); standings.forEach(r => grps.set(r.group_id, r.group_name));
+    $("gr").innerHTML = `<option value="">Tous les groupes</option>` + [...grps.entries()].map(([id, n]) => `<option value="${esc(id)}">${esc(n)}</option>`).join("");
+    if (keepG && grps.has(keepG)) $("gr").value = keepG;
+    $("ma").innerHTML = matches.map(m => `<option value="${esc(m.id)}">${esc(m.group_name)} · M${m.match_number}${m.map_name ? " (" + esc(m.map_name) + ")" : ""}</option>`).join("");
+    if (q.get("match") && matches.some(m => m.id === q.get("match"))) $("ma").value = q.get("match");
+    else if (keepM && matches.some(m => m.id === keepM)) $("ma").value = keepM;
+    else if (matches.length) $("ma").value = matches[matches.length - 1].id;
+    await draw();
+  }
+
+  // ---------------- UI
+  function renderTypes(){
+    $("ptypes").innerHTML = POSTERS.map(p => `<button type="button" class="${p.id === poster ? "on" : ""}" data-p="${p.id}"><b>${esc(p.t)}</b><small>${esc(p.d)}</small></button>`).join("");
+    $("ptypes").querySelectorAll("button").forEach(b => b.onclick = () => { poster = b.dataset.p; renderTypes(); draw(); });
+    $("maBox").style.display = poster === "match" ? "" : "none";
+  }
+  function updateLiveUrl(){
+    const u = new URL(location.href.split("?")[0]);
+    u.searchParams.set("live", "1"); u.searchParams.set("poster", poster);
+    if ($("ev").value) u.searchParams.set("event", $("ev").value);
+    if ($("st").value) u.searchParams.set("stage", $("st").value);
+    if ($("gr").value) u.searchParams.set("group", $("gr").value);
+    if (poster === "match" && $("ma").value) u.searchParams.set("match", $("ma").value);
+    $("liveUrl").value = u.toString(); $("openLive").href = u.toString();
+  }
+  $("ev").onchange = () => { fillStages(); loadStage(""); };
+  $("st").onchange = () => loadStage("");
+  $("gr").onchange = draw;
+  $("ma").onchange = draw;
+  $("sz").onchange = draw;
+  $("redraw").onclick = () => loadStage();
+  $("dl").onclick = () => {
+    if (!pngURL) return;
+    const a = document.createElement("a");
+    a.download = `pmmc-${poster}-${(evName() || "event").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`;
+    a.href = pngURL; a.click();
+  };
+  $("copyLive").onclick = async () => { try { await navigator.clipboard.writeText($("liveUrl").value); $("copyLive").textContent = "Copie !"; setTimeout(() => $("copyLive").textContent = "Copier le lien", 1500); } catch (e) { $("liveUrl").select(); } };
+
+  // ---------------- start
+  (async () => {
+    if (LIVE){
+      document.body.classList.add("live");
+      if (poster !== "overlay") document.body.classList.add("solid");
+      if (q.get("size") === "2") $("sz").value = "2";
+    }
+    renderTypes();
+    await loadEvents();
+    await loadStage(q.get("group") || "");
+    if (LIVE) setInterval(() => loadStage(), 30000);
+  })();
+})();
+</script>
+</body>
+</html>

@@ -65,3 +65,9 @@
   so closed/archived events stay hidden from the table and dropdowns by default.
 - Unified site (`index.html`, `site.css`, `site.js`, `captain.html`, `results.html`): merged the public PMMC community hub
   into `pmmc-training` with direct same-tab navigation and zero duplicated features (`pmmc-website` redirects here).
+
+## 2026-12-04: Studio (posters & broadcast) merged into the platform
+- New `studio.html` (from the old Tournament Command poster studio): overall standings, match result, MVP,
+  top 10 fraggers (1080x1350, x2 size) and a transparent 1920x1080 stream overlay, drawn from live published results
+  (public read-only functions only, no login). Live link `studio.html?live=1&...` refreshes every 30 s for OBS / venue screens.
+- Links: staff.html topbar "Studio affiches", results.html "Studio".
