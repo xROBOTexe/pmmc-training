@@ -127,7 +127,7 @@
 <script>
 (function(){
   const C = window.PMMC_CONFIG;
-  const sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_PUBLISHABLE_KEY);
+  const sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_PUBLISHABLE_KEY, { auth: { storageKey: "pmmc-captain-auth" } });
   const DISCORD = C.DISCORD_URL || "https://discord.gg/6yCSj99D5A";
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -208,7 +208,7 @@
   }
   $("pf1").onsubmit = e => { e.preventDefault(); changePassword($("p1Cur").value, $("p1New").value, $("p1New2").value); e.target.reset(); };
   $("pf2").onsubmit = e => { e.preventDefault(); changePassword($("p2Cur").value, $("p2New").value, $("p2New2").value); e.target.reset(); };
-  $("logout").onclick = async () => { await sb.auth.signOut(); dash = null; boot(); };
+  $("logout").onclick = async () => { await sb.auth.signOut({ scope: "local" }); dash = null; boot(); };
 
   // ---------- team form
   function renderTeam(){
@@ -286,7 +286,7 @@
 
   async function load(){
     const { data, error } = await sb.rpc("captain_dashboard");
-    if (error){ show("err", errText(error)); await sb.auth.signOut(); return boot(); }
+    if (error){ show("err", errText(error)); await sb.auth.signOut({ scope: "local" }); return boot(); }
     dash = data;
     $("who").textContent = `${dash.captain.ign} (${dash.captain.game_uid})`;
     if (dash.captain.must_change_password){ $("mustChange").classList.remove("hide"); $("dash").classList.add("hide"); return; }

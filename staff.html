@@ -345,7 +345,7 @@
 <script>
 (function(){
   const C = window.PMMC_CONFIG;
-  const sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_PUBLISHABLE_KEY);
+  const sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_PUBLISHABLE_KEY, { auth: { storageKey: "pmmc-staff-auth" } });
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   let role = null, eventsCache = [], rows = [];
@@ -426,7 +426,7 @@
       return;
     }
     const { data: r, error } = await sb.rpc("staff_whoami");
-    if (error || !r){ show("err", ERR.NOT_STAFF); await sb.auth.signOut(); return boot(); }
+    if (error || !r){ show("err", ERR.NOT_STAFF); await sb.auth.signOut({ scope: "local" }); return boot(); }
     role = r;
     $("who").textContent = `${session.user.email} (${role})`;
     $("tabOrgBtn").classList.toggle("hide", role !== "admin");
@@ -443,7 +443,7 @@
     if (error) return show("err", "Email ou mot de passe incorrect.");
     $("pw").value = ""; boot();
   };
-  $("logout").onclick = async () => { await sb.auth.signOut(); boot(); };
+  $("logout").onclick = async () => { await sb.auth.signOut({ scope: "local" }); boot(); };
 
   function activeEvents(){
     return $("hideClosed").checked ? eventsCache.filter(e => e.is_open) : eventsCache;
