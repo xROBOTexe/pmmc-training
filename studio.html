@@ -26,6 +26,21 @@
   body.live #liveView { display: flex; position: fixed; inset: 0; align-items: center; justify-content: center; }
   body.live #liveView img { max-width: 100vw; max-height: 100vh; }
   body.live.solid { background: #0a120e; }
+  /* PSD fonts: Druk Bold Italic + Impact are used only if installed on this computer (never served: their licences forbid it). Anton (OFL) is the fallback. */
+  @font-face { font-family: "PMMC Druk"; src: local("DrukTrial-BoldItalic"), local("Druk Trial Bold Italic"), local("Druk-BoldItalic"), local("Druk Bold Italic"); }
+  @font-face { font-family: "PMMC Impact"; src: local("Impact"); }
+  @font-face { font-family: "PMMC Anton"; src: url("assets/fonts/anton-latin.woff") format("woff"); font-display: swap; }
+  .font-note { margin: 0; font-size: 14px; }
+  .logo-list { display: grid; gap: 8px; margin-top: 10px; max-height: 520px; overflow: auto; }
+  .logo-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(0, 170px); gap: 10px; align-items: center; }
+  .logo-row img, .logo-row .nologo { width: 44px; height: 44px; object-fit: contain; border-radius: 8px; background: #1a1424; border: 1px solid var(--line); }
+  .logo-row small { color: var(--mut); display: block; }
+  .logo-row input { min-height: 44px; }
+  .tpl-opts { display: grid; gap: 10px; margin-top: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
+  .tpl-opts .chk { display: flex; align-items: center; gap: 8px; font-weight: 500; text-transform: none; letter-spacing: 0; }
+  .tpl-opts .chk input { width: 20px; height: 20px; }
+  .ps-names { font-family: ui-monospace, Consolas, monospace; font-size: 13px; line-height: 1.6; word-break: break-word; }
+  #photoshop.flash { outline: 2px solid var(--acc); outline-offset: 4px; border-radius: 8px; }
 </style>
 </head>
 <body data-page="studio">
@@ -56,6 +71,25 @@
       <h2>Affiche</h2>
       <div class="ptypes" id="ptypes"></div>
       <div id="maBox" style="margin-top:12px"><label for="ma">Match</label><select id="ma"></select></div>
+      <div id="tplBox" style="margin-top:12px">
+        <label for="tpl">Modèle</label>
+        <select id="tpl">
+          <option value="site">Design PMMC (vert)</option>
+          <option value="psd-violet">PSD violet · 16 équipes</option>
+          <option value="custom">Mon fond (export PSD)</option>
+        </select>
+        <div class="tpl-opts" id="tplOpts">
+          <div id="customBox">
+            <label for="bgFile">Image de fond, 1080 x 1350, grille de 16 lignes</label>
+            <input type="file" id="bgFile" accept="image/png,image/jpeg,image/webp">
+            <label class="chk" style="margin-top:8px"><input type="checkbox" id="bgRanks" checked> Mon fond affiche déjà les numéros 01 à 16</label>
+            <p class="mut" style="margin:6px 0 0">L'image reste sur cet appareil : elle n'est pas envoyée en ligne, et le lien de diffusion ne peut pas l'utiliser.</p>
+          </div>
+          <p class="font-note mut" id="fontNote"></p>
+          <div><label for="tTitle">Titre</label><input id="tTitle" maxlength="40" autocomplete="off"></div>
+          <div><label for="tFoot">Bandeau du bas</label><input id="tFoot" maxlength="70" autocomplete="off"></div>
+        </div>
+      </div>
       <div style="margin-top:12px"><label for="sz">Taille</label>
         <select id="sz"><option value="1">Normale (réseaux sociaux)</option><option value="2">x2 (écran géant, impression)</option></select>
       </div>
@@ -71,10 +105,33 @@
         <button type="button" id="copyLive">Copier le lien</button>
         <a class="btn" id="openLive" target="_blank" rel="noopener">Ouvrir</a>
       </div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+      <div id="photoshop">
+        <h3 style="margin:0 0 6px">Photoshop</h3>
+        <p class="mut" style="margin:0 0 8px">Pour remplir votre vrai fichier .psd avec ce classement. Le <b>script JSX</b> écrit les valeurs dans les calques texte qui portent les bons noms, puis enregistre un PNG et une copie PSD. Le <b>CSV</b> sert aux Variables de Photoshop.</p>
+        <button type="button" class="pri" id="psExport">Exporter pour Photoshop (CSV / JSX)</button>
+        <details style="margin-top:10px">
+          <summary>Comment l'utiliser</summary>
+          <ol class="mut" style="margin:8px 0 0;padding-left:20px">
+            <li>Dans le PSD, renommez chaque calque texte avec un des noms ci-dessous (une seule fois, puis enregistrez le PSD comme modèle).</li>
+            <li><b>JSX</b> : ouvrez le PSD, puis Fichier &gt; Scripts &gt; Parcourir et choisissez le fichier .jsx. Un calque dont la valeur est vide est masqué.</li>
+            <li><b>Logos</b> : les calques <code>r01_logo</code>… doivent être des objets dynamiques. Le script prend les logos dans un dossier <code>logos</code> à côté du PSD, sinon il vous demande le dossier (PMMC_v2\assets\logos).</li>
+            <li><b>CSV</b> : si vos calques sont liés à des variables du même nom (Image &gt; Variables &gt; Définir), placez le CSV à côté du dossier <code>logos</code>, puis Image &gt; Variables &gt; Jeux de données &gt; Importer, encodage UTF-8, puis Fichier &gt; Exporter &gt; Jeux de données en fichiers.</li>
+          </ol>
+          <p class="ps-names mut" id="psNames" style="margin:10px 0 0"></p>
+        </details>
+      </div>
     </div>
     <div class="card" style="margin:0">
       <div class="prev"><img id="pImg" alt="Aperçu de l'affiche"></div>
       <p class="mut" id="pInfo" style="margin:10px 0 0"></p>
+      <details id="logoBox" style="margin-top:14px">
+        <summary><b>Logos des équipes</b> <span class="mut" id="logoSum"></span></summary>
+        <p class="mut" style="margin:8px 0 0">Chaque équipe reçoit le logo de la bibliothèque PMMC qui porte son nom. Corrigez si besoin : tapez le nom du logo, ou videz la case pour aucun logo. <span id="logoAuth"></span></p>
+        <div class="logo-list" id="logoList"></div>
+        <datalist id="logoKeys"></datalist>
+        <div class="bar" style="margin-top:10px"><button type="button" class="pri" id="logoSave" disabled>Enregistrer les logos</button><span class="mut" id="logoMsg"></span></div>
+      </details>
     </div>
   </div>
 </div>
@@ -110,6 +167,130 @@
   const logoReady = new Promise(r => { logo.onload = r; logo.onerror = r; });
 
   function fit(c, txt, max, size, w, fam = F){ let s = size; c.font = fam(w, s); while (c.measureText(txt).width > max && s > 12){ s -= 2; c.font = fam(w, s); } }
+  // ---------------- PSD templates (geometry measured on the PSD export, 1080 x 1350, 16 rows)
+  const TPLS = { "psd-violet": { src: "assets/templates/psd-overall-ranking-violet.webp", ranks: true } };
+  // measured on the PSD (TRAINING GIRLS.psd export, 1080 x 1350): baselines, centres, font sizes from cap heights
+  const G = { rowTop: 275, rowStep: 61, rank: 138.5, logo: 255.5, logoW: 52, logoH: 40, name: 449.5, nameW: 300, base: 307, numBase: 308,
+    cols: { wwcd: 653.5, pp: 727.5, kp: 804.5, tt: 881.5 }, head: 250, title: 195, foot: 1294 };
+  const FONT = { druk: false, impact: false };
+  // [family, size factor, width factor]: Druk Bold Italic (cap 0.744 em) and Impact (cap 0.791 em);
+  // Anton (cap 0.859 em) is scaled to the same cap height when they are missing
+  const FAM = {
+    dr: () => FONT.druk ? ['"PMMC Druk", "PMMC Anton", sans-serif', 1, 1] : ['"PMMC Anton", Impact, sans-serif', 0.744 / 0.859, 0.85],
+    im: () => FONT.impact ? ['"PMMC Impact"', 1, 1] : ['"PMMC Anton", sans-serif', 0.791 / 0.859, 1]
+  };
+  async function loadFonts(){
+    try { FONT.druk = (await document.fonts.load('20px "PMMC Druk"')).length > 0; } catch (e) {}
+    try { FONT.impact = (await document.fonts.load('20px "PMMC Impact"')).length > 0; } catch (e) {}
+    try { await document.fonts.load('20px "PMMC Anton"'); } catch (e) {}
+    const miss = [FONT.druk ? "" : "Druk Bold Italic", FONT.impact ? "" : "Impact"].filter(Boolean);
+    $("fontNote").textContent = !miss.length ? "Polices du PSD trouvées sur cet ordinateur : Druk Bold Italic et Impact."
+      : miss.length === 2 ? "Polices du PSD absentes de cet ordinateur : Druk Bold Italic et Impact, remplacées par Anton. Installez-les pour un rendu identique au PSD."
+      : `Police du PSD absente de cet ordinateur : ${miss[0]}, remplacée par Anton. Installez-la pour un rendu identique au PSD.`;
+  }
+  // ---------------- logo library (assets/logos/<key>.webp, original PNG names in index.json)
+  let LOGOS = {}, logoNorm = {}, logoEdits = {}, staffSb = null, isStaff = false;
+  const norm = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’'`]/g, "").replace(/[^a-z0-9]+/g, "");
+  const strip = n => n.replace(/(esports?|team|gaming|clan|squad)$/g, "").replace(/^team/, "");
+  async function loadLogos(){
+    try { LOGOS = (await (await fetch("assets/logos/index.json", { cache: "no-cache" })).json()).logos || {}; } catch (e) { LOGOS = {}; }
+    logoNorm = {};
+    Object.keys(LOGOS).forEach(k => { const n = norm(k); if (!logoNorm[n]) logoNorm[n] = k; const sn = strip(n); if (sn.length > 2 && !logoNorm["~" + sn]) logoNorm["~" + sn] = k; });
+    $("logoKeys").innerHTML = Object.keys(LOGOS).sort().map(k => `<option value="${esc(k)}">`).join("");
+  }
+  // returns { key, how }: how = "saved" (staff link), "edit" (changed here), "auto" (name match), "" (none)
+  function logoFor(r){
+    const n = norm(r.team);
+    if (n in logoEdits) return { key: logoEdits[n], how: "edit" };
+    if (r.logo && LOGOS[r.logo]) return { key: r.logo, how: "saved" };
+    let k = logoNorm[n] || (strip(n).length > 2 ? logoNorm["~" + strip(n)] : "");
+    const tg = norm(r.tag);
+    if (!k && tg.length >= 2 && LOGOS[tg]) k = tg;
+    return { key: k || "", how: k ? "auto" : "" };
+  }
+  const logoSrc = k => `assets/logos/${k}.webp`;
+  const imgCache = {};
+  let tpl = (q.get("tpl") === "custom" || TPLS[q.get("tpl")]) ? q.get("tpl") : "site";
+  let customImg = null, matchRes = [];
+  function loadImg(src){
+    if (!imgCache[src]) imgCache[src] = new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+    return imgCache[src];
+  }
+  const usesTpl = () => poster === "standings" || poster === "match";
+  const pad2 = n => String(n).padStart(2, "0");
+  function dateLabel(){
+    const ts = matches.map(m => m.published_at).filter(Boolean).sort().pop();
+    return new Date(ts || Date.now()).toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" }).toUpperCase();
+  }
+  function defTitle(){
+    const m = matches.find(x => x.id === $("ma").value);
+    return { standings: "OVERALL RANKING", overlay: "OVERALL RANKING", match: m ? `MATCH ${m.match_number} RESULT` : "MATCH RESULT", mvp: "MVP", fraggers: "TOP 10 FRAGGERS" }[poster];
+  }
+  function defFoot(){ return [evName(), stName(), grName()].filter(Boolean).join(" - ").toUpperCase() + " - " + dateLabel(); }
+  const titleTxt = () => ($("tTitle").value.trim() || defTitle());
+  const footTxt = () => ($("tFoot").value.trim() || defFoot());
+  // rows for the 16-row PSD grid: standings, or one match sorted by placement
+  function gridRows(){
+    if (poster === "match") return matchRes.map(r => ({ rank: r.placement, tag: r.team_tag, team: r.team_name, logo: r.logo_key, wwcd: r.placement === 1 ? 1 : 0, pp: r.placement_pts, kp: r.kills, tt: r.total_pts }));
+    return rows().map((r, i) => ({ rank: i + 1, tag: r.team_tag, team: r.team_name, logo: r.logo_key, wwcd: r.wwcd, pp: r.placement_pts, kp: r.kills, tt: r.total_pts }));
+  }
+  function spacing(c, px){ if ("letterSpacing" in c) c.letterSpacing = px.toFixed(2) + "px"; }
+  // PSD text: centred, tracking (em), horizontal scale h (the PSD stretches its text), faux italic shear k; shrinks to max width
+  function txt(c, t, x, y, fam, size, track, h, k, max){
+    const [ff, sf, wf] = FAM[fam]();
+    // Druk Trial has only A-Z, a-z, 0-9 and a little punctuation: drop accents and use plain dashes so nothing falls back
+    if (fam === "dr" && FONT.druk) t = t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[—–·•|]/g, "-");
+    let sz = size * sf, hs = h * wf;
+    // tracking is not stretched by the horizontal scale: letterSpacing is divided by hs before the transform
+    const set = () => { c.font = `${sz.toFixed(2)}px ${ff}`; spacing(c, sz * track / hs); };
+    set();
+    const width = () => (c.measureText(t).width - sz * track / hs) * hs;
+    if (max && width() > max){ hs = Math.max(hs * max / width(), 1); set(); }
+    while (max && width() > max && sz > 6){ sz -= 0.5; set(); }
+    c.save(); c.translate(x, y); c.transform(hs, 0, -k, 1, 0, 0); c.textAlign = "center"; c.fillText(t, sz * track / hs / 2, 0); c.restore();
+  }
+  async function drawPsd(c, W, H){
+    const img = tpl === "custom" ? customImg : await loadImg(TPLS[tpl].src);
+    const ranks = tpl === "custom" ? $("bgRanks").checked : TPLS[tpl].ranks;
+    if (img){ const k = Math.max(W / img.naturalWidth, H / img.naturalHeight), iw = img.naturalWidth * k, ih = img.naturalHeight * k; c.drawImage(img, (W - iw) / 2, (H - ih) / 2, iw, ih); }
+    else { c.fillStyle = "#140c20"; c.fillRect(0, 0, W, H); }
+    c.textAlign = "center"; c.textBaseline = "alphabetic"; c.fillStyle = "#fff";
+    txt(c, titleTxt().toUpperCase(), W / 2, G.title, "dr", 82, 0.04, 1.3, 0.12, 820);
+    txt(c, "NAME TEAM", G.name, G.head, "dr", 13.4, 0.14, 2, 0.12);
+    const list = gridRows().slice(0, 16);
+    const logos = await Promise.all(list.map(r => { const l = logoFor(r); return l.key ? loadImg(logoSrc(l.key)) : null; }));
+    list.forEach((r, i) => {
+      const dy = i * G.rowStep;
+      if (!ranks) txt(c, pad2(r.rank), G.rank, G.base + dy, "im", 15.8, 0.14, 1.55, 0.22);
+      const lg = logos[i];
+      if (lg){
+        const k = Math.min(G.logoW / lg.naturalWidth, G.logoH / lg.naturalHeight), w = lg.naturalWidth * k, h = lg.naturalHeight * k;
+        c.drawImage(lg, G.logo - w / 2, G.rowTop + 25 + dy - h / 2, w, h);
+      } else txt(c, String(r.tag || "").toUpperCase(), G.logo, G.base + 1 + dy, "dr", 18, 0.06, 1.3, 0.12, 64);
+      txt(c, String(r.team || "").toUpperCase(), G.name, G.base + dy, "dr", 14.8, 0.14, 2.4, 0.12, G.nameW);
+      for (const [k, x] of Object.entries(G.cols)) txt(c, pad2(r[k] ?? 0), x, G.numBase + dy, "im", 21, 0.14, 1.55, 0.25);
+    });
+    if (!list.length) txt(c, poster === "match" ? "CHOISISSEZ UN MATCH PUBLIÉ" : "AUCUN MATCH PUBLIÉ", W / 2, 700, "dr", 30, 0.06, 1.3, 0.12, 800);
+    txt(c, footTxt(), W / 2, G.foot, "dr", 31, 0.06, 1.34, 0, 760);
+    spacing(c, 0); c.textAlign = "left";
+    renderLogoList(list);
+    return gridRows().length;
+  }
+  function renderLogoList(list){
+    const open = usesTpl() && tpl !== "site";
+    $("logoBox").style.display = open ? "" : "none";
+    if (!open) return;
+    const st = list.map(r => logoFor(r));
+    $("logoSum").textContent = `(${st.filter(x => x.key).length} sur ${list.length})`;
+    const label = { saved: "enregistré", edit: "modifié, pas encore enregistré", auto: "trouvé par le nom", "": "aucun logo : le tag est affiché" };
+    $("logoList").innerHTML = list.map((r, i) => `<div class="logo-row">${st[i].key ? `<img src="${esc(logoSrc(st[i].key))}" alt="">` : `<span class="nologo"></span>`}<div><b>${esc(r.team)}</b><small>${label[st[i].how]}</small></div><input list="logoKeys" data-n="${esc(norm(r.team))}" data-team="${esc(r.team)}" value="${esc(st[i].key)}" aria-label="Logo de ${esc(r.team)}" autocomplete="off"></div>`).join("");
+    $("logoList").querySelectorAll("input").forEach(inp => inp.onchange = () => {
+      const v = inp.value.trim();
+      if (v && !LOGOS[v]){ inp.setCustomValidity("Logo inconnu"); inp.reportValidity(); return; }
+      inp.setCustomValidity(""); logoEdits[inp.dataset.n] = v; logoEdits["@" + inp.dataset.n] = inp.dataset.team;
+      $("logoSave").disabled = !isStaff; draw();
+    });
+  }
   function evName(){ const e = events.find(x => x.id === $("ev").value); return e ? e.name : ""; }
   function stName(){ return ($("st").selectedOptions[0] || {}).textContent || ""; }
   function grName(){ return $("gr").value ? ($("gr").selectedOptions[0] || {}).textContent : ""; }
@@ -177,7 +358,15 @@
     const label = [evName(), stName(), grName()].filter(Boolean).join("  ·  ");
     const played = new Set(matches.filter(m => !$("gr").value || m.group_id === $("gr").value).map(m => m.id)).size;
 
-    if (poster === "standings"){
+    let total = 0;
+    if (poster === "match"){
+      const mid = $("ma").value;
+      matchRes = [];
+      if (mid){ const { data } = await sb.rpc("pmmc_public_match", { p_match: mid }); matchRes = (data || []).slice().sort((a, b) => a.placement - b.placement); }
+    }
+    if (usesTpl() && tpl !== "site"){
+      total = await drawPsd(c, W, H);
+    } else if (poster === "standings"){
       background(c, W, H); header(c, W, "CLASSEMENT GÉNÉRAL", label + (played ? `  ·  APRÈS ${played} MATCH${played > 1 ? "S" : ""}` : ""));
       const list = rows().slice(0, 20), rowH = Math.min(60, Math.floor((H - 64 - 320) / Math.max(list.length, 1)));
       if (!list.length) empty(c, W, H, "Aucun match publié pour le moment");
@@ -193,8 +382,7 @@
       footer(c, W, H);
     } else if (poster === "match"){
       const mid = $("ma").value, m = matches.find(x => x.id === mid);
-      let res = [];
-      if (mid){ const { data } = await sb.rpc("pmmc_public_match", { p_match: mid }); res = (data || []).slice().sort((a, b) => a.placement - b.placement).slice(0, 20); }
+      const res = matchRes.slice(0, 20);
       background(c, W, H);
       header(c, W, m ? `MATCH ${m.match_number} · RÉSULTATS` : "RÉSULTAT DU MATCH", [evName(), m ? m.group_name : "", m && m.map_name ? m.map_name.toUpperCase() : ""].filter(Boolean).join("  ·  "));
       const rowH = Math.min(60, Math.floor((H - 64 - 320) / Math.max(res.length, 1)));
@@ -254,7 +442,8 @@
     pngURL = cv.toDataURL("image/png");
     $("pImg").src = pngURL; $("liveImg").src = pngURL;
     const p = POSTERS.find(x => x.id === poster);
-    $("pInfo").textContent = `${p.t} · ${W * scale} x ${H * scale} px`;
+    $("pInfo").textContent = `${p.t} · ${W * scale} x ${H * scale} px` + (total > 16 ? ` · le modèle PSD montre les 16 premières équipes sur ${total}` : "") + (usesTpl() && tpl === "custom" && !customImg ? " · choisissez une image de fond" : "");
+    renderPsNames();
     updateLiveUrl();
   }
 
@@ -298,6 +487,15 @@
     $("ptypes").innerHTML = POSTERS.map(p => `<button type="button" class="${p.id === poster ? "on" : ""}" data-p="${p.id}"><b>${esc(p.t)}</b><small>${esc(p.d)}</small></button>`).join("");
     $("ptypes").querySelectorAll("button").forEach(b => b.onclick = () => { poster = b.dataset.p; renderTypes(); draw(); });
     $("maBox").style.display = poster === "match" ? "" : "none";
+    $("tplBox").style.display = usesTpl() ? "" : "none";
+    syncTpl();
+  }
+  function syncTpl(){
+    $("tpl").value = tpl;
+    $("tplOpts").style.display = tpl === "site" ? "none" : "";
+    $("customBox").style.display = tpl === "custom" ? "" : "none";
+    $("tTitle").placeholder = defTitle() || "";
+    $("tFoot").placeholder = defFoot();
   }
   function updateLiveUrl(){
     const u = new URL(location.href.split("?")[0]);
@@ -306,7 +504,10 @@
     if ($("st").value) u.searchParams.set("stage", $("st").value);
     if ($("gr").value) u.searchParams.set("group", $("gr").value);
     if (poster === "match" && $("ma").value) u.searchParams.set("match", $("ma").value);
-    $("liveUrl").value = u.toString(); $("openLive").href = u.toString();
+    if (usesTpl() && TPLS[tpl]){ u.searchParams.set("tpl", tpl); if ($("tTitle").value.trim()) u.searchParams.set("title", $("tTitle").value.trim()); if ($("tFoot").value.trim()) u.searchParams.set("foot", $("tFoot").value.trim()); }
+    const local = usesTpl() && tpl === "custom";
+    $("liveUrl").value = local ? "Le lien de diffusion ne peut pas utiliser une image de votre appareil : choisissez le modèle PSD violet." : u.toString();
+    $("openLive").href = u.toString(); $("openLive").style.display = local ? "none" : ""; $("copyLive").disabled = local;
   }
   $("ev").onchange = () => { fillStages(); loadStage(""); };
   $("st").onchange = () => loadStage("");
@@ -322,6 +523,151 @@
   };
   $("copyLive").onclick = async () => { try { await navigator.clipboard.writeText($("liveUrl").value); $("copyLive").textContent = "Copié !"; setTimeout(() => $("copyLive").textContent = "Copier le lien", 1500); } catch (e) { $("liveUrl").select(); } };
 
+  $("tpl").onchange = () => { tpl = $("tpl").value; syncTpl(); draw(); };
+  $("bgFile").onchange = () => {
+    const f = $("bgFile").files[0]; if (!f) return;
+    const i = new Image(); i.onload = () => { customImg = i; draw(); }; i.onerror = () => alert("Image illisible. Utilisez un PNG, JPG ou WEBP."); i.src = URL.createObjectURL(f);
+  };
+  $("bgRanks").onchange = draw;
+  let typing; ["tTitle", "tFoot"].forEach(id => $(id).oninput = () => { clearTimeout(typing); typing = setTimeout(draw, 300); });
+
+  // ---------------- staff: save logo links (uses the staff desk session if this browser is signed in)
+  async function initStaff(){
+    try {
+      staffSb = window.supabase.createClient(C0.SUPABASE_URL, C0.SUPABASE_PUBLISHABLE_KEY, { auth: { storageKey: "pmmc-staff-auth", autoRefreshToken: false, detectSessionInUrl: false } });
+      const { data } = await staffSb.auth.getSession();
+      if (data && data.session){ const w = await staffSb.rpc("staff_whoami"); isStaff = !w.error && !!w.data; }
+    } catch (e) { isStaff = false; }
+    $("logoAuth").innerHTML = isStaff ? "Les liens enregistrés servent pour toutes les affiches et tous les événements." : 'Pour enregistrer, connectez-vous d\'abord sur la page <a href="staff.html">Staff</a> dans ce navigateur. Sinon, vos choix servent seulement pour cette affiche.';
+  }
+  $("logoSave").onclick = async () => {
+    if (!isStaff) return;
+    const names = Object.keys(logoEdits).filter(k => !k.startsWith("@"));
+    $("logoSave").disabled = true; $("logoMsg").textContent = "Enregistrement…";
+    let ok = 0, err = "";
+    for (const n of names){
+      const { error } = await staffSb.rpc("staff_set_team_logo", { p_team_name: logoEdits["@" + n], p_logo_key: logoEdits[n] || "" });
+      if (error) err = error.message; else ok++;
+    }
+    $("logoMsg").textContent = err ? `Erreur : ${err}` : `${ok} logo${ok > 1 ? "s" : ""} enregistré${ok > 1 ? "s" : ""}.`;
+    if (!err){ logoEdits = {}; await loadStage(); }
+    else $("logoSave").disabled = false;
+  };
+
+  // ---------------- Photoshop export (layer / variable names = keys below)
+  function psVars(){
+    const v = [["title", titleTxt()], ["footer", footTxt()], ["event", evName()], ["stage", stName()], ["group", grName()]];
+    if (poster === "fraggers" || poster === "mvp"){
+      if (poster === "mvp"){
+        const p = fraggers[0] || {};
+        v.push(["mvp_ign", p.ign || ""], ["mvp_tag", p.team_tag || ""], ["mvp_team", p.team_name || ""], ["mvp_kills", p.kills ?? ""], ["mvp_matches", p.matches_played ?? ""], ["mvp_avg", p.kills != null ? (p.kills / Math.max(1, p.matches_played)).toFixed(1) : ""]);
+      }
+      for (let i = 0; i < 10; i++){
+        const f = fraggers[i], n = "f" + pad2(i + 1);
+        v.push([n + "_rank", f ? pad2(i + 1) : ""], [n + "_ign", f ? f.ign : ""], [n + "_tag", f ? f.team_tag : ""], [n + "_team", f ? f.team_name : ""], [n + "_kills", f ? f.kills : ""], [n + "_matches", f ? f.matches_played : ""]);
+      }
+      return v;
+    }
+    const list = gridRows();
+    v.push(["played", String(new Set(matches.filter(m => !$("gr").value || m.group_id === $("gr").value).map(m => m.id)).size)]);
+    for (let i = 0; i < 16; i++){
+      const r = list[i], n = "r" + pad2(i + 1);
+      const lk = r ? logoFor(r).key : "";
+      v.push([n + "_rank", r ? pad2(r.rank) : ""], [n + "_logo", lk ? (LOGOS[lk] || lk + ".png") : ""], [n + "_tag", r ? r.tag : ""], [n + "_team", r ? r.team : ""], [n + "_wwcd", r ? pad2(r.wwcd) : ""], [n + "_pp", r ? pad2(r.pp) : ""], [n + "_kp", r ? pad2(r.kp) : ""], [n + "_tt", r ? pad2(r.tt) : ""]);
+    }
+    return v;
+  }
+  function renderPsNames(){
+    const keys = psVars().map(x => x[0]);
+    const short = keys.filter(k => !/^[rf](0[2-9]|1\d)_/.test(k));
+    $("psNames").textContent = short.join(", ") + (keys.length > short.length ? ", … puis la même chose pour chaque ligne (" + (poster === "fraggers" || poster === "mvp" ? "f02 à f10" : "r02 à r16") + ")" : "");
+  }
+  const slug = () => (evName() || "event").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  function save(name, text, type){
+    const u = URL.createObjectURL(new Blob([text], { type })), a = document.createElement("a");
+    a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+  }
+  function psCsv(vars){
+    const cell = x => '"' + String(x ?? "").replace(/"/g, '""') + '"';
+    // image variables (r01_logo...): path relative to the CSV, which goes next to the "logos" folder
+    const val = x => /_logo$/.test(x[0]) && x[1] ? "logos/" + x[1] : x[1];
+    return vars.map(x => x[0]).join(",") + "\r\n" + vars.map(x => cell(val(x))).join(",") + "\r\n";
+  }
+  function psJsx(vars, base){
+    const data = {}; vars.forEach(([k, val]) => data[k] = String(val ?? ""));
+    const js = JSON.stringify(data, null, 1).replace(/\u2028|\u2029/g, " ");
+    return "\uFEFF// PMMC Studio : remplit les calques texte du PSD ouvert avec les résultats publiés.\n"
+      + "// Généré le " + new Date().toLocaleString("fr-FR") + " · " + [evName(), stName(), grName()].filter(Boolean).join(" · ") + "\n"
+      + "// Photoshop : Fichier > Scripts > Parcourir. Les calques texte doivent porter les noms ci-dessous (title, footer, r01_team...).\n"
+      + "#target photoshop\n(function(){\nvar DATA = " + js + ";\nvar BASE = " + JSON.stringify(base) + ";\n"
+      + `if (!app.documents.length){ alert("Ouvrez d'abord votre PSD PMMC, puis relancez ce script."); return; }
+var doc = app.activeDocument, done = 0, found = {}, k, logoLayers = [], logoDone = 0, logoMissing = [];
+function trim(s){ return s.replace(/^\\s+|\\s+$/g, ""); }
+function walk(p){
+  var i, l, key;
+  for (i = 0; i < p.artLayers.length; i++){
+    l = p.artLayers[i];
+    key = trim(l.name).toLowerCase();
+    if (!DATA.hasOwnProperty(key)) continue;
+    if (/_logo$/.test(key)){
+      if (l.kind == LayerKind.SMARTOBJECT){ if (DATA[key] === "") l.visible = false; else { l.visible = true; logoLayers.push([l, DATA[key]]); } found[key] = true; }
+      continue;
+    }
+    if (l.kind != LayerKind.TEXT) continue;
+    if (DATA[key] === ""){ l.visible = false; } else { l.visible = true; l.textItem.contents = DATA[key]; }
+    found[key] = true; done++;
+  }
+  for (i = 0; i < p.layerSets.length; i++) walk(p.layerSets[i]);
+}
+walk(doc);
+if (logoLayers.length){
+  var here; try { here = doc.path; } catch (e) { here = null; }
+  var dir = here ? new Folder(here + "/logos") : null;
+  if (!dir || !dir.exists) dir = Folder.selectDialog("Choisissez le dossier des logos PMMC (PMMC_v2\\\\assets\\\\logos)");
+  if (dir){
+    var ru = app.preferences.rulerUnits; app.preferences.rulerUnits = Units.PIXELS;
+    for (var j = 0; j < logoLayers.length; j++){
+      var lay = logoLayers[j][0], f = new File(dir + "/" + logoLayers[j][1]);
+      if (!f.exists){ logoMissing.push(logoLayers[j][1]); continue; }
+      var b0 = lay.bounds, w0 = b0[2].value - b0[0].value, h0 = b0[3].value - b0[1].value;
+      doc.activeLayer = lay;
+      var d = new ActionDescriptor(); d.putPath(charIDToTypeID("null"), f);
+      executeAction(stringIDToTypeID("placedLayerReplaceContents"), d, DialogModes.NO);
+      lay = doc.activeLayer;
+      var b1 = lay.bounds, w1 = b1[2].value - b1[0].value, h1 = b1[3].value - b1[1].value;
+      if (w1 > 0 && h1 > 0){
+        var sc = Math.min(w0 / w1, h0 / h1) * 100; lay.resize(sc, sc, AnchorPosition.MIDDLECENTER);
+        b1 = lay.bounds;
+        lay.translate((b0[0].value + b0[2].value) / 2 - (b1[0].value + b1[2].value) / 2, (b0[1].value + b0[3].value) / 2 - (b1[1].value + b1[3].value) / 2);
+      }
+      logoDone++;
+    }
+    app.preferences.rulerUnits = ru;
+  }
+}
+if (!done && !logoDone){ alert("Aucun calque trouvé. Renommez vos calques texte : title, footer, r01_team, r01_tt, etc."); return; }
+var missing = [];
+for (k in DATA) if (DATA.hasOwnProperty(k) && !found[k]) missing.push(k);
+var msg = done + " calques texte remplis, " + logoDone + " logos remplacés.";
+if (logoMissing.length) msg += "\\nLogos introuvables dans le dossier : " + logoMissing.slice(0, 6).join(", ");
+if (missing.length) msg += "\\nCalques absents du PSD (" + missing.length + ") : " + missing.slice(0, 10).join(", ") + (missing.length > 10 ? "..." : "");
+if (!confirm(msg + "\\n\\nEnregistrer un PNG et une copie PSD ?")) return;
+var folder; try { folder = doc.path; } catch (e) { folder = Folder.desktop; }
+var png = new PNGSaveOptions(); png.interlaced = false;
+doc.saveAs(new File(folder + "/" + BASE + ".png"), png, true, Extension.LOWERCASE);
+var psd = new PhotoshopSaveOptions(); psd.layers = true; psd.embedColorProfile = true;
+doc.saveAs(new File(folder + "/" + BASE + ".psd"), psd, true, Extension.LOWERCASE);
+alert("Enregistré dans :\\n" + folder.fsName + "\\n" + BASE + ".png\\n" + BASE + ".psd");
+})();
+`;
+  }
+  $("psExport").onclick = async () => {
+    if (poster === "match") await draw();
+    const vars = psVars(), base = `pmmc-${poster}-${slug()}-${new Date().toISOString().slice(0, 10)}`;
+    save(base + ".jsx", psJsx(vars, base), "application/javascript;charset=utf-8");
+    setTimeout(() => save(base + ".csv", psCsv(vars), "text/csv;charset=utf-8"), 500);
+  };
+
   // ---------------- start
   (async () => {
     if (LIVE){
@@ -330,10 +676,16 @@
       if (poster !== "overlay") document.body.classList.add("solid");
       if (q.get("size") === "2") $("sz").value = "2";
     }
+    if (q.get("title")) $("tTitle").value = q.get("title");
+    if (q.get("foot")) $("tFoot").value = q.get("foot");
     renderTypes();
+    await Promise.all([loadFonts(), loadLogos()]);
+    if (!LIVE) initStaff();
     await loadEvents();
     await loadStage(q.get("group") || "");
     if (LIVE) setInterval(() => loadStage(), 30000);
+    syncTpl();
+    if (q.get("ps") === "1"){ const b = $("photoshop"); b.scrollIntoView({ block: "center" }); b.classList.add("flash"); setTimeout(() => b.classList.remove("flash"), 2500); }
   })();
 })();
 </script>

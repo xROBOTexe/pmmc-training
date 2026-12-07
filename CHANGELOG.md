@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-07: Studio PSD templates + Photoshop export
+- `studio.html`: new "Modèle" choice for Classement général and Résultat d'un match: Design PMMC (vert), PSD violet 16 équipes (`assets/templates/psd-overall-ranking-violet.webp`, clean base of the OVERALL RANKING PSD, 1080 x 1350), or Mon fond (local image, never uploaded). Editable title and bottom banner. Live link keeps `tpl`, `title`, `foot`.
+- `studio.html`: "Exporter pour Photoshop (CSV / JSX)" downloads a Photoshop Variables CSV and a .jsx script that fills text layers named `title`, `footer`, `r01_team` ... `r16_tt` (or `f01_ign` ... for fraggers, `mvp_*` for MVP) and saves a PNG + PSD copy.
+- `results.html`: "Créer l'affiche" opens the Studio (PSD violet) on the same event/stage/group; new "Photoshop (CSV / JSX)" button. The old in-page poster drawing is removed.
+- PSD fonts and logos: the PSD template now draws text like the PSD (Druk Bold Italic for names/title/footer, Impact for numbers, same tracking, horizontal stretch and slant). Druk Trial and Impact are used only if installed on the staff computer (local(), never served: licences forbid it); otherwise Anton (OFL, `assets/fonts/anton-latin.woff` + `OFL-Anton.txt`) replaces them and the Studio says so.
+- Team logos: 325-logo library `assets/logos/<key>.webp` (160 px, from PMMC_v2/assets/logos, `index.json` keeps original PNG names). Auto-match by team name or tag; staff can correct in Studio > Logos des équipes and save (uses the staff desk session). JSX replaces smart-object layers `r01_logo`… from the PNG library; CSV gives `logos/<file>.png`.
+- `sql/13-team-logos.sql` (+ `tests-team-logos.sql`, `check-security.sql` flag `file_13_applied`): `pmmc.team_logos` (RLS, no policies), `staff_set_team_logo(name, key)`, `pmmc_public_standings` and `pmmc_public_match` return `logo_key`. Anon still only gets the 7 `pmmc_public_*` functions.
+
 ## Phase 4 (Polish)
 - `results.html`: bouton de partage par etape (`Copier le lien`), `Copier pour Discord` pour Top 10 Fraggers et Qualifies, rafraichissement auto toutes les 60 s, export PNG affiche `1080x1350` via `<canvas>`.
 - `staff.html`: tableau de bord en direct (equipes en attente, evenements ouverts, matchs brouillons) et journal d'audit filtrable (admin uniquement).

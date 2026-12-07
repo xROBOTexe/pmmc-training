@@ -38,6 +38,7 @@
       <div class="bar">
         <button type="button" class="btn" id="shareLink" data-t="share"></button>
         <button type="button" class="btn" id="copyDiscord" data-t="copyDiscord"></button>
+        <button type="button" class="btn" id="psPoster" data-t="psExport"></button>
         <button type="button" class="pri" id="dlPoster" data-t="poster"></button>
       </div>
     </div>
@@ -84,11 +85,11 @@
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const T = {
     fr:{ev:"Événement",st:"Étape",gr:"Groupe",all:"Tous les groupes",standings:"Classement général",
-      share:"Copier le lien",poster:"Télécharger l'affiche",
+      share:"Copier le lien",poster:"Créer l'affiche",psExport:"Photoshop (CSV / JSX)",
       copyDiscord:"Copier pour Discord",copied:"Copié !",team:"Équipe",matches:"Matchs",placePts:"Pts Place",
       matchTitle:"Résultats par match",fraggers:"Top 10 Fraggers",qualified:"Équipes qualifiées",fromStage:"Étape",none:"Aucune donnée publiée."},
     en:{ev:"Event",st:"Stage",gr:"Group",all:"All groups",standings:"Overall Standings",
-      share:"Copy link",poster:"Download poster",
+      share:"Copy link",poster:"Make poster",psExport:"Photoshop (CSV / JSX)",
       copyDiscord:"Copy for Discord",copied:"Copied!",team:"Team",matches:"Matches",placePts:"Place Pts",
       matchTitle:"Match Results",fraggers:"Top 10 Fraggers",qualified:"Qualified Teams",fromStage:"Stage",none:"No published data yet."}
   };
@@ -255,61 +256,16 @@
     flashCopy($("copyQualified"), "copyDiscord");
   };
 
-  $("dlPoster").onclick = () => {
-    const list = filteredStandings().slice(0, 16);
-    if (!list.length) return;
-    const cv = document.createElement("canvas");
-    cv.width = 1080; cv.height = 1350;
-    const cx = cv.getContext("2d");
-    const g = cx.createLinearGradient(0, 0, 1080, 1350);
-    g.addColorStop(0, "#0b0e16"); g.addColorStop(1, "#07090d");
-    cx.fillStyle = g; cx.fillRect(0, 0, 1080, 1350);
-    cx.fillStyle = "rgba(245,179,1,0.12)"; cx.fillRect(0, 0, 1080, 180);
-    cx.fillStyle = "#f5b301"; cx.fillRect(0, 176, 1080, 4);
-
-    const evName = ($("ev").selectedOptions[0] || {}).textContent || "PMMC";
-    const stName = ($("st").selectedOptions[0] || {}).textContent || "";
-    cx.fillStyle = "#f4f6fa"; cx.font = "800 44px system-ui, sans-serif";
-    cx.fillText("PMMC STANDINGS", 56, 86);
-    cx.fillStyle = "#f5b301"; cx.font = "700 24px system-ui, sans-serif";
-    cx.fillText((evName + (stName ? " · " + stName : "")).toUpperCase(), 56, 132);
-
-    cx.fillStyle = "#9ca7bd"; cx.font = "700 18px system-ui, sans-serif";
-    cx.fillText("#", 64, 230); cx.fillText("TEAM", 130, 230);
-    cx.fillText("WWCD", 650, 230); cx.fillText("PLC", 760, 230); cx.fillText("KIL", 860, 230); cx.fillText("PTS", 965, 230);
-
-    list.forEach((r, i) => {
-      const y = 260 + i * 56;
-      cx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.035)" : "rgba(255,255,255,0.015)";
-      cx.fillRect(48, y - 34, 984, 48);
-      cx.fillStyle = i === 0 ? "#ffd24c" : i === 1 ? "#d5dce8" : i === 2 ? "#e29b63" : "#9ca7bd";
-      cx.font = "800 22px system-ui, sans-serif";
-      cx.fillText(String(i + 1), 64, y);
-      cx.fillStyle = "#f4f6fa"; cx.font = "700 22px system-ui, sans-serif";
-      cx.fillText(`[${r.team_tag}] ${r.team_name.slice(0, 22)}`, 130, y);
-      cx.fillStyle = "#d0d7e6"; cx.font = "600 22px system-ui, sans-serif";
-      cx.fillText(String(r.wwcd), 665, y);
-      cx.fillText(String(r.placement_pts), 765, y);
-      cx.fillText(String(r.kills), 865, y);
-      cx.fillStyle = "#f5b301"; cx.font = "800 24px system-ui, sans-serif";
-      cx.fillText(String(r.total_pts), 965, y);
-    });
-
-    if (fraggersRows.length) {
-      const mvp = fraggersRows[0];
-      cx.fillStyle = "rgba(245,179,1,0.14)"; cx.fillRect(48, 1185, 984, 105);
-      cx.strokeStyle = "rgba(245,179,1,0.45)"; cx.lineWidth = 2; cx.strokeRect(48, 1185, 984, 105);
-      cx.fillStyle = "#f5b301"; cx.font = "800 20px system-ui, sans-serif";
-      cx.fillText("MVP / TOP FRAGGER", 76, 1225);
-      cx.fillStyle = "#f4f6fa"; cx.font = "800 32px system-ui, sans-serif";
-      cx.fillText(`${mvp.ign} [${mvp.team_tag}]  -  ${mvp.kills} KILLS`, 76, 1268);
-    }
-
-    const a = document.createElement("a");
-    a.href = cv.toDataURL("image/png");
-    a.download = "pmmc-standings.png";
-    a.click();
-  };
+  function studioUrl(extra){
+    const p = new URLSearchParams({ poster: "standings", tpl: "psd-violet" });
+    if ($("ev").value) p.set("event", $("ev").value);
+    if ($("st").value) p.set("stage", $("st").value);
+    if ($("gr").value) p.set("group", $("gr").value);
+    Object.entries(extra || {}).forEach(([k, v]) => p.set(k, v));
+    return "studio.html?" + p.toString();
+  }
+  $("dlPoster").onclick = () => { location.href = studioUrl(); };
+  $("psPoster").onclick = () => { location.href = studioUrl({ ps: "1" }) + "#photoshop"; };
 
   setInterval(() => { if ($("st").value) onStage(); }, 60000);
 
