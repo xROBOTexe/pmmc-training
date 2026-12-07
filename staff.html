@@ -18,7 +18,7 @@
     <a class="hub-logo" href="index.html#home" aria-label="PMMC accueil"><img src="assets/img/pmmc-logo.png" alt="" width="34" height="40"><b>PMMC</b><span>PUBG MOBILE MOROCCO</span></a>
     <nav class="hub-nav" id="hubTopNav" aria-label="Navigation principale"></nav>
     <div class="hub-tools">
-      <a class="lnk" href="studio.html">Studio affiches</a>
+      <a class="lnk" id="staffStudioLink" href="studio.html">Studio affiches</a>
       <span class="mut" id="who"></span>
       <button id="logout" class="hide">Déconnexion</button>
       <button type="button" id="hubLangBtn" aria-label="Language">EN</button>
@@ -238,7 +238,7 @@
             </table>
           </div>
         </details>
-        <details class="tool-box" id="lobbyBox" open>
+        <details class="tool-box" id="lobbyBox">
           <summary><b>Lobby (liste des slots)</b> <span class="mut">Trainings : sans étapes ni groupes</span></summary>
           <p class="mut">Crée la liste des slots à partir des équipes approuvées (équipes check-in en premier). Relancez après avoir approuvé ou retiré des équipes : les slots déjà donnés ne changent pas. Modifiez un numéro pour coller à la room (échange automatique).</p>
           <div class="bar">
@@ -340,7 +340,7 @@
 <nav class="hub-tabbar" id="hubTabbar" aria-label="Navigation"></nav>
 
 <script src="config.js"></script>
-<script src="nav.js?v=1"></script>
+<script src="nav.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 (function(){
@@ -791,19 +791,34 @@
     recalcMatchUI();
   }
 
+  function syncStaffStudioLink(){
+    const a = $("staffStudioLink");
+    if (!a) return;
+    const p = new URLSearchParams();
+    if ($("resEv").value) p.set("event", $("resEv").value);
+    if ($("resSt").value) p.set("stage", $("resSt").value);
+    a.href = p.toString() ? "studio.html?" + p.toString() : "studio.html";
+  }
+  function setResHint(msg){
+    $("resBody").innerHTML = `<tr><td colspan="6" class="mut">${esc(msg)}</td></tr>`;
+  }
+
   async function loadResStages(){
     const ev = $("resEv").value;
-    if (!ev){ $("resSt").innerHTML=""; $("resGr").innerHTML=""; $("resMa").innerHTML=""; $("resBody").innerHTML=""; return; }
+    syncStaffStudioLink();
+    if (!ev){ $("resSt").innerHTML=""; $("resGr").innerHTML=""; $("resMa").innerHTML=""; setResHint("Choisissez un événement ci-dessus ou importez une slot-list."); return; }
     const { data, error } = await sb.rpc("staff_list_stages", { p_event: ev });
     if (error) return show("err", errText(error));
     const keep = $("resSt").value;
     $("resSt").innerHTML = (data || []).map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
     if (keep && (data || []).some(s => s.id === keep)) $("resSt").value = keep;
+    syncStaffStudioLink();
     await loadResGroups();
   }
   async function loadResGroups(){
     const st = $("resSt").value;
-    if (!st){ $("resGr").innerHTML=""; $("resMa").innerHTML=""; $("resBody").innerHTML=""; return; }
+    syncStaffStudioLink();
+    if (!st){ $("resGr").innerHTML=""; $("resMa").innerHTML=""; setResHint("Aucune équipe dans le lobby. Importez une slot-list ou ouvrez « Lobby (liste des slots) » puis cliquez « Préparer / mettre à jour le lobby »."); return; }
     const { data, error } = await sb.rpc("staff_list_groups", { p_stage: st });
     if (error) return show("err", errText(error));
     const seen = new Map();
@@ -815,7 +830,8 @@
   }
   async function loadResMatches(){
     const st = $("resSt").value, gr = $("resGr").value;
-    if (!st || !gr){ $("resMa").innerHTML=""; $("resBody").innerHTML=""; $("resStatus").textContent="Aucun groupe."; return; }
+    syncStaffStudioLink();
+    if (!st || !gr){ $("resMa").innerHTML=""; setResHint("Aucune équipe dans le lobby. Importez une slot-list ou ouvrez « Lobby (liste des slots) » puis cliquez « Préparer / mettre à jour le lobby »."); $("resStatus").textContent="Aucun groupe."; return; }
     const { data, error } = await sb.rpc("staff_list_matches", { p_stage: st, p_group: gr });
     if (error) return show("err", errText(error));
     const list = data || [];
@@ -855,7 +871,7 @@
     if ($("resGr").value !== data.group_id){ $("resGr").value = data.group_id; await loadResMatches(); }
     if (!quiet) show("ok", `Lobby prêt : ${(data.teams || []).length} équipe(s).`);
   }
-  $("lobBtn").onclick = () => prepareLobby(false);
+  $("lobBtn").onclick = () => { $("lobbyBox").open = true; prepareLobby(false); };
   $("lobCopy").onclick = async () => {
     if (!lastLobby || lastLobby.teams === undefined) await prepareLobby(true);
     if (!lastLobby) return;
@@ -1102,7 +1118,7 @@
 
   async function loadMatchEditor(){
     const mid = $("resMa").value;
-    if (!mid){ curMatchData = null; $("resBody").innerHTML = ""; $("resStatus").textContent = "Créez ou sélectionnez un match."; return; }
+    if (!mid){ curMatchData = null; setResHint("Créez un match ci-dessus (Match # -> Créer match) pour saisir Place et Kills de chaque équipe."); $("resStatus").textContent = "Créez ou sélectionnez un match."; return; }
     const { data, error } = await sb.rpc("results_get", { p_match: mid });
     if (error) return show("err", errText(error));
     curMatchData = data;
@@ -1124,7 +1140,7 @@
     curEventType = data.match.event_type || "";
     const maxPl = curEventType === "training" ? 25 : n;
     const pOpts = `<option value="">${curEventType === "training" ? "absent" : "—"}</option>` + Array.from({length: maxPl}, (_, i) => `<option value="${i+1}">#${i+1}</option>`).join("");
-    $("resBody").innerHTML = teams.map(t => `
+    $("resBody").innerHTML = teams.length ? teams.map(t => `
       <tr data-reg="${esc(t.registration_id)}" data-tag="${esc(t.team_tag)}" data-name="${esc(t.team_name)}" data-slot="${t.slot ?? ""}">
         <td class="mut">${t.slot ?? "—"}</td>
         <td><strong>[${esc(t.team_tag)}]</strong> ${esc(t.team_name)}</td>
@@ -1134,7 +1150,7 @@
           <input type="number" min="0" max="30" class="k-in" data-pid="${esc(p.player_id)}" value="${p.kills}" ${isPub ? "disabled" : ""}></div>`).join("")}</div></td>
         <td><input type="number" min="0" max="99" class="tk-in" value="${t.team_kills ?? ""}" style="width:70px" aria-label="Kills équipe" ${isPub ? "disabled" : ""}></td>
         <td class="t-pts">0</td>
-      </tr>`).join("");
+      </tr>`).join("") : `<tr><td colspan="6" class="mut">Aucune équipe dans ce groupe. Ajoutez des équipes via Groupes ou Préparer le lobby.</td></tr>`;
     teams.forEach(t => {
       const sel = $("resBody").querySelector(`tr[data-reg="${t.registration_id}"] .pl-sel`);
       if (sel && t.placement) sel.value = String(t.placement);

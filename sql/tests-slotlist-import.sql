@@ -95,9 +95,30 @@ begin
   assert (select total_pts from public.pmmc_public_standings(v_st) where team_name = 'JAW BREAKERS') = 10, 'standings 6 + 4';
   assert (select (x ->> 'kills')::int from jsonb_array_elements(public.pmmc_public_match(v_m)) x where x ->> 'team_name' = 'ONE BAND LADIES') = 9, 'public match shows 9 kills';
 
-  -- 5. Guardrails: tournament rejected, duplicate slot rejected, empty array rejected
+  -- 4b. Sister teams sharing the same explicit clan tag (e.g. X7 on slots 10 & 14) both import cleanly
   set local role authenticated;
   perform set_config('request.jwt.claim.sub', v_admin::text, true);
+  declare
+    v_res_x7 jsonb;
+    v_tag1 text;
+    v_tag2 text;
+  begin
+    v_res_x7 := public.staff_import_slotlist(
+      v_ev,
+      null,
+      null,
+      jsonb_build_array(
+        jsonb_build_object('slot', 10, 'team_name', 'X7 SISTERS T NINA', 'team_tag', 'X7', 'explicit_tag', true),
+        jsonb_build_object('slot', 14, 'team_name', 'X7 TEAM MIRA', 'team_tag', 'X7', 'explicit_tag', true)
+      )
+    );
+    assert (v_res_x7 ->> 'imported')::int = 2, 'sister teams both imported';
+    select t ->> 'team_tag' into v_tag1 from jsonb_array_elements(v_res_x7 -> 'teams') t where t ->> 'team_name' = 'X7 SISTERS T NINA';
+    select t ->> 'team_tag' into v_tag2 from jsonb_array_elements(v_res_x7 -> 'teams') t where t ->> 'team_name' = 'X7 TEAM MIRA';
+    assert v_tag1 = 'X7' and v_tag2 = 'X714', 'distinct disambiguated tags X7 and X714';
+  end;
+
+  -- 5. Guardrails: tournament rejected, duplicate slot rejected, empty array rejected
   v_trn := public.staff_create_event('tournament', 'Slotlist Tournament Reject Test', 32);
   begin
     perform public.staff_import_slotlist(v_trn, null, null, '[{"slot":3,"team_name":"ALPHA","team_tag":"ALP"}]'::jsonb);

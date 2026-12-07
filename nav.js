@@ -14,7 +14,7 @@
       events: 'Événements',
       results: 'Résultats',
       captain: 'Espace capitaine',
-      captainTab: 'Espace capitaine',
+      captainTab: 'Capitaine',
       community: 'Communauté',
       rules: 'Règles',
       contact: 'Contact'
@@ -24,7 +24,7 @@
       events: 'Events',
       results: 'Results',
       captain: 'Captain portal',
-      captainTab: 'Captain portal',
+      captainTab: 'Captain',
       community: 'Community',
       rules: 'Rules',
       contact: 'Contact'

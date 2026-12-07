@@ -17,7 +17,7 @@
     <a class="hub-logo" href="index.html#home" aria-label="PMMC accueil"><img src="assets/img/pmmc-logo.png" alt="" width="34" height="40"><b>PMMC</b><span>PUBG MOBILE MOROCCO</span></a>
     <nav class="hub-nav" id="hubTopNav" aria-label="Navigation principale"></nav>
     <div class="hub-tools">
-      <a class="lnk" href="studio.html">Studio</a>
+      <a class="lnk" id="studioLink" href="studio.html">Studio</a>
       <button type="button" id="hubLangBtn" aria-label="Language">EN</button>
     </div>
   </div>
@@ -74,7 +74,7 @@
 
 <nav class="hub-tabbar" id="hubTabbar" aria-label="Navigation"></nav>
 <script src="config.js"></script>
-<script src="nav.js?v=1"></script>
+<script src="nav.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 (function(){
@@ -128,9 +128,20 @@
     await loadQualified();
   }
 
+  function syncStudioLink(){
+    const a = $("studioLink");
+    if (!a) return;
+    const p = new URLSearchParams();
+    if ($("ev").value) p.set("event", $("ev").value);
+    if ($("st").value) p.set("stage", $("st").value);
+    if ($("gr").value) p.set("group", $("gr").value);
+    a.href = p.toString() ? "studio.html?" + p.toString() : "studio.html";
+  }
+
   async function onStage(){
     const st = $("st").value;
-    if (!st){ standingsRows = []; $("gr").innerHTML = ""; $("ma").innerHTML = ""; drawStandings(); $("maBody").innerHTML = ""; return; }
+    syncStudioLink();
+    if (!st){ standingsRows = []; $("gr").innerHTML = ""; $("ma").innerHTML = ""; syncStudioLink(); drawStandings(); $("maBody").innerHTML = ""; return; }
     const [{ data: std }, { data: ms }] = await Promise.all([
       sb.rpc("pmmc_public_standings", { p_stage: st }),
       sb.rpc("pmmc_public_matches", { p_stage: st })
@@ -140,6 +151,7 @@
     standingsRows.forEach(r => grps.set(r.group_id, r.group_name));
     $("gr").innerHTML = `<option value="">${esc(T[L].all)}</option>` + [...grps.entries()].map(([id, n]) => `<option value="${esc(id)}">${esc(n)}</option>`).join("");
     $("ma").innerHTML = (ms || []).map(m => `<option value="${esc(m.id)}">${esc(m.group_name)} · M${m.match_number}${m.map_name ? " (" + esc(m.map_name) + ")" : ""}</option>`).join("");
+    syncStudioLink();
     drawStandings();
     await onMatch();
   }
@@ -199,7 +211,7 @@
   }
 
   $("shareLink").onclick = async () => {
-    const u = new URL(location.href);
+    const u = new URL(location.href.split("?")[0]);
     if ($("ev").value) u.searchParams.set("event", $("ev").value);
     if ($("st").value) u.searchParams.set("stage", $("st").value);
     await navigator.clipboard.writeText(u.toString());
@@ -303,7 +315,7 @@
 
   $("ev").onchange = () => onEvent(null);
   $("st").onchange = onStage;
-  $("gr").onchange = drawStandings;
+  $("gr").onchange = () => { syncStudioLink(); drawStandings(); };
   $("ma").onchange = onMatch;
   boot();
 })();

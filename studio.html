@@ -82,7 +82,7 @@
 <nav class="hub-tabbar" id="hubTabbar" aria-label="Navigation"></nav>
 
 <script src="config.js"></script>
-<script src="nav.js?v=1"></script>
+<script src="nav.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 (function(){
@@ -274,6 +274,7 @@
   }
   async function loadStage(presetGroup){
     const st = $("st").value, ev = $("ev").value;
+    const isInit = presetGroup !== undefined;
     if (!st){ standings = []; matches = []; fraggers = []; $("gr").innerHTML = ""; $("ma").innerHTML = ""; return draw(); }
     const [a, b, f] = await Promise.all([
       sb.rpc("pmmc_public_standings", { p_stage: st }),
@@ -286,7 +287,7 @@
     $("gr").innerHTML = `<option value="">Tous les groupes</option>` + [...grps.entries()].map(([id, n]) => `<option value="${esc(id)}">${esc(n)}</option>`).join("");
     if (keepG && grps.has(keepG)) $("gr").value = keepG;
     $("ma").innerHTML = matches.map(m => `<option value="${esc(m.id)}">${esc(m.group_name)} · M${m.match_number}${m.map_name ? " (" + esc(m.map_name) + ")" : ""}</option>`).join("");
-    if (q.get("match") && matches.some(m => m.id === q.get("match"))) $("ma").value = q.get("match");
+    if (isInit && q.get("match") && matches.some(m => m.id === q.get("match"))) $("ma").value = q.get("match");
     else if (keepM && matches.some(m => m.id === keepM)) $("ma").value = keepM;
     else if (matches.length) $("ma").value = matches[matches.length - 1].id;
     await draw();

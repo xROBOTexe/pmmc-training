@@ -54,4 +54,7 @@ select
           where n.nspname = 'public' and p.proname = 'staff_set_event_public')                 as file_10_applied,
   exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
           where n.nspname = 'public' and p.proname = 'staff_find_captains'
-            and p.prosrc not like '%QUERY_TOO_SHORT%')                                         as file_11_applied;
+            and p.prosrc not like '%QUERY_TOO_SHORT%')                                         as file_11_applied,
+  exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+          where n.nspname = 'public' and p.proname = 'staff_import_slotlist'
+            and p.prosrc like '%not (id = any(v_reg_ids))%')                                   as file_12_applied;
