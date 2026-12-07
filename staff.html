@@ -369,6 +369,7 @@
     TOO_MANY_KILLS: "Total des kills trop eleve pour ce lobby.",
     EMPTY_GROUP: "Ce groupe ne contient aucune equipe.",
     AI_LIMIT_REACHED: "Limite quotidienne de 60 lectures IA atteinte.",
+    AI_READ_FAILED: "Lecture IA impossible.",
     STAGE_CLOSED: "Etape cloturee : rouvrez-la (admin) avant de modifier les resultats.",
     DRAFT_MATCHES_LEFT: "Il reste des matchs non publies dans cette etape.",
     NO_PUBLISHED_MATCHES: "Aucun match publie dans cette etape.",
@@ -716,7 +717,10 @@
         body: JSON.stringify({ match_id: $("resMa").value, images })
       });
       const out = await resp.json();
-      if (!resp.ok) throw new Error(out.error || "AI_READ_FAILED");
+      if (!resp.ok) {
+        const base = ERR[out.error] || out.error || "AI_READ_FAILED";
+        throw new Error(out.detail ? `${base} (${out.detail})` : base);
+      }
       applyAiResults(out.rows || []);
       matchSource = "ai";
       $("aiVerifyWrap").classList.remove("hide");
@@ -724,7 +728,8 @@
       syncPubBtn();
       $("aiStatus").textContent = `Pre-rempli par IA (reste aujourd'hui : ${out.remaining_today ?? "?"}/60). Verifiez les cases orange/rouge.`;
     } catch (err) {
-      show("err", errText(err));
+      const m = String(err && err.message || err || "");
+      show("err", ERR[m] ? ERR[m] : (m.startsWith("Lecture IA") ? m : errText(err)));
       $("aiStatus").textContent = "";
     } finally {
       $("aiReadBtn").disabled = false;
@@ -740,16 +745,26 @@
       if (!tr) return;
       const sel = tr.querySelector(".pl-sel");
       if (r.placement) sel.value = String(r.placement);
-      const teamWarn = (r.unsure || []).some(u => u === "placement" || u === "team" || u === "team_tag_seen") || r.confidence < 0.8;
+      const teamWarn = (r.unsure || []).some(u => u === "placement" || u === "team" || u === "team_tag_seen" || u === "single_pass") || r.confidence < 0.8;
       sel.classList.add(teamWarn ? "ai-warn" : "ai-ok");
+      let matchedPlayers = 0;
       (r.players || []).forEach((p, idx) => {
         if (!p.matched_player_id) return;
         const inp = tr.querySelector(`input[data-pid="${p.matched_player_id}"]`);
         if (!inp) return;
+        matchedPlayers++;
         inp.value = String(p.kills ?? 0);
         const pWarn = (r.unsure || []).includes("kills_" + idx) || p.confidence < 0.8;
         inp.classList.add(pWarn ? "ai-warn" : "ai-ok");
       });
+      if (matchedPlayers === 0 && r.team_kills_shown != null) {
+        const tki = tr.querySelector(".tk-in");
+        if (tki) {
+          tki.value = String(Math.max(0, Math.min(99, Number(r.team_kills_shown) || 0)));
+          const tkWarn = (r.unsure || []).includes("team_kills_shown") || (r.unsure || []).includes("single_pass");
+          tki.classList.add(tkWarn ? "ai-warn" : "ai-ok");
+        }
+      }
     });
     if (unmatched.length) {
       show("err", unmatched.length + " ligne(s) non reconnue(s) : completez manuellement (rouge).");

@@ -48,6 +48,7 @@ const SCHEMA = {
     type: "OBJECT",
     properties: {
       placement: { type: "INTEGER" },
+      team_name_seen: { type: "STRING" },
       team_tag_seen: { type: "STRING" },
       players: {
         type: "ARRAY",
@@ -60,7 +61,7 @@ const SCHEMA = {
           required: ["ign_seen", "kills"],
         },
       },
-      team_kills_shown: { type: "INTEGER", nullable: true },
+      team_kills_shown: { type: "INTEGER" },
       unsure: { type: "ARRAY", items: { type: "STRING" } },
     },
     required: ["placement", "team_tag_seen", "players", "unsure"],
@@ -72,7 +73,7 @@ async function callGemini(apiKey: string, prompt: string, images: Array<{ data: 
   for (const img of images) {
     parts.push({ inline_data: { mime_type: img.mimeType, data: img.data } });
   }
-  const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+  const models = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"];
   let lastErr = "GEMINI_ERROR";
   for (const model of models) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -82,19 +83,35 @@ async function callGemini(apiKey: string, prompt: string, images: Array<{ data: 
       body: JSON.stringify({
         contents: [{ parts }],
         generationConfig: {
-          temperature: 0,
           responseMimeType: "application/json",
           responseSchema: SCHEMA,
         },
       }),
     });
     if (!res.ok) {
-      lastErr = `GEMINI_HTTP_${res.status}`;
+      let shortMsg = res.statusText || "ERROR";
+      try {
+        const errTxt = (await res.text()).slice(0, 240);
+        const parsedErr = JSON.parse(errTxt);
+        if (parsedErr?.error?.message) shortMsg = String(parsedErr.error.message).slice(0, 100);
+      } catch {
+        // ignore non-JSON body
+      }
+      console.error("read-scoreboard gemini error", model, res.status, shortMsg);
+      lastErr = `${model}:HTTP_${res.status}:${shortMsg}`.slice(0, 160);
       continue;
     }
     const payload = await res.json();
-    const raw = payload?.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
-    return JSON.parse(raw);
+    const rawText = String(payload?.candidates?.[0]?.content?.parts?.[0]?.text || "[]")
+      .replace(/^```(?:json)?\s*/i, "")
+      .replace(/\s*```$/i, "")
+      .trim();
+    try {
+      return JSON.parse(rawText || "[]");
+    } catch {
+      lastErr = `${model}:BAD_JSON_OUTPUT`;
+      console.error("read-scoreboard parse error", model);
+    }
   }
   throw new Error(lastErr);
 }
@@ -151,14 +168,18 @@ Deno.serve(async (req) => {
 
   try {
     const promptA =
-      "Extract PUBG Mobile end-of-match scoreboard rows from these screenshots. Return placement (1..16), team_tag_seen, each player's ign_seen and kills (0..30), team_kills_shown, and list any blurry or uncertain field names in unsure.";
+      "Extract PUBG Mobile end-of-match scoreboard rows from these screenshots. Return placement (1..25), team_name_seen, team_tag_seen, each player's ign_seen and kills (0..30), team_kills_shown, and list any blurry or uncertain field names in unsure.";
     const promptB =
-      "Double-check the PUBG Mobile scoreboard screenshots carefully: verify every rank number, clan tag, player IGN spelling, and exact kill digit. Return the JSON array and mark any ambiguous field in unsure.";
+      "Double-check the PUBG Mobile scoreboard screenshots carefully: verify every rank number, team name, clan tag, player IGN spelling, and exact kill digit. Return the JSON array and mark any ambiguous field in unsure.";
 
-    const [readA, readB] = await Promise.all([
-      callGemini(geminiKey, promptA, images),
-      callGemini(geminiKey, promptB, images),
-    ]);
+    const readA = await callGemini(geminiKey, promptA, images);
+    let readB: unknown = null;
+    try {
+      readB = await callGemini(geminiKey, promptB, images);
+    } catch (e) {
+      console.warn("read-scoreboard readB skipped:", String(e));
+      readB = null;
+    }
 
     const bByPlace = new Map<number, any>();
     for (const r of Array.isArray(readB) ? readB : []) {
@@ -174,19 +195,25 @@ Deno.serve(async (req) => {
 
     const rows = (Array.isArray(readA) ? readA : []).map((rowA: any) => {
       const unsure = new Set<string>(Array.isArray(rowA.unsure) ? rowA.unsure : []);
+      if (!readB) {
+        unsure.add("single_pass");
+      }
       const rowB = bByPlace.get(Number(rowA.placement));
-      if (!rowB) {
+      if (readB && !rowB) {
         unsure.add("placement");
-      } else {
+      } else if (rowB) {
         if (cleanIgn(rowA.team_tag_seen) !== cleanIgn(rowB.team_tag_seen)) unsure.add("team_tag_seen");
         if (rowA.team_kills_shown !== rowB.team_kills_shown) unsure.add("team_kills_shown");
       }
 
-      // Match team by tag similarity or best player IGN match
+      // Match team by tag similarity, team name similarity, or best player IGN match
       let bestTeam: (typeof teams)[0] | null = null;
       let bestTeamScore = 0;
       for (const t of teams) {
-        let score = similarity(rowA.team_tag_seen || "", t.team_tag || "");
+        let score = Math.max(
+          similarity(rowA.team_tag_seen || "", t.team_tag || ""),
+          similarity(rowA.team_name_seen || "", t.team_name || ""),
+        );
         for (const pSeen of rowA.players || []) {
           for (const pReg of t.players || []) {
             score = Math.max(score, similarity(pSeen.ign_seen || "", pReg.ign || ""));
@@ -203,7 +230,7 @@ Deno.serve(async (req) => {
 
       const playersOut = (rowA.players || []).map((pSeen: any, idx: number) => {
         const pB = rowB?.players?.[idx];
-        if (!pB || Number(pB.kills) !== Number(pSeen.kills)) unsure.add(`kills_${idx}`);
+        if (readB && (!pB || Number(pB.kills) !== Number(pSeen.kills))) unsure.add(`kills_${idx}`);
         let bestP: { player_id: string; ign: string } | null = null;
         let bestPScore = 0;
         const pool = matchedTeam ? matchedTeam.players : teams.flatMap((t) => t.players);
@@ -224,6 +251,7 @@ Deno.serve(async (req) => {
 
       return {
         placement: Number(rowA.placement) || null,
+        team_name_seen: rowA.team_name_seen || "",
         team_tag_seen: rowA.team_tag_seen || "",
         matched_registration_id: matchedTeam ? matchedTeam.registration_id : null,
         confidence: Number(bestTeamScore.toFixed(2)),
@@ -234,7 +262,14 @@ Deno.serve(async (req) => {
     });
 
     return json({ remaining_today: remaining, rows });
-  } catch {
-    return json({ error: "AI_READ_FAILED" }, 502);
+  } catch (err) {
+    console.error("read-scoreboard failed:", err);
+    return json(
+      {
+        error: "AI_READ_FAILED",
+        detail: String(err instanceof Error ? err.message : err || "").slice(0, 180),
+      },
+      502,
+    );
   }
 });
