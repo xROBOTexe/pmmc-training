@@ -32,6 +32,8 @@ begin
 
   v_fin := public.staff_create_event('training', 'Monthly Final P2', 16);
   v_trn := public.staff_create_event('tournament', 'Qualifiers P2', 32);
+  perform public.staff_set_event_public(v_fin, true);
+  perform public.staff_set_event_public(v_trn, true);
   v_w1 := public.staff_create_stage(v_trn, 1, 'Week 1', 16, 4, v_fin);
   v_w2 := public.staff_create_stage(v_trn, 2, 'Week 2', 16, 4, v_fin);
 
@@ -142,6 +144,7 @@ begin
 
   -- Week 2 (separate qualifier event feeding same final): test 3-of-4 UID rule on renamed team cloning T01's first 3 UIDs
   v_trn := public.staff_create_event('tournament', 'Qualifiers W2 P2', 32);
+  perform public.staff_set_event_public(v_trn, true);
   v_w2 := public.staff_create_stage(v_trn, 1, 'Week 2', 16, 4, v_fin);
 
   reset role;

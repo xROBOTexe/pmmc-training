@@ -87,6 +87,7 @@ begin
 
   -- 6. Training publish allows the no-show (Delta) and the gap (no rank 2, 4-8)
   perform public.results_publish(v_m);
+  perform public.staff_set_event_public(v_ev, true);
   reset role;
   assert (select kills from pmmc.v_team_match where match_id = v_m and registration_id = v_a) = 9, 'Alpha 9 team kills';
   assert (select total_pts from pmmc.v_team_match where match_id = v_m and registration_id = v_a) = 19, 'Alpha 10 + 9';

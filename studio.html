@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="favicon.png?v=2">
 <meta name="theme-color" content="#0a120e">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="styles.css?v=6">
 <style>
   .studio { display: grid; gap: 16px; }
   @media (min-width: 980px) { .studio { grid-template-columns: 340px minmax(0, 1fr); align-items: start; } }
@@ -28,30 +28,27 @@
   body.live.solid { background: #0a120e; }
 </style>
 </head>
-<body>
-<div class="wrap wide">
-  <header class="topbar">
-    <a class="brand" href="index.html" style="text-decoration:none;color:inherit">
-      <img src="logo.png?v=2" alt="PMMC" width="38" height="38">
-      <div class="brand-text">
-        <h1>PMMC <span>Studio</span></h1>
-        <span class="brand-sub">AFFICHES &amp; DIFFUSION</span>
-      </div>
-    </a>
-    <div class="bar">
-      <a class="lnk" href="results.html">Resultats</a>
+<body data-page="studio">
+<header class="hub-top">
+  <div class="hub-top-in">
+    <a class="hub-logo" href="index.html#home" aria-label="PMMC accueil"><img src="assets/img/pmmc-logo.png" alt="" width="34" height="40"><b>PMMC</b><span>PUBG MOBILE MOROCCO</span></a>
+    <nav class="hub-nav" id="hubTopNav" aria-label="Navigation principale"></nav>
+    <div class="hub-tools">
       <a class="lnk" href="staff.html">Staff</a>
+      <button type="button" id="hubLangBtn" aria-label="Language">EN</button>
     </div>
-  </header>
+  </div>
+</header>
+<div class="wrap wide">
 
   <div class="card arch">
     <h2>Choisir le classement</h2>
     <div class="row">
-      <div><label for="ev">Evenement</label><select id="ev"></select></div>
-      <div><label for="st">Etape</label><select id="st"></select></div>
+      <div><label for="ev">Événement</label><select id="ev"></select></div>
+      <div><label for="st">Étape</label><select id="st"></select></div>
       <div><label for="gr">Groupe</label><select id="gr"></select></div>
     </div>
-    <p class="mut" style="margin:10px 0 0">Seuls les matchs <b>publies</b> apparaissent. Les affiches se mettent a jour a chaque nouveau match publie.</p>
+    <p class="mut" style="margin:10px 0 0">Seuls les matchs <b>publiés</b> apparaissent. Les affiches se mettent à jour à chaque nouveau match publié.</p>
   </div>
 
   <div class="studio">
@@ -60,15 +57,15 @@
       <div class="ptypes" id="ptypes"></div>
       <div id="maBox" style="margin-top:12px"><label for="ma">Match</label><select id="ma"></select></div>
       <div style="margin-top:12px"><label for="sz">Taille</label>
-        <select id="sz"><option value="1">Normale (reseaux sociaux)</option><option value="2">x2 (ecran geant, impression)</option></select>
+        <select id="sz"><option value="1">Normale (réseaux sociaux)</option><option value="2">x2 (écran géant, impression)</option></select>
       </div>
       <div class="bar" style="margin-top:14px">
-        <button type="button" class="pri" id="dl">Telecharger le PNG</button>
+        <button type="button" class="pri" id="dl">Télécharger le PNG</button>
         <button type="button" id="redraw">Actualiser</button>
       </div>
       <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
-      <h3 style="margin:0 0 6px">Diffusion (OBS / ecran)</h3>
-      <p class="mut" style="margin:0 0 8px">Lien pour une <b>source navigateur OBS</b> ou un ecran sur place. Se met a jour toutes les 30 secondes, sans connexion staff. L'overlay est transparent.</p>
+      <h3 style="margin:0 0 6px">Diffusion (OBS / écran)</h3>
+      <p class="mut" style="margin:0 0 8px">Lien pour une <b>source navigateur OBS</b> ou un écran sur place. Se met à jour toutes les 30 secondes, sans connexion staff. L'overlay est transparent.</p>
       <input class="live-url" id="liveUrl" readonly aria-label="Lien de diffusion">
       <div class="bar" style="margin-top:8px">
         <button type="button" id="copyLive">Copier le lien</button>
@@ -76,14 +73,16 @@
       </div>
     </div>
     <div class="card" style="margin:0">
-      <div class="prev"><img id="pImg" alt="Apercu de l'affiche"></div>
+      <div class="prev"><img id="pImg" alt="Aperçu de l'affiche"></div>
       <p class="mut" id="pInfo" style="margin:10px 0 0"></p>
     </div>
   </div>
 </div>
 <div id="liveView"><img id="liveImg" alt="Classement en direct"></div>
+<nav class="hub-tabbar" id="hubTabbar" aria-label="Navigation"></nav>
 
 <script src="config.js"></script>
+<script src="nav.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 (function(){
@@ -94,8 +93,8 @@
   const LIVE = q.get("live") === "1";
 
   const POSTERS = [
-    { id: "standings", t: "Classement general", d: "1080 x 1350 · post" },
-    { id: "match", t: "Resultat d'un match", d: "1080 x 1350 · un match" },
+    { id: "standings", t: "Classement général", d: "1080 x 1350 · post" },
+    { id: "match", t: "Résultat d'un match", d: "1080 x 1350 · un match" },
     { id: "mvp", t: "MVP", d: "1080 x 1350 · meilleur fragger" },
     { id: "fraggers", t: "Top 10 fraggers", d: "1080 x 1350 · joueurs" },
     { id: "overlay", t: "Overlay stream", d: "1920 x 1080 · PNG transparent" }
@@ -179,12 +178,12 @@
     const played = new Set(matches.filter(m => !$("gr").value || m.group_id === $("gr").value).map(m => m.id)).size;
 
     if (poster === "standings"){
-      background(c, W, H); header(c, W, "CLASSEMENT GENERAL", label + (played ? `  ·  APRES ${played} MATCH${played > 1 ? "S" : ""}` : ""));
+      background(c, W, H); header(c, W, "CLASSEMENT GÉNÉRAL", label + (played ? `  ·  APRÈS ${played} MATCH${played > 1 ? "S" : ""}` : ""));
       const list = rows().slice(0, 20), rowH = Math.min(60, Math.floor((H - 64 - 320) / Math.max(list.length, 1)));
-      if (!list.length) empty(c, W, H, "Aucun match publie pour le moment");
+      if (!list.length) empty(c, W, H, "Aucun match publié pour le moment");
       else table(c, W, 312, list, [
         { h: "#", x: 78, v: (r, i) => i + 1, col: (r, i) => i === 0 ? C.gold : C.ink },
-        { h: "EQUIPE", x: 136, tag: 1, v: r => r.team_tag },
+        { h: "ÉQUIPE", x: 136, tag: 1, v: r => r.team_tag },
         { h: "", x: 246, w: 420, v: r => r.team_name },
         { h: "WWCD", x: 748, a: "right", v: r => r.wwcd, col: r => r.wwcd > 0 ? C.gold : C.mut },
         { h: "PLACE", x: 850, a: "right", v: r => r.placement_pts },
@@ -197,12 +196,12 @@
       let res = [];
       if (mid){ const { data } = await sb.rpc("pmmc_public_match", { p_match: mid }); res = (data || []).slice().sort((a, b) => a.placement - b.placement).slice(0, 20); }
       background(c, W, H);
-      header(c, W, m ? `MATCH ${m.match_number} · RESULTATS` : "RESULTAT DU MATCH", [evName(), m ? m.group_name : "", m && m.map_name ? m.map_name.toUpperCase() : ""].filter(Boolean).join("  ·  "));
+      header(c, W, m ? `MATCH ${m.match_number} · RÉSULTATS` : "RÉSULTAT DU MATCH", [evName(), m ? m.group_name : "", m && m.map_name ? m.map_name.toUpperCase() : ""].filter(Boolean).join("  ·  "));
       const rowH = Math.min(60, Math.floor((H - 64 - 320) / Math.max(res.length, 1)));
-      if (!res.length) empty(c, W, H, "Choisissez un match publie");
+      if (!res.length) empty(c, W, H, "Choisissez un match publié");
       else table(c, W, 312, res, [
         { h: "#", x: 78, v: r => r.placement, col: r => r.placement === 1 ? C.gold : C.ink },
-        { h: "EQUIPE", x: 136, tag: 1, v: r => r.team_tag },
+        { h: "ÉQUIPE", x: 136, tag: 1, v: r => r.team_tag },
         { h: "", x: 246, w: 500, v: r => r.team_name },
         { h: "PLACE", x: 850, a: "right", v: r => r.placement_pts },
         { h: "KILLS", x: 940, a: "right", v: r => r.kills },
@@ -230,7 +229,7 @@
       else table(c, W, 312, fraggers, [
         { h: "#", x: 78, v: (r, i) => i + 1, col: (r, i) => i === 0 ? C.gold : C.ink },
         { h: "JOUEUR", x: 136, w: 500, v: r => r.ign },
-        { h: "EQUIPE", x: 680, tag: 1, v: r => r.team_tag },
+        { h: "ÉQUIPE", x: 680, tag: 1, v: r => r.team_tag },
         { h: "MATCHS", x: 900, a: "right", v: r => r.matches_played, col: () => C.mut },
         { h: "KILLS", x: 1030, a: "right", big: 1, v: r => r.kills, col: () => C.gold }
       ], rowH);
@@ -240,7 +239,7 @@
       c.fillStyle = "rgba(10,18,14,.88)"; c.fillRect(x0, 60, 600, top - 60 + Math.max(list.length, 1) * rowH + 22);
       c.fillStyle = C.red; c.fillRect(x0, 60, 300, 6); c.fillStyle = C.green; c.fillRect(x0 + 300, 60, 300, 6);
       c.fillStyle = C.ink; c.font = F(700, 38); c.fillText("CLASSEMENT", x0 + 24, 118);
-      c.fillStyle = C.gold; c.font = FI(600, 17); c.textAlign = "right"; fit(c, [stName(), grName(), played ? `APRES ${played} MATCH${played > 1 ? "S" : ""}` : ""].filter(Boolean).join(" · "), 300, 17, 600, FI); c.fillText([stName(), grName(), played ? `APRES ${played} MATCH${played > 1 ? "S" : ""}` : ""].filter(Boolean).join(" · "), x0 + 576, 114); c.textAlign = "left";
+      c.fillStyle = C.gold; c.font = FI(600, 17); c.textAlign = "right"; fit(c, [stName(), grName(), played ? `APRÈS ${played} MATCH${played > 1 ? "S" : ""}` : ""].filter(Boolean).join(" · "), 300, 17, 600, FI); c.fillText([stName(), grName(), played ? `APRÈS ${played} MATCH${played > 1 ? "S" : ""}` : ""].filter(Boolean).join(" · "), x0 + 576, 114); c.textAlign = "left";
       list.forEach((r, i) => {
         const y = top + i * rowH, cy = y + rowH / 2;
         c.fillStyle = i % 2 ? "rgba(255,255,255,.03)" : "rgba(255,255,255,.06)"; c.fillRect(x0 + 12, y, 576, rowH - 4);
@@ -250,7 +249,7 @@
         c.font = F(600, 22); c.fillStyle = C.mut; c.textAlign = "right"; c.fillText(`${r.kills}K`, x0 + 490, cy);
         c.fillStyle = C.gold; c.font = F(700, 28); c.fillText(String(r.total_pts), x0 + 572, cy); c.textAlign = "left"; c.textBaseline = "alphabetic";
       });
-      if (!list.length){ c.fillStyle = C.mut; c.font = FI(600, 20); c.fillText("En attente du premier match publie", x0 + 24, top + 30); }
+      if (!list.length){ c.fillStyle = C.mut; c.font = FI(600, 20); c.fillText("En attente du premier match publié", x0 + 24, top + 30); }
     }
     pngURL = cv.toDataURL("image/png");
     $("pImg").src = pngURL; $("liveImg").src = pngURL;
@@ -263,7 +262,7 @@
   async function loadEvents(){
     const { data } = await sb.rpc("pmmc_public_events");
     events = (data || []).filter(e => (e.stages || []).length);
-    $("ev").innerHTML = events.map(e => `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join("") || `<option value="">Aucun evenement</option>`;
+    $("ev").innerHTML = events.map(e => `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join("") || `<option value="">Aucun événement</option>`;
     if (q.get("event") && events.some(e => e.id === q.get("event"))) $("ev").value = q.get("event");
     fillStages(q.get("stage"));
   }
@@ -320,12 +319,13 @@
     a.download = `pmmc-${poster}-${(evName() || "event").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`;
     a.href = pngURL; a.click();
   };
-  $("copyLive").onclick = async () => { try { await navigator.clipboard.writeText($("liveUrl").value); $("copyLive").textContent = "Copie !"; setTimeout(() => $("copyLive").textContent = "Copier le lien", 1500); } catch (e) { $("liveUrl").select(); } };
+  $("copyLive").onclick = async () => { try { await navigator.clipboard.writeText($("liveUrl").value); $("copyLive").textContent = "Copié !"; setTimeout(() => $("copyLive").textContent = "Copier le lien", 1500); } catch (e) { $("liveUrl").select(); } };
 
   // ---------------- start
   (async () => {
     if (LIVE){
       document.body.classList.add("live");
+      document.body.classList.remove("has-hub");
       if (poster !== "overlay") document.body.classList.add("solid");
       if (q.get("size") === "2") $("sz").value = "2";
     }

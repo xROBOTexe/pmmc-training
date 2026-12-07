@@ -38,24 +38,24 @@ const T = {
   noResults:'Les résultats seront publiés ici après vérification par le staff.',tbd:'Dates annoncées sur Discord',
   supported:'Avec le soutien de',share:'Partager',copied:'Lien copié',back:'Retour aux événements',gallery:'Visuels officiels',
   days:'j',hours:'h',mins:'min',secs:'s',startsIn:'Commence dans',
-  safeTitle:'Ta sécurité d\'abord',safe1:'Le staff PMMC ne te demandera jamais ton mot de passe, tes codes de vérification, tes UC ou un paiement.',
-  safe2:'Les inscriptions sont gratuites, sauf annonce officielle sur nos canaux.',safe3:'Le Room ID et le mot de passe sont réservés aux équipes inscrites : ne les partage jamais.',
-  safe4:'Un doute sur un compte ou un message ? Signale-le au staff.',report:'Signaler un problème',
-  leaveTitle:'Tu quittes le site PMMC',leaveText:'Tu vas ouvrir un lien externe :',leaveGo:'Continuer',cancel:'Annuler',
+  safeTitle:'Votre sécurité d\'abord',safe1:'Le staff PMMC ne vous demandera jamais votre mot de passe, vos codes de vérification, vos UC ou un paiement.',
+  safe2:'Les inscriptions sont gratuites, sauf annonce officielle sur nos canaux.',safe3:'Le Room ID et le mot de passe sont réservés aux équipes inscrites : ne les partagez jamais.',
+  safe4:'Un doute sur un compte ou un message ? Signalez-le au staff.',report:'Signaler un problème',
+  leaveTitle:'Vous quittez le site PMMC',leaveText:'Vous allez ouvrir un lien externe :',leaveGo:'Continuer',cancel:'Annuler',
   minors:'Moins de 18 ans ? Les événements avec prix ou en LAN demandent l\'accord écrit d\'un parent ou tuteur.',
-  install:'Installer l\'app',installTitle:'Installer PMMC sur ton téléphone',
-  iosSteps:'Sur iPhone / iPad (Safari) : touche le bouton Partager, puis « Sur l\'écran d\'accueil », puis « Ajouter ».',
-  androidSteps:'Sur Android (Chrome) : ouvre le menu ⋮ puis « Installer l\'application » ou « Ajouter à l\'écran d\'accueil ».',
+  install:'Installer l\'app',installTitle:'Installer PMMC sur votre téléphone',
+  iosSteps:'Sur iPhone / iPad (Safari) : touchez le bouton Partager, puis « Sur l\'écran d\'accueil », puis « Ajouter ».',
+  androidSteps:'Sur Android (Chrome) : ouvrez le menu ⋮ puis « Installer l\'application » ou « Ajouter à l\'écran d\'accueil ».',
   appNote:'L\'app s\'ouvre en plein écran et garde les derniers résultats consultés hors ligne.',
-  getApp:'L\'app PMMC',getAppText:'Ajoute PMMC à ton écran d\'accueil sur iOS et Android, sans store et sans compte.',
+  getApp:'L\'app PMMC',getAppText:'Ajoutez PMMC à votre écran d\'accueil sur iOS et Android, sans store et sans compte.',
   aboutTitle:'Qui sommes-nous',pillars:'Ce que nous voulons pour la communauté',inNumbers:'PMMC en chiffres',scene:'Équipes de la scène',
-  staff:'Équipe PMMC',contactText:'Pour les inscriptions, partenariats et questions sur un événement, écris au staff sur le Discord officiel PMMC. Aucun numéro personnel n\'est publié : méfie-toi de quiconque se présente comme staff en privé sans rôle officiel sur le serveur.',contactDiscord:'Contacter le staff sur Discord',reportDiscord:'Signaler sur Discord',
-  reportTitle:'Signaler un problème',reportText:'Triche, harcèlement, arnaque, usurpation d\'identité du staff ou contenu inapproprié : ouvre un ticket sur le Discord avec les preuves (captures, IGN, UID, heure). Les signalements graves sont traités en priorité et en toute discrétion.',
-  copyTpl:'Copier le modèle de signalement',tplCopied:'Modèle copié : colle-le dans ton message',
+  staff:'Équipe PMMC',contactText:'Pour les inscriptions, partenariats et questions sur un événement, écrivez au staff sur le Discord officiel PMMC. Aucun numéro personnel n\'est publié : méfiez-vous de quiconque se présente comme staff en privé sans rôle officiel sur le serveur.',contactDiscord:'Contacter le staff sur Discord',reportDiscord:'Signaler sur Discord',
+  reportTitle:'Signaler un problème',reportText:'Triche, harcèlement, arnaque, usurpation d\'identité du staff ou contenu inapproprié : ouvrez un ticket sur le Discord avec les preuves (captures, IGN, UID, heure). Les signalements graves sont traités en priorité et en toute discrétion.',
+  copyTpl:'Copier le modèle de signalement',tplCopied:'Modèle copié : collez-le dans votre message',
   footNote:'PMMC est une organisation communautaire indépendante. PUBG MOBILE et les marques associées appartiennent à leurs propriétaires respectifs (KRAFTON, Inc., Tencent / Level Infinite, Lightspeed Studios). Le soutien d\'un éditeur ne s\'applique qu\'aux événements où il est indiqué.',
   noTrack:'Aucun cookie, aucun traceur, aucune donnée personnelle collectée sur ce site.',
-  loadErr:'Impossible de charger les événements. Vérifie ta connexion puis réessaie.',retry:'Réessayer',
-  recurring:'Programme récurrent',winner:'Vainqueur',activeOne:'événement en cours',activeMany:'événements en cours',eventsLead:'Inscris ta squad, suis les classements et ne rate aucun drop.',followOn:'Infos & annonces sur',mvp:'MVP',perMap:'par map',updated:'Mis à jour le',offline:'Hors ligne : affichage des dernières données enregistrées.',captainPortal:'Espace capitaine',liveResults:'Résultats live',howTitle:'Comment inscrire votre équipe',s1t:'1. Le capitaine crée son compte',s1d:'Dans l\'Espace capitaine, avec son ID en jeu, son pseudo, son Discord et un mot de passe.',s2t:'2. Le staff PMMC valide le compte',s2d:'Vérification sur le Discord PMMC. Ensuite, le capitaine peut se connecter.',s3t:'3. Enregistrez votre équipe une fois',s3d:'Nom, tag et 4 à 6 joueurs (pseudo + ID en jeu). Modifiable plus tard.',s4t:'4. Inscrivez-vous en un clic',s4d:'Confirmez votre présence (check-in) : la room s\'affiche pour les équipes confirmées.'},
+  loadErr:'Impossible de charger les événements. Vérifiez votre connexion puis réessayez.',retry:'Réessayer',
+  recurring:'Programme récurrent',winner:'Vainqueur',activeOne:'événement en cours',activeMany:'événements en cours',eventsLead:'Inscrivez votre squad, suivez les classements et ne ratez aucun drop.',followOn:'Infos & annonces sur',mvp:'MVP',perMap:'par map',updated:'Mis à jour le',offline:'Hors ligne : affichage des dernières données enregistrées.',captainPortal:'Espace capitaine',liveResults:'Résultats live',archive:'Archive',howTitle:'Comment inscrire votre équipe',s1t:'1. Le capitaine crée son compte',s1d:'Dans l\'Espace capitaine, avec son ID en jeu, son pseudo, son Discord et un mot de passe.',s2t:'2. Le staff PMMC valide le compte',s2d:'Vérification sur le Discord PMMC. Ensuite, le capitaine peut se connecter.',s3t:'3. Enregistrez votre équipe une fois',s3d:'Nom, tag et 4 à 6 joueurs (pseudo + ID en jeu). Modifiable plus tard.',s4t:'4. Inscrivez-vous en un clic',s4d:'Confirmez votre présence (check-in) : la room s\'affiche pour les équipes confirmées.'},
  en:{home:'Home',events:'Events',community:'Community',rules:'Rules',contact:'Contact',privacy:'Privacy',terms:'Terms',
   heroKick:'Competitive community · Casablanca',seeEvents:'See events',joinDiscord:'Join the Discord',
   next:'Don\'t miss',allEvents:'All events',latest:'Latest results',circuits:'Our circuits',followUs:'Follow PMMC',
@@ -84,7 +84,7 @@ const T = {
   noTrack:'No cookies, no trackers, no personal data collected on this site.',
   loadErr:'Could not load events. Check your connection and try again.',retry:'Retry',
   recurring:'Recurring program',winner:'Winner',activeOne:'event running now',activeMany:'events running now',eventsLead:'Register your squad, follow the standings and never miss a drop.',followOn:'Updates on',mvp:'MVP',perMap:'per map',updated:'Updated',offline:'Offline: showing the last saved data.',
-  captainPortal:'Captain portal',liveResults:'Live results',howTitle:'How to register your team',s1t:'1. Captain creates an account',s1d:'In the Captain portal, with in-game ID, IGN, Discord and password.',s2t:'2. PMMC staff validate the account',s2d:'Checked on the PMMC Discord. Then the captain can log in.',s3t:'3. Save your team once',s3d:'Name, tag and 4 to 6 players (IGN + ID). Editable later.',s4t:'4. Join Trainings in one click',s4d:'Check in before match time: room details appear for confirmed teams.'}
+  captainPortal:'Captain portal',liveResults:'Live results',archive:'Archive',howTitle:'How to register your team',s1t:'1. Captain creates an account',s1d:'In the Captain portal, with in-game ID, IGN, Discord and password.',s2t:'2. PMMC staff validate the account',s2d:'Checked on the PMMC Discord. Then the captain can log in.',s3t:'3. Save your team once',s3d:'Name, tag and 4 to 6 players (IGN + ID). Editable later.',s4t:'4. Join Trainings in one click',s4d:'Check in before match time: room details appear for confirmed teams.'}
 };
 
 /* ---------- long-form pages (static, authored text) ---------- */
@@ -93,14 +93,14 @@ const DOCS = {
   fr:`<h1>Règlement communautaire</h1><p class="mut">Applicable à tous les événements PMMC (PMCI, PUBG MOBILE FLASH, Ladies Training, championnats). Le règlement spécifique d'un événement peut le compléter.</p>
   <nav class="toc"><a href="#r-elig">Éligibilité</a><a href="#r-fair">Fair-play</a><a href="#r-room">Room & lobby</a><a href="#r-score">Points</a><a href="#r-conduct">Comportement</a><a href="#r-minors">Mineurs</a><a href="#r-scam">Arnaques</a><a href="#r-sanc">Sanctions</a></nav>
   <h2 id="r-elig">1. Éligibilité</h2><ul><li>Chaque joueur utilise son propre compte PUBG Mobile et respecte les conditions d'utilisation du jeu. Le partage ou la location de compte est interdit.</li><li>Les IGN, UID et la composition déclarés lors de l'inscription doivent correspondre aux joueurs présents en lobby.</li><li>PUBG Mobile est classé PEGI 16. Les joueurs de moins de 18 ans doivent fournir l'accord écrit d'un parent ou tuteur pour tout événement avec prix ou en LAN.</li><li>Certaines compétitions (PMCI) exigent une majorité de joueurs marocains : la vérification d'identité se fait uniquement par le staff officiel, jamais en public.</li></ul>
-  <h2 id="r-fair">2. Fair-play et anti-triche</h2><ul><li>Smartphones uniquement. Émulateurs, tablettes (sauf mention contraire), manettes et appareils de triche sont interdits.</li><li>Interdits : hacks, scripts, clients modifiés, macros, ESP, exploitation volontaire de bugs, déconnexions volontaires.</li><li>Interdits : teaming ou entente entre équipes, stream-sniping, ghosting, matchs arrangés, paris sur les matchs.</li><li>Le staff peut demander une capture d'écran ou un enregistrement de ton écran de jeu pour vérification.</li></ul>
-  <h2 id="r-room">3. Room ID et lobby</h2><ul><li>Le Room ID et le mot de passe sont transmis uniquement aux équipes inscrites. Les partager entraîne la disqualification de l'équipe.</li><li>Rejoins le lobby à l'heure annoncée, dans le slot attribué. Un slot vide au lancement peut être remplacé.</li></ul>
+  <h2 id="r-fair">2. Fair-play et anti-triche</h2><ul><li>Smartphones uniquement. Émulateurs, tablettes (sauf mention contraire), manettes et appareils de triche sont interdits.</li><li>Interdits : hacks, scripts, clients modifiés, macros, ESP, exploitation volontaire de bugs, déconnexions volontaires.</li><li>Interdits : teaming ou entente entre équipes, stream-sniping, ghosting, matchs arrangés, paris sur les matchs.</li>  <li>Le staff peut demander une capture d'écran ou un enregistrement de votre écran de jeu pour vérification.</li></ul>
+  <h2 id="r-room">3. Room ID et lobby</h2><ul><li>Le Room ID et le mot de passe sont transmis uniquement aux équipes inscrites. Les partager entraîne la disqualification de l'équipe.</li><li>Rejoignez le lobby à l'heure annoncée, dans le slot attribué. Un slot vide au lancement peut être remplacé.</li></ul>
   <h2 id="r-score">4. Points et résultats</h2><p>Barème officiel : Top 1 = 10, Top 2 = 6, Top 3 = 5, Top 4 = 4, Top 5 = 3, Top 6 = 2, Top 7–8 = 1, Top 9 et plus = 0, plus 1 point par élimination.</p><p>Égalité : 1) total de points, 2) nombre de WWCD, 3) points de placement, 4) éliminations, 5) placement à la dernière map jouée.</p><ul><li>Les résultats sont publiés après vérification par le staff. Une contestation doit être envoyée par le capitaine dans les 30 minutes suivant la publication de la map, avec captures à l'appui.</li><li>La décision du staff après vérification est définitive.</li></ul>
   <h2 id="r-conduct">5. Comportement</h2><ul><li>Respect de tous : joueurs, casters, staff et public, en jeu, sur Discord, WhatsApp, en live et en LAN.</li><li>Interdits : insultes, harcèlement, menaces, propos haineux ou discriminatoires, contenu sexuel, spam.</li><li>Interdit : publier les informations personnelles de quelqu'un (numéro, adresse, photo, compte privé) sans son accord.</li><li>Interdit : se faire passer pour un membre du staff PMMC ou d'un éditeur.</li><li>Interdits : vente ou achat de comptes, de UC, de boosting ou de slots.</li></ul>
   <h2 id="r-minors">6. Protection des mineurs</h2><ul><li>Le staff communique avec les joueurs uniquement dans le cadre des événements et sur les canaux officiels.</li><li>Personne ne doit demander à un joueur des photos, des informations personnelles ou un rendez-vous privé. Tout comportement de ce type est signalé et exclu définitivement.</li><li>En LAN, les mineurs présentent l'autorisation parentale à l'accueil.</li></ul>
-  <h2 id="r-scam">7. Arnaques</h2><ul><li>Le staff ne te demandera jamais ton mot de passe, un code reçu par SMS ou e-mail, des UC ou un paiement.</li><li>Les prix sont versés uniquement par le staff officiel, au capitaine de l'équipe, après vérification des résultats.</li><li>Méfie-toi des faux comptes, faux giveaways et liens raccourcis. Les liens officiels sont sur cette page.</li></ul>
+  <h2 id="r-scam">7. Arnaques</h2><ul><li>Le staff ne vous demandera jamais votre mot de passe, un code reçu par SMS ou e-mail, des UC ou un paiement.</li><li>Les prix sont versés uniquement par le staff officiel, au capitaine de l'équipe, après vérification des résultats.</li><li>Méfiez-vous des faux comptes, faux giveaways et liens raccourcis. Les liens officiels sont sur cette page.</li></ul>
   <h2 id="r-sanc">8. Sanctions</h2><p>Selon la gravité : avertissement, retrait de points, disqualification d'une map, disqualification de l'événement, exclusion temporaire ou définitive de la communauté. Les faits graves (menaces, mise en danger d'un mineur, fraude) sont signalés aux plateformes concernées et peuvent être signalés aux autorités.</p>
-  <div class="note">Pour signaler un problème, va sur la page <a href="#contact">Contact</a>.</div>`,
+  <div class="note">Pour signaler un problème, allez sur la page <a href="#contact">Contact</a>.</div>`,
   en:`<h1>Community rules</h1><p class="mut">Apply to every PMMC event (PMCI, PUBG MOBILE FLASH, Ladies Training, championships). An event's own rulebook may add to them.</p>
   <nav class="toc"><a href="#r-elig">Eligibility</a><a href="#r-fair">Fair play</a><a href="#r-room">Room & lobby</a><a href="#r-score">Scoring</a><a href="#r-conduct">Conduct</a><a href="#r-minors">Minors</a><a href="#r-scam">Scams</a><a href="#r-sanc">Sanctions</a></nav>
   <h2 id="r-elig">1. Eligibility</h2><ul><li>Every player uses their own PUBG Mobile account and follows the game's terms of service. Sharing or renting accounts is not allowed.</li><li>The IGNs, UIDs and roster given at registration must match the players in the lobby.</li><li>PUBG Mobile is rated PEGI 16. Players under 18 need written permission from a parent or guardian for any prize or LAN event.</li><li>Some competitions (PMCI) require a majority of Moroccan players: identity checks are done only by official staff, never in public.</li></ul>
@@ -114,10 +114,10 @@ const DOCS = {
   <div class="note">To report a problem, go to the <a href="#contact">Contact</a> page.</div>`},
  privacy:{
   fr:`<h1>Politique de confidentialité</h1><p class="mut">Conforme à la loi marocaine n° 09-08 relative à la protection des personnes physiques à l'égard du traitement des données à caractère personnel.</p>
-  <h2>Ce que ce site collecte</h2><p><b>Rien.</b> Ce site n'a ni compte, ni formulaire, ni cookie, ni outil de mesure d'audience, ni publicité, ni police ou script chargé depuis un service tiers.</p><ul><li>Ton appareil garde localement ta langue choisie et une copie hors ligne du site (si tu installes l'app). Ces données ne nous sont jamais envoyées ; tu peux les effacer dans les réglages de ton navigateur.</li><li>Notre hébergeur peut conserver des journaux techniques (adresse IP, date, page demandée) pour la sécurité du service, selon sa propre politique.</li></ul>
-  <h2>Résultats publiés</h2><p>Pour la transparence des compétitions, nous publions les noms d'équipe, tags, pseudos en jeu (IGN) et statistiques de match des participants. Nous ne publions jamais de numéro de téléphone, d'UID, de pièce d'identité ou de photo personnelle de joueur.</p><p>Tu peux demander à tout moment que ton IGN soit retiré ou masqué des résultats publiés.</p>
-  <h2>Inscriptions sur les plateformes externes</h2><p>Les inscriptions se font sur Discord ou WhatsApp. Les informations que tu y partages sont soumises aux règles de ces plateformes. Le staff n'utilise les informations d'inscription que pour organiser l'événement concerné et vérifier l'éligibilité.</p>
-  <h2>Tes droits</h2><p>Tu disposes d'un droit d'accès, de rectification et d'opposition. Écris-nous via la page <a href="#contact">Contact</a>. Tu peux aussi saisir la Commission nationale de contrôle de la protection des données à caractère personnel (CNDP) : <a href="https://www.cndp.ma" rel="noopener noreferrer" target="_blank">www.cndp.ma</a>.</p>
+  <h2>Ce que ce site collecte</h2><p><b>Rien.</b> Ce site n'a ni compte, ni formulaire, ni cookie, ni outil de mesure d'audience, ni publicité, ni police ou script chargé depuis un service tiers.</p><ul><li>Votre appareil garde localement votre langue choisie et une copie hors ligne du site (si vous installez l'app). Ces données ne nous sont jamais envoyées ; vous pouvez les effacer dans les réglages de votre navigateur.</li><li>Notre hébergeur peut conserver des journaux techniques (adresse IP, date, page demandée) pour la sécurité du service, selon sa propre politique.</li></ul>
+  <h2>Résultats publiés</h2><p>Pour la transparence des compétitions, nous publions les noms d'équipe, tags, pseudos en jeu (IGN) et statistiques de match des participants. Nous ne publions jamais de numéro de téléphone, d'UID, de pièce d'identité ou de photo personnelle de joueur.</p><p>Vous pouvez demander à tout moment que votre IGN soit retiré ou masqué des résultats publiés.</p>
+  <h2>Inscriptions sur les plateformes externes</h2><p>Les inscriptions se font sur Discord ou WhatsApp. Les informations que vous y partagez sont soumises aux règles de ces plateformes. Le staff n'utilise les informations d'inscription que pour organiser l'événement concerné et vérifier l'éligibilité.</p>
+  <h2>Vos droits</h2><p>Vous disposez d'un droit d'accès, de rectification et d'opposition. Écrivez-nous via la page <a href="#contact">Contact</a>. Vous pouvez aussi saisir la Commission nationale de contrôle de la protection des données à caractère personnel (CNDP) : <a href="https://www.cndp.ma" rel="noopener noreferrer" target="_blank">www.cndp.ma</a>.</p>
   <h2>Évolutions</h2><p>Si nous ajoutons un jour des comptes ou des formulaires d'inscription sur ce site, nous effectuerons au préalable les démarches requises auprès de la CNDP et mettrons cette page à jour avant toute collecte.</p>`,
   en:`<h1>Privacy policy</h1><p class="mut">In line with Moroccan Law No. 09-08 on the protection of individuals with regard to the processing of personal data.</p>
   <h2>What this site collects</h2><p><b>Nothing.</b> This site has no accounts, no forms, no cookies, no analytics, no ads, and no fonts or scripts loaded from third-party services.</p><ul><li>Your device stores your chosen language and an offline copy of the site (if you install the app) locally. This is never sent to us; you can clear it in your browser settings.</li><li>Our hosting provider may keep technical logs (IP address, date, page requested) for service security, under its own policy.</li></ul>
@@ -141,8 +141,8 @@ const DOCS = {
 };
 
 /* ---------- state ---------- */
-let lang = store.get('pmmc-lang') || ((navigator.language || 'fr').startsWith('en') ? 'en' : 'fr');
-let SITE = null, EVENTS = [], loadFailed = false, tick = null, deferredInstall = null, evFilter = 'all', circFilter = 'all', resTab = 'overall';
+let lang = store.get('pmmc-lang') === 'en' ? 'en' : 'fr';
+let SITE = null, EVENTS = [], liveLatest = null, loadFailed = false, tick = null, deferredInstall = null, evFilter = 'all', circFilter = 'all', resTab = 'overall';
 const t = k => (T[lang] && T[lang][k]) || T.fr[k] || k;
 const tr = v => v && typeof v === 'object' ? (v[lang] || v.fr || v.en || '') : (v || '');
 const todayMA = () => new Intl.DateTimeFormat('en-CA', {timeZone:TZ, year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date());
@@ -262,6 +262,10 @@ function miniStandings(e){
   const st = computeStandings(played(e.results)).filter(r => r.mp > 0).slice(0, 5); if (!st.length) return '';
   return `<table class="res-mini"><thead><tr><th>#</th><th>${t('team')}</th><th class="num">${t('wwcd')}</th><th class="num">${t('total')}</th></tr></thead><tbody>${st.map(r => `<tr><td class="rk">${r.rank}</td><td><div class="tm"><span class="tag">${esc(r.tag)}</span><span class="tn">${esc(r.name)}</span></div></td><td class="num">${r.wwcd}</td><td class="tot">${r.total}</td></tr>`).join('')}</tbody></table>`;
 }
+function miniLiveStandings(rows){
+  const st = (rows || []).slice(0, 5); if (!st.length) return '';
+  return `<table class="res-mini"><thead><tr><th>#</th><th>${t('team')}</th><th class="num">${t('wwcd')}</th><th class="num">${t('total')}</th></tr></thead><tbody>${st.map((r, i) => `<tr><td class="rk">${i + 1}</td><td><div class="tm"><span class="tag">${esc(r.team_tag)}</span><span class="tn">${esc(r.team_name)}</span></div></td><td class="num">${r.wwcd}</td><td class="tot">${r.total_pts}</td></tr>`).join('')}</tbody></table>`;
+}
 function viewHome(){
   const list = sorted(EVENTS);
   const feat = list.find(e => ['live','open','ongoing'].includes(status(e))) || list.find(e => status(e) === 'upcoming') || list[0];
@@ -275,7 +279,14 @@ function viewHome(){
       <div class="tags">${circ(feat.circuit)}${chip(feat)}</div>
       <h1>${esc(feat.title)}</h1><p class="facts">${esc(facts(feat))}</p>${countdown(feat)}
       <div class="actions"><a class="btn cta" href="#event/${encodeURIComponent(feat.id)}">${t('details')}</a>${reg ? `<a class="btn" href="captain.html">${t('register')}</a>` : ''}</div></div></article>` : '';
-  const resHTML = lastRes ? `<aside class="side"><div class="side-h"><h2>${t('latest')}</h2><a href="results.html">${t('liveResults')} →</a></div><div class="mut small" style="margin-bottom:8px">${esc(lastRes.title)} · ${esc(range(lastRes))}</div>${miniStandings(lastRes)}</aside>` : '';
+  let resHTML = '';
+  if (liveLatest){
+    const q = `event=${encodeURIComponent(liveLatest.event.id)}${liveLatest.stage && liveLatest.stage.id ? '&stage=' + encodeURIComponent(liveLatest.stage.id) : ''}`;
+    const sub = [liveLatest.event.name, liveLatest.stage && liveLatest.stage.name ? liveLatest.stage.name : ''].filter(Boolean).join(' · ');
+    resHTML = `<aside class="side"><div class="side-h"><h2>${t('latest')}</h2><a href="results.html?${q}">${t('liveResults')} →</a></div><div class="mut small" style="margin-bottom:8px">${esc(sub)}</div>${miniLiveStandings(liveLatest.rows)}</aside>`;
+  } else if (lastRes){
+    resHTML = `<aside class="side"><div class="side-h"><h2>${t('latest')}</h2><a href="results.html">${t('liveResults')} →</a></div><div class="mut small" style="margin-bottom:8px"><span class="chip st-finished" style="margin-right:6px">${esc(t('archive'))}</span>${esc(lastRes.title)} · ${esc(range(lastRes))}</div>${miniStandings(lastRes)}</aside>`;
+  }
   const howHTML = `<section class="band"><div class="wrap"><div class="rowh"><h2>${esc(t('howTitle'))}</h2><a class="link" href="captain.html">${esc(t('captainPortal'))} →</a></div><div class="cols">${[['s1t','s1d'],['s2t','s2d'],['s3t','s3d'],['s4t','s4d']].map(([k1,k2]) => `<div class="panel"><h3>${esc(t(k1))}</h3><p class="mut" style="margin:0">${esc(t(k2))}</p></div>`).join('')}</div></div></section>`;
   return `<section class="intro"><div class="wrap"><p>${esc(tr(SITE.tagline))}</p>${platBtns}</div></section>
    <section class="band top-band"><div class="wrap lead-grid">${featHTML}${resHTML}</div></section>
@@ -410,9 +421,41 @@ addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
 
 /* ---------- data ---------- */
 async function getJSON(u){ const r = await fetch(u, {cache:'no-cache'}); if (!r.ok) throw new Error(r.status); return r.json(); }
+async function rpcPublic(fn, body){
+  const C = window.PMMC_CONFIG;
+  if (!C || !C.SUPABASE_URL || !C.SUPABASE_PUBLISHABLE_KEY) return null;
+  const r = await fetch(C.SUPABASE_URL + '/rest/v1/rpc/' + fn, {
+    method: 'POST',
+    headers: {
+      apikey: C.SUPABASE_PUBLISHABLE_KEY,
+      Authorization: 'Bearer ' + C.SUPABASE_PUBLISHABLE_KEY,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(body || {})
+  });
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+async function loadLiveLatest(){
+  try {
+    const evs = await rpcPublic('pmmc_public_events');
+    if (!Array.isArray(evs) || !evs.length) return null;
+    for (const ev of evs){
+      const stages = (ev.stages || []).slice().sort((a, b) => (b.stage_order || 0) - (a.stage_order || 0));
+      for (const st of stages){
+        const std = await rpcPublic('pmmc_public_standings', {p_stage: st.id});
+        if (Array.isArray(std) && std.length) return {event: ev, stage: st, rows: std.slice(0, 5)};
+      }
+    }
+  } catch (e) {}
+  return null;
+}
 async function load(){
   loadFailed = false; route();
-  try { const [s, ev] = await Promise.all([getJSON('data/site.json'), getJSON('data/events.json')]); SITE = s; EVENTS = (ev.events || []).filter(e => e && e.id && e.title); }
+  try {
+    const [s, ev, live] = await Promise.all([getJSON('data/site.json'), getJSON('data/events.json'), loadLiveLatest()]);
+    SITE = s; EVENTS = (ev.events || []).filter(e => e && e.id && e.title); liveLatest = live;
+  }
   catch(err){ loadFailed = true; }
   route();
   if (!navigator.onLine && SITE) toast(t('offline'));

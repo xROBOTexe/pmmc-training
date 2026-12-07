@@ -73,10 +73,11 @@ begin
   exception when unique_violation then null;
   end;
 
-  -- 6. Publish groups -> visible to anon without UIDs
+  -- 6. Publish groups -> visible to anon without UIDs (once event is public)
   set local role authenticated;
   perform set_config('request.jwt.claim.sub', v_admin::text, true);
   perform public.staff_publish_groups(v_st);
+  perform public.staff_set_event_public(v_trn, true);
   perform set_config('request.jwt.claim.sub', '', true);
   set local role anon;
   assert (select count(*) from public.pmmc_public_groups(v_trn)) = 2, 'anon should see 2 published teams';

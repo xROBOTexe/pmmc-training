@@ -88,6 +88,7 @@ begin
     jsonb_build_object('registration_id', v_reg_b, 'placement', 2, 'team_kills', 4, 'players', '[]'::jsonb)
   ));
   perform public.results_publish(v_m);
+  perform public.staff_set_event_public(v_ev, true);
 
   set local role anon;
   assert (select total_pts from public.pmmc_public_standings(v_st) where team_name = 'ONE BAND LADIES') = 19, 'standings 10 + 9';

@@ -168,11 +168,14 @@ begin
   assert (select ign from pmmc.players where registration_id = v_r1 and slot = 4) = 'Alpha4b', 'locked roster not changed after check-in close';
   set local role authenticated;
 
-  -- 12. Staff find captain + unlock; anon cannot see captains
+  -- 12. Staff find/list captains + unlock; anon cannot see captains
   perform set_config('request.jwt.claim.sub', v_admin::text, true);
   assert (select count(*) from public.staff_find_captains('capone')) = 1, 'staff find captain';
+  assert (select count(*) from public.staff_find_captains('')) >= 2, 'staff list all captains';
   set local role anon;
   begin perform public.staff_find_captains('cap'); raise exception 'TEST_FAIL anon find';
+  exception when insufficient_privilege then null; end;
+  begin perform public.staff_find_captains(''); raise exception 'TEST_FAIL anon list';
   exception when insufficient_privilege then null; end;
 
   -- 13. Withdraw = archive (row kept), and the team can register again
