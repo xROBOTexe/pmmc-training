@@ -119,7 +119,7 @@ begin
   perform set_config('request.jwt.claim.sub', v_admin::text, true);
   perform public.results_publish(v_m);
 
-  v_m := public.staff_create_match(v_w1, v_g1, 3, 'Sanhok');
+  v_m := public.staff_create_match(v_w1, v_g1, 3, 'Rondo');
   v_rows := (
     select jsonb_agg(jsonb_build_object(
       'registration_id', v_regs[idx], 'placement', idx,

@@ -250,7 +250,7 @@
         </details>
         <form id="mf" class="row" style="margin-bottom:12px">
           <div><label for="mnum">Match #</label><input id="mnum" type="number" min="1" value="1" required></div>
-          <div><label for="mmap">Carte (opt.)</label><input id="mmap" list="mapOpts" maxlength="30" placeholder="Erangel"><datalist id="mapOpts"><option value="Erangel"><option value="Miramar"><option value="Sanhok"><option value="Vikendi"></datalist></div>
+          <div><label for="mmap">Carte (opt.)</label><input id="mmap" list="mapOpts" maxlength="30" placeholder="Erangel"><datalist id="mapOpts"><option value="Erangel"><option value="Miramar"><option value="Rondo"></datalist></div>
           <div><button class="pri" type="submit">Créer match</button></div>
         </form>
         <p class="mut" id="resStatus"></p>
@@ -881,7 +881,7 @@
   };
 
   // ---------------- WhatsApp / Discord Slot-List Import (ported from slot_parser.py)
-  const SKIP_SLOT_TEAMS = new Set(["EMPTY","BYE","NONE","/","-","--","RESERVED","TBD","TBA","MAPS","MAP","ERA","MIR","RON","SANHOK","ERANGEL"]);
+  const SKIP_SLOT_TEAMS = new Set(["EMPTY","BYE","NONE","/","-","--","RESERVED","TBD","TBA","MAPS","MAP","ERA","MIR","RON","ERANGEL","MIRAMAR","RONDO"]);
   const cleanSlotLine = s => String(s || "")
     .replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F\u200D]/gu, "")
     .replace(/[*_`~]/g, "")

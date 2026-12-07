@@ -174,7 +174,7 @@
     const th = $("mapThumb");
     if (!mid){ if (th) th.style.display="none"; $("maBody").innerHTML = `<tr><td colspan="6" class="mut">${esc(T[L].none)}</td></tr>`; return; }
     const mTxt = (($("ma").selectedOptions[0] || {}).textContent || "").toLowerCase();
-    const mapKey = ["erangel","miramar","sanhok","vikendi"].find(k => mTxt.includes(k));
+    const mapKey = ["erangel","miramar","rondo"].find(k => mTxt.includes(k));
     if (th){ if (mapKey){ th.src = `assets/img/map-${mapKey}.webp`; th.alt = mapKey; th.style.display = "block"; } else th.style.display = "none"; }
     const { data } = await sb.rpc("pmmc_public_match", { p_match: mid });
     $("maBody").innerHTML = (data || []).map(r => `<tr>
