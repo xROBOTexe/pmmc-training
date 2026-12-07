@@ -41,12 +41,12 @@
 }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; overflow-x: hidden; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; overflow-x: clip; }
 
 body {
   margin: 0;
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
   color: var(--txt);
   font: 15px/1.5 "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   background-color: var(--bg);
@@ -878,3 +878,48 @@ body.has-hub { padding-bottom: 76px; }
 @media (min-width: 900px) { .hub-tabbar { display: none; } }
 body.live .hub-top, body.live .hub-tabbar { display: none !important; }
 body.live { padding-bottom: 0 !important; }
+
+/* iPhone / iOS Safari mobile ergonomics: >=16px inputs (no auto-zoom), >=44px touch targets, safe areas */
+body { font-size: 16px; line-height: 1.5; }
+.mut { font-size: 14px; }
+.notice { font-size: 13.5px; }
+label, th { font-size: 12px; }
+table { font-size: 15px; }
+input, select, textarea, .tool-box textarea, .kill-item input { font-size: 16px; }
+input:not([type="checkbox"]), select, button, .lnk, .btn { min-height: 44px; }
+.pl-sel, .tk-in, .k-in { min-height: 44px; font-size: 16px; }
+
+.hub-top { padding-top: env(safe-area-inset-top, 0px); }
+.hub-top-in {
+  padding-left: max(12px, env(safe-area-inset-left, 0px));
+  padding-right: max(12px, env(safe-area-inset-right, 0px));
+}
+body.has-hub { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+@media (min-width: 900px) { body.has-hub { padding-bottom: 0; } }
+
+@media (max-width: 600px) {
+  .wrap {
+    padding: 12px max(12px, env(safe-area-inset-left, 0px)) 24px max(12px, env(safe-area-inset-right, 0px));
+  }
+  .card { padding: 16px 14px; }
+  .card.arch { border-radius: 28px 28px var(--radius) var(--radius); padding-top: 22px; }
+  #who { display: none; }
+  .hub-tools { gap: 6px; flex-wrap: nowrap; }
+  .hub-tools button, .hub-tools .lnk { min-height: 40px; padding: 6px 10px; font-size: 14px; white-space: nowrap; }
+  .tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px;
+    padding: 6px;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button { flex: none; min-height: 44px; padding: 8px 14px; font-size: 14px; white-space: nowrap; }
+  .bar > select, .bar > input:not([type="checkbox"]):not([type="number"]) { width: 100% !important; min-width: 0 !important; }
+  .stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .stat-card { padding: 10px 8px; }
+  .stat-val { font-size: 24px; }
+  .stat-lbl { font-size: 10.5px; letter-spacing: 0.4px; }
+  th, td { padding: 10px 8px; }
+}

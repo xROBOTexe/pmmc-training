@@ -338,3 +338,10 @@ table.res-mini .tot{font-weight:700;color:var(--gold)}
 .kicker i,.st-ongoing::before{animation:none}
 table.res-mini{width:100%;display:table;margin:0}
 table.res-mini td.num,table.res-mini th.num{text-align:right}
+@media(max-width:600px){
+  .feature{border-radius:28px 28px 14px 14px}
+  .feature-bd{padding:22px 16px 22px}
+  .ticket{border-radius:28px 28px 16px 16px;padding-top:24px}
+  .side{padding:16px 14px}
+  .btn.sm{min-height:44px;padding:0 14px;font-size:15px}
+}
