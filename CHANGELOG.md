@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-08: Team logo library rebuilt from the PMMC logo folders
+- `assets/team-logos/` replaces `assets/logos/`: 364 logos from PSD DESIINGS/08 LOGO LIBRARY (TEAMS, LADIES TEAMS) first, then MOROCCAN TEAMS LOGOS and the old app folder. 256 px WebP (was 160 px), trimmed, transparency kept. Duplicates merged (curated version kept), 4 broken flat images dropped.
+- `index.json` v2: `logos {key: {n: name, t: tag}}` + `alias {team name or tag: key}` (old file names, tags like PWR/UR/X7, duplicates), so most teams get the right logo with no staff work (Ladies Training #15: 16/16).
+- Photoshop: 512 px PNG copies in `PMMC_v2/assets/logos_pmmc/<key>.png` (outside the repo); the JSX asks for that folder. Build scripts kept there (`build_logos.py`, `dedupe_logos.py`).
+
 ## 2026-12-07: Studio PSD templates + Photoshop export
 - `studio.html`: new "Modèle" choice for Classement général and Résultat d'un match: Design PMMC (vert), PSD violet 16 équipes (`assets/templates/psd-overall-ranking-violet.webp`, clean base of the OVERALL RANKING PSD, 1080 x 1350), or Mon fond (local image, never uploaded). Editable title and bottom banner. Live link keeps `tpl`, `title`, `foot`.
 - `studio.html`: "Exporter pour Photoshop (CSV / JSX)" downloads a Photoshop Variables CSV and a .jsx script that fills text layers named `title`, `footer`, `r01_team` ... `r16_tt` (or `f01_ign` ... for fraggers, `mvp_*` for MVP) and saves a PNG + PSD copy.

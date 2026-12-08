@@ -115,7 +115,7 @@
           <ol class="mut" style="margin:8px 0 0;padding-left:20px">
             <li>Dans le PSD, renommez chaque calque texte avec un des noms ci-dessous (une seule fois, puis enregistrez le PSD comme modèle).</li>
             <li><b>JSX</b> : ouvrez le PSD, puis Fichier &gt; Scripts &gt; Parcourir et choisissez le fichier .jsx. Un calque dont la valeur est vide est masqué.</li>
-            <li><b>Logos</b> : les calques <code>r01_logo</code>… doivent être des objets dynamiques. Le script prend les logos dans un dossier <code>logos</code> à côté du PSD, sinon il vous demande le dossier (PMMC_v2\assets\logos).</li>
+            <li><b>Logos</b> : les calques <code>r01_logo</code>… doivent être des objets dynamiques. Le script prend les logos dans un dossier <code>logos</code> à côté du PSD, sinon il vous demande le dossier (PMMC_v2\assets\logos_pmmc, logos en PNG 512 px).</li>
             <li><b>CSV</b> : si vos calques sont liés à des variables du même nom (Image &gt; Variables &gt; Définir), placez le CSV à côté du dossier <code>logos</code>, puis Image &gt; Variables &gt; Jeux de données &gt; Importer, encodage UTF-8, puis Fichier &gt; Exporter &gt; Jeux de données en fichiers.</li>
           </ol>
           <p class="ps-names mut" id="psNames" style="margin:10px 0 0"></p>
@@ -188,27 +188,30 @@
       : miss.length === 2 ? "Polices du PSD absentes de cet ordinateur : Druk Bold Italic et Impact, remplacées par Anton. Installez-les pour un rendu identique au PSD."
       : `Police du PSD absente de cet ordinateur : ${miss[0]}, remplacée par Anton. Installez-la pour un rendu identique au PSD.`;
   }
-  // ---------------- logo library (assets/logos/<key>.webp, original PNG names in index.json)
-  let LOGOS = {}, logoNorm = {}, logoEdits = {}, staffSb = null, isStaff = false;
+  // ---------------- logo library: assets/team-logos/<key>.webp (256 px). index.json: logos {key: {n: name, t: tag}},
+  // alias {normalised team name or tag: key} built from the PMMC logo folders (old names, tags, duplicates)
+  let LOGOS = {}, ALIAS = {}, STRIPPED = {}, logoEdits = {}, staffSb = null, isStaff = false;
   const norm = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’'`]/g, "").replace(/[^a-z0-9]+/g, "");
-  const strip = n => n.replace(/(esports?|team|gaming|clan|squad)$/g, "").replace(/^team/, "");
+  const strip = n => n.replace(/(esports?|esp|sports?|team|gaming|clan|squad|girls|ladies)+$/g, "").replace(/^team/, "");
   async function loadLogos(){
-    try { LOGOS = (await (await fetch("assets/logos/index.json", { cache: "no-cache" })).json()).logos || {}; } catch (e) { LOGOS = {}; }
-    logoNorm = {};
-    Object.keys(LOGOS).forEach(k => { const n = norm(k); if (!logoNorm[n]) logoNorm[n] = k; const sn = strip(n); if (sn.length > 2 && !logoNorm["~" + sn]) logoNorm["~" + sn] = k; });
-    $("logoKeys").innerHTML = Object.keys(LOGOS).sort().map(k => `<option value="${esc(k)}">`).join("");
+    try { const d = await (await fetch("assets/team-logos/index.json", { cache: "no-cache" })).json(); LOGOS = d.logos || {}; ALIAS = d.alias || {}; } catch (e) { LOGOS = {}; ALIAS = {}; }
+    STRIPPED = {};
+    Object.keys(LOGOS).sort().forEach(k => { const sn = strip(norm(LOGOS[k].n)); if (sn.length > 1 && !STRIPPED[sn]) STRIPPED[sn] = k; });
+    Object.keys(ALIAS).forEach(a => { const sn = strip(a); if (sn.length > 2 && !STRIPPED[sn]) STRIPPED[sn] = ALIAS[a]; });
+    $("logoKeys").innerHTML = Object.keys(LOGOS).sort().map(k => `<option value="${esc(k)}" label="${esc(LOGOS[k].n)}">`).join("");
   }
   // returns { key, how }: how = "saved" (staff link), "edit" (changed here), "auto" (name match), "" (none)
   function logoFor(r){
     const n = norm(r.team);
     if (n in logoEdits) return { key: logoEdits[n], how: "edit" };
     if (r.logo && LOGOS[r.logo]) return { key: r.logo, how: "saved" };
-    let k = logoNorm[n] || (strip(n).length > 2 ? logoNorm["~" + strip(n)] : "");
-    const tg = norm(r.tag);
-    if (!k && tg.length >= 2 && LOGOS[tg]) k = tg;
-    return { key: k || "", how: k ? "auto" : "" };
+    const sn = strip(n), tg = norm(r.tag);
+    let k = ALIAS[n] || (sn.length > 1 && (ALIAS[sn] || STRIPPED[sn])) || "";
+    if (!k && tg.length >= 2) k = ALIAS[tg] || "";
+    if (!k && n.length >= 5){ const c = Object.keys(ALIAS).filter(a => a.length >= 5 && (a.startsWith(n) || n.startsWith(a))).sort((x, y) => y.length - x.length)[0]; if (c) k = ALIAS[c]; }
+    return { key: LOGOS[k] ? k : "", how: LOGOS[k] ? "auto" : "" };
   }
-  const logoSrc = k => `assets/logos/${k}.webp`;
+  const logoSrc = k => `assets/team-logos/${k}.webp`;
   const imgCache = {};
   let tpl = (q.get("tpl") === "custom" || TPLS[q.get("tpl")]) ? q.get("tpl") : "site";
   let customImg = null, matchRes = [];
@@ -573,7 +576,7 @@
     for (let i = 0; i < 16; i++){
       const r = list[i], n = "r" + pad2(i + 1);
       const lk = r ? logoFor(r).key : "";
-      v.push([n + "_rank", r ? pad2(r.rank) : ""], [n + "_logo", lk ? (LOGOS[lk] || lk + ".png") : ""], [n + "_tag", r ? r.tag : ""], [n + "_team", r ? r.team : ""], [n + "_wwcd", r ? pad2(r.wwcd) : ""], [n + "_pp", r ? pad2(r.pp) : ""], [n + "_kp", r ? pad2(r.kp) : ""], [n + "_tt", r ? pad2(r.tt) : ""]);
+      v.push([n + "_rank", r ? pad2(r.rank) : ""], [n + "_logo", lk ? lk + ".png" : ""], [n + "_tag", r ? r.tag : ""], [n + "_team", r ? r.team : ""], [n + "_wwcd", r ? pad2(r.wwcd) : ""], [n + "_pp", r ? pad2(r.pp) : ""], [n + "_kp", r ? pad2(r.kp) : ""], [n + "_tt", r ? pad2(r.tt) : ""]);
     }
     return v;
   }
@@ -623,7 +626,7 @@ walk(doc);
 if (logoLayers.length){
   var here; try { here = doc.path; } catch (e) { here = null; }
   var dir = here ? new Folder(here + "/logos") : null;
-  if (!dir || !dir.exists) dir = Folder.selectDialog("Choisissez le dossier des logos PMMC (PMMC_v2\\\\assets\\\\logos)");
+  if (!dir || !dir.exists) dir = Folder.selectDialog("Choisissez le dossier des logos PMMC (PMMC_v2\\\\assets\\\\logos_pmmc)");
   if (dir){
     var ru = app.preferences.rulerUnits; app.preferences.rulerUnits = Units.PIXELS;
     for (var j = 0; j < logoLayers.length; j++){
