@@ -19,12 +19,18 @@
   .room { margin-top: 12px; padding: 12px; border-radius: 12px; background: var(--bg); border: 1px solid rgba(227, 178, 60, 0.45); }
   .room button { border-color: var(--acc); color: var(--acc); background: transparent; min-height: 44px; }
   .room b { font-size: 20px; letter-spacing: 1px; }
-  .pl-grid { display: grid; grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: center; }
+  .pl-grid { display: grid; gap: 8px; }
+  .pl-row { display: grid; grid-template-columns: 34px minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, .9fr) 76px; gap: 8px; align-items: center; }
+  .pl-head { color: var(--mut); font-size: 12px; font-weight: 700; }
   .pl-grid .n { color: var(--mut); font-weight: 700; text-align: center; }
   .warn { color: var(--acc-hi); font-weight: 600; }
   .notice a, .mut a { color: var(--acc-hi); }
   .seg { display: grid; gap: 8px; margin-top: 6px; }
-  @media (max-width: 560px) { .pl-grid { grid-template-columns: 26px minmax(0, 1fr); } .pl-grid .uid { grid-column: 2; } }
+  @media (max-width: 760px) {
+    .pl-row { grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1fr); padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+    .pl-row .n { grid-column: 1; grid-row: 1 / 4; }
+    .pl-headrow { display: none; }
+  }
 </style>
 </head>
 <body data-page="captain">
@@ -96,6 +102,7 @@
           <div><label for="tTag">Tag (2 à 6)</label><input id="tTag" minlength="2" maxlength="6" required></div>
         </div>
         <label>Joueurs (4 titulaires obligatoires, 2 remplaçants optionnels)</label>
+        <p class="mut" style="margin:0 0 8px">Appareil, nationalité et niveau du compte sont obligatoires pour les événements PMCI (au moins 3 joueurs marocains, niveau 50 minimum).</p>
         <div class="pl-grid" id="plGrid"></div>
         <label style="margin-top:14px">Âge des joueurs</label>
         <div class="seg">
@@ -153,7 +160,13 @@
   const errText = e => {
     const raw = String((e && (e.message || e.error)) || e || ""); const [code, extra] = raw.split(":").map(x => (x || "").trim());
     if (code === "UID_TAKEN" && extra) return ERR.UID_TAKEN_EV + " (" + extra + ").";
-    if (code === "BAD_PLAYER" && extra) return ERR.BAD_PLAYER + " " + extra + ".";
+    if (code === "BAD_PLAYER" && extra) return ERR.BAD_PLAYER + " " + extra + ". Niveau entre 1 et 100.";
+    if (code === "PMCI_RULES") return "Règles PMCI non respectées : " + raw.slice(raw.indexOf(":") + 1).split(",").map(x => {
+      const [k, v] = x.split(":");
+      return { MISSING_DETAILS: `joueur ${v} : appareil, nationalité ou niveau manquant`, LEVEL_UNDER_50: `joueur ${v} : niveau du compte sous 50`,
+        MOROCCANS_UNDER_3: `au moins 3 joueurs marocains requis (vous en avez ${v})`, FORBIDDEN_NAME: "nom ou tag interdit (pays, marque, PUBG)",
+        NOT_ACCEPTED: "acceptez le règlement PMCI" }[k] || x;
+    }).join(" ; ") + ".";
     if (code === "LOCKED" && e.locked_until) return "Compte bloqué jusqu'à " + new Date(e.locked_until).toLocaleTimeString("fr-MA", { hour: "2-digit", minute: "2-digit" }) + ".";
     return ERR[code] || ("Erreur : " + raw);
   };
@@ -214,11 +227,15 @@
   function renderTeam(){
     const t = dash.team, pl = t ? t.players : [];
     $("tName").value = t ? t.name : ""; $("tTag").value = t ? t.tag : "";
-    $("plGrid").innerHTML = [1, 2, 3, 4, 5, 6].map(n => {
+    const NAT = [["", "Nationalité"], ["MA", "Marocaine"], ["DZ", "Algérienne"], ["TN", "Tunisienne"], ["EG", "Égyptienne"], ["MR", "Mauritanienne"], ["FR", "Française"], ["ES", "Espagnole"], ["XX", "Autre"]];
+    $("plGrid").innerHTML = `<div class="pl-row pl-headrow"><span></span><span class="pl-head">IGN</span><span class="pl-head">ID en jeu</span><span class="pl-head">Appareil</span><span class="pl-head">Nationalité</span><span class="pl-head">Niveau</span></div>` + [1, 2, 3, 4, 5, 6].map(n => {
       const p = pl.find(x => x.slot === n) || {}; const req = n <= 4;
-      return `<span class="n">${n}${req ? "" : "*"}</span>
+      return `<div class="pl-row"><span class="n">${n}${req ? "" : "*"}</span>
         <input data-ign="${n}" maxlength="20" placeholder="IGN ${req ? "" : "(remplaçant)"}" value="${esc(p.ign)}" ${req ? "required" : ""} aria-label="IGN joueur ${n}">
-        <input class="uid" data-uid="${n}" inputmode="numeric" pattern="[0-9]{5,12}" placeholder="ID en jeu" value="${esc(p.uid)}" ${req ? "required" : ""} aria-label="ID en jeu joueur ${n}">`;
+        <input class="uid" data-uid="${n}" inputmode="numeric" pattern="[0-9]{5,12}" placeholder="ID en jeu" value="${esc(p.uid)}" ${req ? "required" : ""} aria-label="ID en jeu joueur ${n}">
+        <input data-dev="${n}" maxlength="40" placeholder="Appareil (ex. iPhone 14)" value="${esc(p.device)}" aria-label="Appareil joueur ${n}">
+        <select data-nat="${n}" aria-label="Nationalité joueur ${n}">${NAT.map(([v, l]) => `<option value="${v}"${(p.nationality || "") === v ? " selected" : ""}>${l}</option>`).join("")}</select>
+        <input data-lvl="${n}" type="number" inputmode="numeric" min="1" max="100" placeholder="Niveau" value="${esc(p.account_level ?? "")}" aria-label="Niveau du compte joueur ${n}"></div>`;
     }).join("");
     $("ageA").checked = !!t && t.age_status === "all_adults"; $("ageM").checked = !!t && t.age_status === "minors_with_guardian";
   }
@@ -229,7 +246,8 @@
       const ign = document.querySelector(`[data-ign="${n}"]`).value.trim(), uid = document.querySelector(`[data-uid="${n}"]`).value.trim();
       if (!ign && !uid) continue;
       if (!ign || !uid) return show("err", `Joueur ${n} : remplissez l'IGN et l'ID en jeu, ou laissez les deux vides.`);
-      players.push({ ign, uid });
+      const device = document.querySelector(`[data-dev="${n}"]`).value.trim(), nationality = document.querySelector(`[data-nat="${n}"]`).value, lvl = document.querySelector(`[data-lvl="${n}"]`).value.trim();
+      players.push({ ign, uid, device, nationality, account_level: lvl === "" ? "" : String(Math.round(+lvl)) });
     }
     const age = (document.querySelector('input[name="age"]:checked') || {}).value;
     const { error } = await sb.rpc("captain_save_team", { p_name: $("tName").value.trim(), p_tag: $("tTag").value.trim(), p_players: players, p_age: age });
@@ -253,7 +271,8 @@
       if (ev.start_at) lines.push(`Match : <b>${esc(fmt(ev.start_at))}</b>`);
       if (ev.type === "training" && ev.checkin_opens_at) lines.push(`Check-in : ${esc(fmt(ev.checkin_opens_at))} &rarr; ${esc(fmt(ev.checkin_closes_at))}`);
       const acts = [];
-      if (!r && ev.registration_open && dash.team) acts.push(`<button class="pri cta" data-reg="${esc(ev.id)}">Inscrire ${esc(dash.team.tag)}</button>`);
+      if (!r && ev.registration_open && dash.team) acts.push(`<button class="pri cta" data-reg="${esc(ev.id)}" data-pmci="${ev.ruleset === "pmci" ? 1 : ""}">Inscrire ${esc(dash.team.tag)}</button>`);
+      if (ev.ruleset === "pmci") lines.push(`Règlement PMCI : au moins 3 joueurs marocains, niveau 50 minimum, mobile uniquement, pas de PUBG Korea. Le roster est bloqué après l'inscription.`);
       if (r && r.status === "approved" && ev.type === "training" && !r.checked_in_at && ciOpen) acts.push(`<button class="pri cta" data-ci="${esc(ev.id)}">Confirmer notre présence (check-in)</button>`);
       if (r && r.status !== "rejected" && r.roster_editable) acts.push(`<button class="dan" data-wd="${esc(ev.id)}">Se retirer</button>`);
       const notes = [];
@@ -263,14 +282,16 @@
       const room = ev.room ? `<div class="room">Room ID : <b>${esc(ev.room.room_id)}</b> <button type="button" data-copy="${esc(ev.room.room_id)}">Copier</button><br>
         Mot de passe : <b>${esc(ev.room.room_password)}</b> <button type="button" data-copy="${esc(ev.room.room_password)}">Copier</button>
         <div class="notice">Ne partagez jamais la room. Mis à jour : ${esc(fmt(ev.room.updated_at))}</div></div>` : "";
-      return `<div class="ev-card"><div class="ev-head"><div><h3>${esc(ev.name)}</h3><span class="mut">${ev.type === "tournament" ? "Tournoi" : "Training"}${ev.registration_open ? " · inscriptions ouvertes" : ""}</span></div>${statusPill(r)}</div>
+      return `<div class="ev-card"><div class="ev-head"><div><h3>${esc(ev.name)}</h3><span class="mut">${ev.ruleset === "pmci" ? "PMCI" : ev.type === "tournament" ? "Tournoi" : "Training"}${ev.registration_open ? " · inscriptions ouvertes" : ""}</span></div>${statusPill(r)}</div>
         ${lines.length ? `<div class="notice">${lines.join("<br>")}</div>` : ""}${notes.length ? `<div style="margin-top:8px">${notes.join(" ")}</div>` : ""}
         ${room}${acts.length ? `<div class="ev-actions">${acts.join("")}</div>` : ""}</div>`;
     }).join("") || `<p class="mut">Aucun événement ouvert pour le moment. Suivez les annonces sur le <a href="${esc(DISCORD)}" target="_blank" rel="noopener noreferrer">Discord PMMC</a>.</p>`;
     const on = (attr, fn, okMsg, ask) => $("evList").querySelectorAll(`button[${attr}]`).forEach(b => b.onclick = async () => {
       if (ask && !confirm(ask)) return;
+      const pmci = fn === "captain_register" && b.dataset.pmci === "1";
+      if (pmci && !confirm("Règlement PMCI\n\n- Au moins 3 joueurs marocains, 2 présents en jeu\n- Niveau du compte 50 minimum\n- Mobile uniquement : pas d'iPad, d'émulateur, Red Magic, Asus, Black Shark\n- Pas de PUBG Korea\n- Aucun changement de roster après l'inscription\n\nNotre équipe respecte ce règlement.")) return;
       b.disabled = true;
-      const args = { p_event: b.getAttribute(attr) }; if (fn === "captain_register") args.p_notice = C.NOTICE_VERSION || "";
+      const args = { p_event: b.getAttribute(attr) }; if (fn === "captain_register") args.p_notice = pmci ? "pmci-rules-v1" : (C.NOTICE_VERSION || "");
       const { error } = await sb.rpc(fn, args);
       b.disabled = false;
       if (error) return show("err", errText(error));

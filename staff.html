@@ -185,6 +185,11 @@
         </div>
         <div class="tw"><table><thead><tr><th>Équipe</th><th>Tag</th><th>Statut</th><th>Joueur</th><th>IGN</th><th>UID</th><th>Inscrit le</th><th>Actions</th></tr></thead><tbody id="regs"></tbody></table></div>
         <p class="mut" id="regcount"></p>
+        <details class="tool-box hide" id="pmciBox">
+          <summary><b>Contrôle PMCI</b> <span class="mut" id="pmciSum"></span></summary>
+          <p class="mut">Vérifié automatiquement à l'inscription. Reste à contrôler par le staff : les exclusions (vainqueur weekly, top 4 du weekly final ce mois, top 4 du monthly pendant 4 mois), les bans et l'appareil réel.</p>
+          <div class="tw"><table><thead><tr><th>Équipe</th><th>Statut</th><th>Joueurs</th><th>Marocains</th><th>Niveau min.</th><th>Problèmes</th></tr></thead><tbody id="pmciBody"></tbody></table></div>
+        </details>
       </div>
     </section>
 
@@ -482,11 +487,11 @@
     const hideClosed = $("hideClosed").checked;
     const visibleEvents = activeEvents();
     $("evs").innerHTML = visibleEvents.map(e => `<tr>
-      <td>${esc(e.name)}</td><td>${e.type === "tournament" ? "Tournoi" : "Training"}</td>
+      <td>${esc(e.name)}${e.ruleset === "pmci" ? ' <span class="pill on">PMCI</span>' : ""}</td><td>${e.type === "tournament" ? "Tournoi" : "Training"}</td>
       <td>${e.approved_teams} approuvée(s) · ${e.pending_teams} attente / ${e.max_teams}</td>
       <td><span class="pill ${e.is_open ? "on" : "off"}">${e.is_open ? "Ouvert" : "Fermé"}</span></td>
       <td><span class="pill ${e.is_public ? "on" : "waitlist"}">${e.is_public ? "Public" : "Privé"}</span></td>
-      <td><div class="bar"><button data-ev="${esc(e.id)}" data-open="${e.is_open ? 0 : 1}">${e.is_open ? "Fermer" : "Ouvrir"}</button><button data-pub="${esc(e.id)}" data-val="${e.is_public ? 0 : 1}">${e.is_public ? "Passer privé" : "Rendre public"}</button></div></td>
+      <td><div class="bar"><button data-ev="${esc(e.id)}" data-open="${e.is_open ? 0 : 1}">${e.is_open ? "Fermer" : "Ouvrir"}</button><button data-pub="${esc(e.id)}" data-val="${e.is_public ? 0 : 1}">${e.is_public ? "Passer privé" : "Rendre public"}</button><button data-rules="${esc(e.id)}" data-val="${e.ruleset === "pmci" ? "standard" : "pmci"}">${e.ruleset === "pmci" ? "Retirer règles PMCI" : "Règles PMCI"}</button></div></td>
     </tr>`).join("") || `<tr><td colspan="6" class="mut">${closedCount ? `Tous les événements sont fermés (${closedCount}). Décochez "Masquer les fermés" pour les afficher.` : "Aucun événement."}</td></tr>`;
 
     $("evs").querySelectorAll("button[data-ev]").forEach(b => b.onclick = async () => {
@@ -495,6 +500,13 @@
       if (error) return show("err", errText(error));
       if (!opening && $("hideClosed").checked) show("ok", "Événement fermé et masqué (décochez 'Masquer les fermés' pour le revoir).");
       loadEvents();
+    });
+    $("evs").querySelectorAll("button[data-rules]").forEach(b => b.onclick = async () => {
+      const v = b.dataset.val;
+      if (v === "pmci" && !confirm("Appliquer le règlement PMCI à cet événement ?\n\nLes capitaines devront donner appareil, nationalité et niveau ; au moins 3 Marocains, niveau 50 minimum ; roster bloqué après inscription.")) return;
+      const { error } = await sb.rpc("staff_set_event_ruleset", { p_event: b.dataset.rules, p_ruleset: v });
+      if (error) return show("err", errText(error));
+      show("ok", v === "pmci" ? "Règles PMCI appliquées." : "Règles PMCI retirées."); loadEvents();
     });
     $("evs").querySelectorAll("button[data-pub]").forEach(b => b.onclick = async () => {
       const pub = b.dataset.val === "1";
@@ -592,7 +604,20 @@
   };
 
   const ST_LABEL = { pending: "En attente", approved: "Approuvée", rejected: "Refusée", waitlist: "Attente" };
+  async function loadPmciCheck(){
+    const ev = $("evsel").value, e = eventsCache.find(x => x.id === ev);
+    $("pmciBox").classList.toggle("hide", !e || e.ruleset !== "pmci");
+    if (!e || e.ruleset !== "pmci") return;
+    const { data, error } = await sb.rpc("staff_pmci_check", { p_event: ev });
+    if (error) return show("err", errText(error));
+    const L = { MISSING_DETAILS: v => `joueur ${v} : infos manquantes`, LEVEL_UNDER_50: v => `joueur ${v} : niveau < 50`, MOROCCANS_UNDER_3: v => `${v} Marocain(s) seulement`, FORBIDDEN_NAME: () => "nom / tag interdit" };
+    const bad = (data || []).filter(r => r.issues && r.issues.length).length;
+    $("pmciSum").textContent = `${(data || []).length} équipe(s), ${bad} avec problème(s)`;
+    $("pmciBody").innerHTML = (data || []).map(r => `<tr><td><b>${esc(r.team_tag)}</b> ${esc(r.team_name)}</td><td>${esc(r.status)}</td><td>${r.players}</td><td>${r.moroccans}</td><td>${r.min_level ?? "–"}</td>
+      <td>${r.issues && r.issues.length ? `<span class="pill rejected">${esc(r.issues.map(x => { const [k, v] = x.split(":"); return (L[k] || (() => x))(v); }).join(" · "))}</span>` : '<span class="pill on">OK</span>'}</td></tr>`).join("") || `<tr><td colspan="6" class="mut">Aucune inscription.</td></tr>`;
+  }
   async function loadRegs(){
+    loadPmciCheck();
     const ev = $("evsel").value;
     if (!ev){ $("regs").innerHTML = ""; $("regcount").textContent = ""; rows = []; return; }
     const { data, error } = await sb.rpc("staff_list_registrations", { p_event: ev, p_status: $("stsel").value || null });

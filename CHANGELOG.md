@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-15: PMCI registration (rules from Rulebook PMCI Morocco + PMCI registration form)
+- Captain team form: device, nationality and account level per player (like the PMCI Google Form).
+- `sql/14-pmci-registration.sql` (+ `tests-pmci.sql`, check-security `file_14_applied`): `events.ruleset` ('standard' | 'pmci'); PMCI events refuse a registration unless >= 3 Moroccan players, every player level >= 50, no country / brand / PUBG name, rules accepted; PMCI rosters are locked after registration. `staff_set_event_ruleset`, `staff_pmci_check`, `staff_list_events` returns ruleset.
+- Staff: "Règles PMCI" button per event (Événements) and a "Contrôle PMCI" box in Équipes. Exclusions (weekly/monthly winners), bans and real device stay a staff check.
+
 ## 2026-12-15: Analysis tools and Excel export (Tournament Command merged)
 - New `analysis.js` (shared, ported from PMMC_Tournament_Command.html, same scoring and tie-break as `pmmc.stage_standings`).
 - `results.html` (public, `pmmc_public_*` only): new "Analyse" card per group: Rang après chaque map (bump chart, top 8), Matrice des points, Course au titre (maps restantes + kills max par map).
