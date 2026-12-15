@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-15: Analysis tools and Excel export (Tournament Command merged)
+- New `analysis.js` (shared, ported from PMMC_Tournament_Command.html, same scoring and tie-break as `pmmc.stage_standings`).
+- `results.html` (public, `pmmc_public_*` only): new "Analyse" card per group: Rang après chaque map (bump chart, top 8), Matrice des points, Course au titre (maps restantes + kills max par map).
+- `staff.html` > Résultats > "Analyse staff et export Excel" (staff only, drafts optional): Contrôle des kills (team kills vs players, duplicate places, teams without a place), Et si… (prochain map, nothing saved), matrix, rank chart, title race.
+- Excel export without any library or CDN (`xlsx-lite.js`): sheets MAP n, OVERALL, PLAYERS INFO AND TEAMS, PLAYERS KILLS in the layout and colours of PUBG_Official_Results_Series_07.xlsx (formulas for totals). CSV export of the standings (UTF-8 BOM for Excel).
+- `styles.css` analysis styles; cache `styles.css?v=8` on results/staff.
+
 ## 2026-12-08: Team logo library rebuilt from the PMMC logo folders
 - `assets/team-logos/` replaces `assets/logos/`: 364 logos from PSD DESIINGS/08 LOGO LIBRARY (TEAMS, LADIES TEAMS) first, then MOROCCAN TEAMS LOGOS and the old app folder. 256 px WebP (was 160 px), trimmed, transparency kept. Duplicates merged (curated version kept), 4 broken flat images dropped.
 - `index.json` v2: `logos {key: {n: name, t: tag}}` + `alias {team name or tag: key}` (old file names, tags like PWR/UR/X7, duplicates), so most teams get the right logo with no staff work (Ladies Training #15: 16/16).

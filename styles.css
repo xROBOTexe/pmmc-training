@@ -923,3 +923,18 @@ body.has-hub { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
   .stat-lbl { font-size: 10.5px; letter-spacing: 0.4px; }
   th, td { padding: 10px 8px; }
 }
+
+/* Analysis (results.html public views, staff.html staff views) */
+.ana-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.ana-tabs .btn.on, .ana-tabs button.on { border-color: var(--acc); background: var(--acc-soft); color: var(--acc-hi); }
+.ana-opts { gap: 8px; margin-bottom: 8px; align-items: center; }
+.ana-opts label { margin: 0; }
+#anaBody svg, #saBody svg { display: block; max-width: 100%; height: auto; }
+.ana-mx td.c, .ana-mx th.c { text-align: center; line-height: 1.15; white-space: nowrap; }
+.ana-mx td.c small, .ana-mx th.c small { display: block; font-size: 11px; font-weight: 500; opacity: .8; }
+.pill.ana-alive { background: rgba(61, 220, 132, 0.16); color: #3ddc84; }
+.pill.ana-out { background: rgba(193, 39, 45, 0.18); color: #ff8a8f; }
+.ana-issues { margin: 0; padding-left: 18px; color: #ffb4a8; }
+.ana-ok { color: var(--ok); margin: 0; }
+.ana-wi { display: grid; grid-template-columns: minmax(0, 1fr) 90px 90px; gap: 8px; align-items: center; margin-bottom: 6px; }
+.ana-up { color: #3ddc84; font-weight: 700; } .ana-dn { color: #ff8a8f; font-weight: 700; }

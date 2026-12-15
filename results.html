@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0a120e">
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body data-page="results">
 <header class="hub-top">
@@ -45,6 +45,23 @@
     <div class="tw"><table><thead><tr><th>#</th><th data-t="team"></th><th>Tag</th><th data-t="matches"></th><th>WWCD</th><th data-t="placePts"></th><th>Kills</th><th>Total</th></tr></thead><tbody id="stdBody"></tbody></table></div>
   </div>
 
+  <div class="card" id="anaCard">
+    <div class="bar" style="justify-content:space-between;margin-bottom:10px">
+      <h2 style="margin:0" data-t="analysis"></h2>
+      <div class="ana-tabs" role="tablist">
+        <button type="button" role="tab" class="btn on" aria-selected="true" data-ana="bump" data-t="anaBump"></button>
+        <button type="button" role="tab" class="btn" aria-selected="false" data-ana="matrix" data-t="anaMatrix"></button>
+        <button type="button" role="tab" class="btn" aria-selected="false" data-ana="race" data-t="anaRace"></button>
+      </div>
+    </div>
+    <div class="bar ana-opts" id="anaRaceOpts" style="display:none">
+      <label for="anaLeft" data-t="anaLeft"></label><select id="anaLeft" style="width:auto"></select>
+      <label for="anaCap" data-t="anaCap"></label><input id="anaCap" type="number" min="5" max="40" value="20" style="width:90px">
+    </div>
+    <p class="mut" id="anaNote" style="margin:0 0 8px"></p>
+    <div id="anaBody"></div>
+  </div>
+
   <div class="card">
     <div class="card-head" style="margin-bottom:10px">
       <div class="bar">
@@ -77,6 +94,7 @@
 <script src="config.js"></script>
 <script src="nav.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="analysis.js?v=1"></script>
 <script>
 (function(){
   const C = window.PMMC_CONFIG;
@@ -87,13 +105,20 @@
     fr:{ev:"Événement",st:"Étape",gr:"Groupe",all:"Tous les groupes",standings:"Classement général",
       share:"Copier le lien",poster:"Créer l'affiche",psExport:"Photoshop (CSV / JSX)",
       copyDiscord:"Copier pour Discord",copied:"Copié !",team:"Équipe",matches:"Matchs",placePts:"Pts Place",
-      matchTitle:"Résultats par match",fraggers:"Top 10 Fraggers",qualified:"Équipes qualifiées",fromStage:"Étape",none:"Aucune donnée publiée."},
+      matchTitle:"Résultats par match",fraggers:"Top 10 Fraggers",qualified:"Équipes qualifiées",fromStage:"Étape",none:"Aucune donnée publiée.",
+      analysis:"Analyse",anaBump:"Rang après chaque map",anaMatrix:"Matrice des points",anaRace:"Course au titre",anaLeft:"Maps restantes",anaCap:"Kills max par map",
+      anaPickGroup:"Choisissez un groupe pour voir l'analyse.",anaBumpNote:"Top 8 actuel : rang cumulé après chaque map.",anaMatrixNote:"Chaque équipe sur chaque map. La couleur suit les points du map.",
+      anaRaceNote:"Plafond = points actuels + maps restantes x (WWCD 10 + kills max). Ce que chaque équipe doit faire au prochain map si le leader ne marque rien."},
     en:{ev:"Event",st:"Stage",gr:"Group",all:"All groups",standings:"Overall Standings",
       share:"Copy link",poster:"Make poster",psExport:"Photoshop (CSV / JSX)",
       copyDiscord:"Copy for Discord",copied:"Copied!",team:"Team",matches:"Matches",placePts:"Place Pts",
-      matchTitle:"Match Results",fraggers:"Top 10 Fraggers",qualified:"Qualified Teams",fromStage:"Stage",none:"No published data yet."}
+      matchTitle:"Match Results",fraggers:"Top 10 Fraggers",qualified:"Qualified Teams",fromStage:"Stage",none:"No published data yet.",
+      analysis:"Analysis",anaBump:"Rank after each map",anaMatrix:"Points matrix",anaRace:"Title race",anaLeft:"Maps left",anaCap:"Max kills per map",
+      anaPickGroup:"Pick a group to see the analysis.",anaBumpNote:"Current top 8: cumulative rank after every map.",anaMatrixNote:"Every team on every map. Cell colour follows the points scored on that map.",
+      anaRaceNote:"Ceiling = current points + maps left x (WWCD 10 + max kills). What each team needs next map if the leader scores nothing."}
   };
-  let L = window.PMMC_LANG ? window.PMMC_LANG.get() : "fr", events = [], standingsRows = [], fraggersRows = [], qualifiedRows = [];
+  let L = window.PMMC_LANG ? window.PMMC_LANG.get() : "fr", events = [], standingsRows = [], fraggersRows = [], qualifiedRows = [], matchRows = [], anaView = "bump", anaData = null;
+  const matchCache = {};
 
   function renderLang(){
     document.documentElement.lang = L;
@@ -105,6 +130,7 @@
     L = (ev && ev.detail && ev.detail.lang) || (window.PMMC_LANG ? window.PMMC_LANG.get() : "fr");
     renderLang();
     drawStandings();
+    drawAnalysis();
     if (!$("ma").value) $("maBody").innerHTML = `<tr><td colspan="6" class="mut">${esc(T[L].none)}</td></tr>`;
     if (!fraggersRows.length) $("frBody").innerHTML = `<tr><td colspan="5" class="mut">${esc(T[L].none)}</td></tr>`;
   });
@@ -151,11 +177,45 @@
     const grps = new Map();
     standingsRows.forEach(r => grps.set(r.group_id, r.group_name));
     $("gr").innerHTML = `<option value="">${esc(T[L].all)}</option>` + [...grps.entries()].map(([id, n]) => `<option value="${esc(id)}">${esc(n)}</option>`).join("");
+    matchRows = ms || [];
     $("ma").innerHTML = (ms || []).map(m => `<option value="${esc(m.id)}">${esc(m.group_name)} · M${m.match_number}${m.map_name ? " (" + esc(m.map_name) + ")" : ""}</option>`).join("");
     syncStudioLink();
     drawStandings();
+    await loadAnalysis();
     await onMatch();
   }
+
+  // ---------------- analysis (rank after each map, points matrix, title race): public data of one group
+  async function loadAnalysis(){
+    const groups = [...new Set(standingsRows.map(r => r.group_id))];
+    const g = $("gr").value || (groups.length === 1 ? groups[0] : "");
+    if (!g){ anaData = null; drawAnalysis(); return; }
+    const ms = matchRows.filter(m => m.group_id === g).sort((a, b) => a.match_number - b.match_number);
+    const det = await Promise.all(ms.map(async m => {
+      const k = m.id + "|" + m.published_at;
+      if (!matchCache[k]){ const { data } = await sb.rpc("pmmc_public_match", { p_match: m.id }); matchCache[k] = data || []; }
+      return matchCache[k];
+    }));
+    anaData = {
+      teams: standingsRows.filter(r => r.group_id === g).map(r => ({ key: r.team_name, name: r.team_name, tag: r.team_tag })),
+      matches: ms.map((m, i) => ({ num: m.match_number, map: m.map_name, results: det[i].map(r => ({ key: r.team_name, rank: r.placement, kills: r.kills })) }))
+    };
+    drawAnalysis();
+  }
+  function drawAnalysis(){
+    const A = window.PMMCAna, body = $("anaBody");
+    document.querySelectorAll("[data-ana]").forEach(b => { const on = b.dataset.ana === anaView; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
+    $("anaRaceOpts").style.display = anaView === "race" && anaData ? "" : "none";
+    if (!A || !anaData){ $("anaNote").textContent = standingsRows.length ? T[L].anaPickGroup : ""; body.innerHTML = standingsRows.length ? "" : `<p class="mut">${esc(T[L].none)}</p>`; return; }
+    $("anaNote").textContent = T[L][{ bump: "anaBumpNote", matrix: "anaMatrixNote", race: "anaRaceNote" }[anaView]];
+    if (anaView === "bump") body.innerHTML = A.bump(anaData, Math.max(320, Math.min(body.clientWidth || 900, 1100)), 340, L);
+    else if (anaView === "matrix") body.innerHTML = A.matrix(anaData, L);
+    else body.innerHTML = A.race(anaData, +$("anaLeft").value || 0, Math.max(5, Math.min(40, +$("anaCap").value || 20)), L);
+  }
+  $("anaLeft").innerHTML = [0, 1, 2, 3, 4, 5, 6].map(n => `<option value="${n}"${n === 1 ? " selected" : ""}>${n}</option>`).join("");
+  document.querySelectorAll("[data-ana]").forEach(b => b.onclick = () => { anaView = b.dataset.ana; drawAnalysis(); });
+  $("anaLeft").onchange = drawAnalysis; $("anaCap").oninput = drawAnalysis;
+  let anaResize; window.addEventListener("resize", () => { clearTimeout(anaResize); anaResize = setTimeout(() => { if (anaView === "bump") drawAnalysis(); }, 200); });
 
   function filteredStandings(){
     const g = $("gr").value;
@@ -271,7 +331,7 @@
 
   $("ev").onchange = () => onEvent(null);
   $("st").onchange = onStage;
-  $("gr").onchange = () => { syncStudioLink(); drawStandings(); };
+  $("gr").onchange = () => { syncStudioLink(); drawStandings(); loadAnalysis(); };
   $("ma").onchange = onMatch;
   boot();
 })();

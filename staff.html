@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0a120e">
 <meta name="robots" content="noindex, nofollow">
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body data-page="staff">
 <header class="hub-top">
@@ -282,6 +282,26 @@
           <button type="button" class="dan" id="unpubMatchBtn">Dépublier</button>
           <span class="mut" id="resLobbyCheck"></span>
         </div>
+        <details class="tool-box" id="saBox" style="margin-top:16px">
+          <summary><b>Analyse staff et export Excel</b> <span class="mut">pour l'étape et le groupe choisis ci-dessus</span></summary>
+          <div class="bar" style="margin:8px 0">
+            <label class="check" style="margin:0"><input type="checkbox" id="saDrafts" checked> <span>Inclure les brouillons</span></label>
+          </div>
+          <div class="ana-tabs" role="tablist" style="margin-bottom:10px">
+            <button type="button" role="tab" data-sa="audit" class="on">Contrôle des kills</button>
+            <button type="button" role="tab" data-sa="whatif">Et si… (prochain map)</button>
+            <button type="button" role="tab" data-sa="matrix">Matrice des points</button>
+            <button type="button" role="tab" data-sa="bump">Rang après chaque map</button>
+            <button type="button" role="tab" data-sa="race">Course au titre</button>
+          </div>
+          <p class="mut" id="saNote" style="margin:0 0 8px"></p>
+          <div id="saBody"></div>
+          <div class="bar" style="margin-top:12px">
+            <button type="button" class="pri" id="saXlsx">Exporter Excel (.xlsx)</button>
+            <button type="button" id="saCsv">Exporter CSV (classement)</button>
+            <span class="mut" id="saMsg"></span>
+          </div>
+        </details>
       </div>
     </section>
 
@@ -342,6 +362,8 @@
 <script src="config.js"></script>
 <script src="nav.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="analysis.js?v=1"></script>
+<script src="xlsx-lite.js?v=1"></script>
 <script>
 (function(){
   const C = window.PMMC_CONFIG;
@@ -845,6 +867,121 @@
   $("resSt").onchange = loadResGroups;
   $("resGr").onchange = loadResMatches;
   $("resMa").onchange = loadMatchEditor;
+
+  // ---------------- staff analysis + Excel export (kill audit, what-if, matrix, rank chart, title race)
+  let saView = "audit", saData = null, saWi = {};
+  const saTxt = el => ((el.selectedOptions[0] || {}).textContent || "").trim();
+  async function saLoad(){
+    const st = $("resSt").value, gr = $("resGr").value;
+    if (!st || !gr){ saData = null; return null; }
+    const { data: ms, error } = await sb.rpc("staff_list_matches", { p_stage: st, p_group: gr });
+    if (error){ $("saMsg").textContent = "Erreur : " + error.message; return null; }
+    const keep = (ms || []).filter(m => $("saDrafts").checked || m.status === "published");
+    const det = await Promise.all(keep.map(m => sb.rpc("results_get", { p_match: m.id }).then(r => r.data)));
+    const teamsBy = new Map();
+    det.forEach(d => ((d && d.teams) || []).forEach(t => { if (!teamsBy.has(t.registration_id)) teamsBy.set(t.registration_id, t); }));
+    saData = {
+      event: saTxt($("resEv")), stage: saTxt($("resSt")), group: saTxt($("resGr")),
+      teams: [...teamsBy.values()].map(t => ({ key: t.registration_id, name: t.team_name, tag: t.team_tag, slot: t.slot, players: t.players || [] })),
+      matches: keep.map((m, i) => ({ num: m.match_number, map: m.map_name, status: m.status, published_at: m.published_at,
+        results: (((det[i] || {}).teams) || []).filter(t => t.placement > 0).map(t => {
+          const ps = (t.players || []).reduce((a, p) => a + (+p.kills || 0), 0);
+          return { key: t.registration_id, rank: t.placement, kills: ps > 0 ? ps : (+t.team_kills || 0), teamKills: t.team_kills, players: t.players || [] };
+        }) }))
+    };
+    return saData;
+  }
+  async function saDraw(reload){
+    const A = window.PMMCAna, body = $("saBody");
+    document.querySelectorAll("[data-sa]").forEach(b => b.classList.toggle("on", b.dataset.sa === saView));
+    if (reload || !saData) await saLoad();
+    if (!saData){ $("saNote").textContent = "Choisissez une étape et un groupe en haut de l'onglet."; body.innerHTML = ""; return; }
+    const d = saData, n = A.played(d);
+    $("saNote").textContent = `${d.matches.length} map(s) chargé(s)${$("saDrafts").checked ? ", brouillons inclus" : ", publiés seulement"}.`;
+    if (saView === "audit") body.innerHTML = A.audit(d, "fr") + saChecks(d);
+    else if (saView === "matrix") body.innerHTML = A.matrix(d, "fr");
+    else if (saView === "bump") body.innerHTML = A.bump(d, Math.max(320, Math.min(body.clientWidth || 900, 1000)), 320, "fr");
+    else if (saView === "race") body.innerHTML = `<div class="bar ana-opts"><label for="saLeft">Maps restantes</label><select id="saLeft" style="width:auto">${[0, 1, 2, 3, 4, 5, 6].map(k => `<option${k === (saDraw.left ?? 1) ? " selected" : ""}>${k}</option>`).join("")}</select></div>` + A.race(d, saDraw.left ?? 1, 20, "fr");
+    else {
+      const top = A.standings(d, n).slice(0, 12);
+      const proj = A.whatIf(d, saWi).slice(0, 12);
+      body.innerHTML = `<div class="row" style="align-items:start"><div style="min-width:280px">` + top.map(r => { const w = saWi[r.key] || {}; return `<div class="ana-wi"><span>${esc(r.name)}</span>
+        <select data-wr="${esc(r.key)}" aria-label="Place de ${esc(r.name)}"><option value="">Place</option>${Array.from({ length: 20 }, (_, i) => `<option${w.rank === i + 1 ? " selected" : ""}>${i + 1}</option>`).join("")}</select>
+        <input type="number" min="0" placeholder="Kills" value="${w.kills ?? ""}" data-wk="${esc(r.key)}" aria-label="Kills de ${esc(r.name)}"></div>`; }).join("") +
+        `<button type="button" id="saWiReset">Réinitialiser</button><p class="mut">Rien n'est enregistré : c'est une simulation pour le staff.</p></div><div class="tw" style="flex:1"><table><thead><tr><th>#</th><th>Équipe</th><th></th><th>Total</th></tr></thead><tbody>` +
+        proj.map(r => `<tr><td>${r.rank}</td><td>${esc(r.name)}</td><td>${r.move > 0 ? `<span class="ana-up">▲${r.move}</span>` : r.move < 0 ? `<span class="ana-dn">▼${-r.move}</span>` : "–"}</td><td class="pts">${r.total}</td></tr>`).join("") + `</tbody></table></div></div>`;
+      // redraw after the event finishes, so the control being changed is not removed while it still has focus
+      body.querySelectorAll("[data-wr]").forEach(el => el.onchange = () => { (saWi[el.dataset.wr] = saWi[el.dataset.wr] || {}).rank = +el.value || 0; setTimeout(saDraw, 0); });
+      body.querySelectorAll("[data-wk]").forEach(el => el.onchange = () => { (saWi[el.dataset.wk] = saWi[el.dataset.wk] || {}).kills = +el.value || 0; setTimeout(saDraw, 0); });
+      $("saWiReset").onclick = () => { saWi = {}; saDraw(); };
+    }
+    const sl = $("saLeft"); if (sl) sl.onchange = () => { saDraw.left = +sl.value; saDraw(); };
+  }
+  // extra checks: duplicate places and teams without a result, per map
+  function saChecks(d){
+    const out = [];
+    d.matches.forEach(m => {
+      const seen = {}; m.results.forEach(r => { seen[r.rank] = (seen[r.rank] || 0) + 1; });
+      Object.entries(seen).filter(([, c]) => c > 1).forEach(([rk]) => out.push(`M${m.num} : la place #${rk} est donnée à plusieurs équipes`));
+      const miss = d.teams.length - m.results.length;
+      if (miss > 0) out.push(`M${m.num} : ${miss} équipe(s) sans place${m.status !== "published" ? " (brouillon)" : ""}`);
+    });
+    return out.length ? `<ul class="ana-issues" style="margin-top:8px">${out.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
+  }
+  document.querySelectorAll("[data-sa]").forEach(b => b.onclick = () => { saView = b.dataset.sa; saDraw(); });
+  $("saDrafts").onchange = () => saDraw(true);
+  $("saBox").addEventListener("toggle", () => { if ($("saBox").open) saDraw(true); });
+  ["resSt", "resGr"].forEach(id => $(id).addEventListener("change", () => { saWi = {}; if ($("saBox").open) setTimeout(() => saDraw(true), 300); }));
+
+  // Excel workbook in the layout of PUBG_Official_Results_Series_07.xlsx: MAP n, OVERALL, PLAYERS INFO AND TEAMS, PLAYERS KILLS
+  function saFile(ext){
+    return [saData.event || "PMMC", saData.stage, saData.group !== saData.stage ? saData.group : ""].filter(Boolean).join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "_") + "_Results." + ext;
+  }
+  $("saXlsx").onclick = async () => {
+    $("saMsg").textContent = "Préparation…";
+    if (!(await saLoad()) || !saData.matches.length){ $("saMsg").textContent = "Aucun match à exporter pour ce groupe."; return; }
+    const A = window.PMMCAna, X = window.XLSXLite, d = saData, wb = X.book(), by = {}; d.teams.forEach(t => by[t.key] = t);
+    const title = [d.event, d.stage, d.group !== d.stage ? d.group : ""].filter(Boolean).join(" — ");
+    const head = cells => cells.map(v => ({ v, s: "head" }));
+    const ttl = (t, w) => [[{ v: t, s: "title" }].concat(Array(w - 1).fill({ v: "", s: "title" })), [{ v: "", s: "meta" }].concat(Array(w - 1).fill({ v: "", s: "meta" }))];
+    const meta = st => `DATE: ${new Date().toISOString().slice(0, 10)} | ÉTAPE: ${d.stage || "-"} | GROUPE: ${d.group || "-"} | ${st}`;
+    const opt = (w, cols) => ({ merges: [`A1:${X.col(w - 1)}1`, `A2:${X.col(w - 1)}2`], cols, heights: { 1: 28, 2: 18, 3: 22 }, freeze: 3 });
+    d.matches.forEach(m => {
+      const rs = m.results.slice().sort((a, b) => a.rank - b.rank), rows = ttl(`${title} — MAP ${m.num}${m.map ? " (" + m.map + ")" : ""}`, 8);
+      rows[1][0] = { v: meta(m.status === "published" ? "PUBLIÉ" : "BROUILLON"), s: "meta" };
+      rows.push(head(["RANK", "SLOT", "TEAM NAME", "TAG", "PLACEMENT PTS", "KILL PTS", "TOTAL PTS", "WWCD"]));
+      rs.forEach((r, i) => { const s = X.rowStyle(i), t = by[r.key] || {}, R = rows.length + 1, p = A.pp(r.rank);
+        rows.push([{ v: r.rank, s }, { v: t.slot ?? "", s }, { v: t.name || "", s: s + "-l" }, { v: t.tag || "", s }, { v: p, s }, { v: r.kills, s }, { f: `E${R}+F${R}`, v: p + r.kills, s: s + "-b" }, { v: r.rank === 1 ? "Yes" : "No", s: r.rank === 1 ? s + "-yes" : s }]); });
+      wb.sheet("MAP " + m.num, rows, opt(8, [8, 8, 26, 10, 15, 11, 12, 9]));
+    });
+    const st = A.standings(d), rows = ttl(`${title} — OVERALL CUMULATIVE STANDINGS`, 9);
+    rows[1][0] = { v: meta(`${d.matches.length} MAP(S)`), s: "meta" };
+    rows.push(head(["RANK", "SLOT", "TEAM NAME", "TAG", "MATCHES", "WWCD", "PLACEMENT PTS", "KILL PTS", "TOTAL PTS"]));
+    st.forEach((r, i) => { const s = X.rowStyle(i), R = rows.length + 1; rows.push([{ v: r.rank, s: s + "-b" }, { v: (by[r.key] || {}).slot ?? "", s: s + "-b" }, { v: r.name, s: s + "-bl" }, { v: r.tag, s: s + "-b" }, { v: r.mp, s: s + "-b" }, { v: r.wwcd, s: s + "-b" }, { v: r.place, s: s + "-b" }, { v: r.kills, s: s + "-b" }, { f: `G${R}+H${R}`, v: r.total, s: s + "-b" }]); });
+    wb.sheet("OVERALL", rows, opt(9, [8, 8, 26, 10, 10, 8, 15, 11, 12]));
+    const pr = ttl(`${title} — OFFICIAL ROSTERS`, 8); pr[1][0] = { v: meta("ROSTERS"), s: "meta" };
+    pr.push(head(["SLOT", "TEAM NAME", "TAG", "PLAYER 1", "PLAYER 2", "PLAYER 3", "PLAYER 4", "SUB / EXTRA"]));
+    d.teams.slice().sort((a, b) => (a.slot ?? 999) - (b.slot ?? 999)).forEach((t, i) => { const s = i % 2 ? "alt" : "white", ps = (t.players || []).map(p => p.ign);
+      pr.push([{ v: t.slot ?? "", s }, { v: t.name, s: s + "-l" }, { v: t.tag, s }, ...[0, 1, 2, 3].map(k => ({ v: ps[k] || "", s: s + "-l" })), { v: ps.slice(4).join(", "), s: s + "-l" }]); });
+    wb.sheet("PLAYERS INFO AND TEAMS", pr, opt(8, [8, 26, 10, 22, 22, 22, 22, 36]));
+    const kills = {}; d.matches.forEach((m, i) => m.results.forEach(r => (r.players || []).forEach(p => { const k = r.key + "|" + p.ign; (kills[k] = kills[k] || { ign: p.ign, key: r.key, k: d.matches.map(() => 0) }).k[i] = +p.kills || 0; })));
+    const pl = Object.values(kills).map(p => ({ ...p, total: p.k.reduce((a, b) => a + b, 0) })).sort((a, b) => b.total - a.total || a.ign.localeCompare(b.ign));
+    const w = 5 + d.matches.length + 1, kr = ttl(`${title} — INDIVIDUAL MVP & TOP FRAGGERS`, w); kr[1][0] = { v: meta("KILLS"), s: "meta" };
+    kr.push(head(["MVP RANK", "PLAYER IGN", "SLOT", "TEAM NAME", "TAG", ...d.matches.map(m => "MAP " + m.num), "TOTAL KILLS"]));
+    pl.forEach((p, i) => { const s = X.rowStyle(i), t = by[p.key] || {}, R = kr.length + 1;
+      kr.push([{ v: i + 1, s }, { v: p.ign, s: s + "-l" }, { v: t.slot ?? "", s }, { v: t.name || "", s: s + "-l" }, { v: t.tag || "", s }, ...p.k.map(k => ({ v: k, s })), { f: `SUM(F${R}:${X.col(4 + d.matches.length)}${R})`, v: p.total, s: s + "-b" }]); });
+    wb.sheet("PLAYERS KILLS", kr, opt(w, [10, 22, 8, 26, 10, ...d.matches.map(() => 9), 13]));
+    wb.save(saFile("xlsx"));
+    $("saMsg").textContent = `Excel exporté : ${d.matches.length} map(s), ${d.teams.length} équipes, ${pl.length} joueurs.`;
+  };
+  $("saCsv").onclick = async () => {
+    if (!(await saLoad()) || !saData.matches.length){ $("saMsg").textContent = "Aucun match à exporter pour ce groupe."; return; }
+    const st = window.PMMCAna.standings(saData), q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+    const csv = [["RANK", "TEAM NAME", "TAG", "MATCHES", "WWCD", "PLACEMENT PTS", "KILL PTS", "TOTAL PTS"].join(",")].concat(st.map(r => [r.rank, q(r.name), q(r.tag), r.mp, r.wwcd, r.place, r.kills, r.total].join(","))).join("\r\n") + "\r\n";
+    const u = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" })), a = document.createElement("a");
+    a.href = u; a.download = saFile("csv"); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+    $("saMsg").textContent = "CSV exporté.";
+  };
 
   // ---------------- Lobby (slot list) for Trainings
   let curEventType = "", lastLobby = null;
