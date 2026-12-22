@@ -4,9 +4,7 @@
    COLOUR night map: charcoal and deep teal ground, PUBG gold lead, sky-blue zone, circuit colours (gold, sky, pink, cyan)
    TYPE Archivo Condensed for titles and figures, Inter for text (both self-hosted, OFL)
    LAYOUT laptop: title left, featured ticket right over the map; phone: title, ticket, rail, tab bar */
-@font-face{font-family:'Inter';src:url(assets/fonts/inter-400.woff) format('woff');font-weight:400;font-display:swap}
-@font-face{font-family:'Inter';src:url(assets/fonts/inter-600.woff) format('woff');font-weight:500 600;font-display:swap}
-@font-face{font-family:'Inter';src:url(assets/fonts/inter-700.woff) format('woff');font-weight:700 900;font-display:swap}
+@font-face{font-family:'Inter';src:url(assets/fonts/inter-latin.woff2) format('woff2');font-weight:400 800;font-display:swap}
 @font-face{font-family:'Archivo Condensed';src:url(assets/fonts/archivo-cond-700.woff) format('woff');font-weight:600 900;font-display:swap}
 :root{color-scheme:dark;--bg:#0b0d10;--p1:#13171c;--p2:#1a2028;--line:#28303a;--ink:#f1f4f7;--mut:#9ba5b1;--gold:#f2a900;--gold2:#ffd04a;--sky:#38b6ff;--cyan:#33d6e4;--pink:#ff6fb5;--red:#ff5a4a;--grn:#3ddc84;--disp:'Archivo Condensed','Arial Narrow',sans-serif;--tabh:64px}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
