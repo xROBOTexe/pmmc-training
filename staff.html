@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0a120e">
 <meta name="robots" content="noindex, nofollow">
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body data-page="staff">
 <header class="hub-top">
@@ -252,6 +252,25 @@
             <button type="button" id="lobCopy">Copier la liste (Discord)</button>
           </div>
           <div class="tw hide" id="lobWrap" style="margin-top:10px"><table><thead><tr><th>Slot</th><th>Équipe</th></tr></thead><tbody id="lobBody"></tbody></table></div>
+        </details>
+        <details class="tool-box" id="qgBox">
+          <summary><b>Saisie rapide (grille)</b> <span class="mut">comme Google Sheets : toutes les maps d'un coup, classement en direct</span></summary>
+          <p class="mut">Une ligne par équipe, Place et Kills pour chaque map. <b>Entrée</b> descend, les flèches bougent. <b>Ctrl+V</b> colle un bloc copié de Sheets : à partir de la case choisie, ou équipe par équipe si la 1re colonne est le nom (la feuille SINGEL DAY marche telle quelle : cliquez la case Place du 1er map à remplir). Les maps publiées sont verrouillées.</p>
+          <div class="bar" style="margin:8px 0">
+            <label for="qgN" style="margin:0">Maps</label>
+            <select id="qgN" style="width:auto"></select>
+            <button type="button" id="qgReload">Recharger</button>
+            <button type="button" id="qgFill" title="Pour les équipes qui ont des kills mais pas de place (comme dans la feuille, où seul le top 8 est tapé)">Compléter les places 9+</button>
+          </div>
+          <div class="qg-wrap">
+            <div class="tw qg-scroll" id="qgGrid"></div>
+            <div class="qg-side" id="qgSide"></div>
+          </div>
+          <div class="bar" style="margin-top:12px">
+            <button type="button" id="qgSave">Enregistrer (brouillon)</button>
+            <button type="button" class="pri" id="qgPub">Enregistrer et publier</button>
+            <span class="mut" id="qgMsg"></span>
+          </div>
         </details>
         <form id="mf" class="row" style="margin-bottom:12px">
           <div><label for="mnum">Match #</label><input id="mnum" type="number" min="1" value="1" required></div>
@@ -1007,6 +1026,228 @@
     a.href = u; a.download = saFile("csv"); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
     $("saMsg").textContent = "CSV exporté.";
   };
+
+  // ---------------- Quick grid (the Google Sheet way): every map at once, live official ranking and checks
+  const qg = { teams: [], games: [], vals: {}, type: "" };
+  const QG_MAX = 12;
+  $("qgN").innerHTML = Array.from({ length: QG_MAX }, (_, i) => `<option value="${i + 1}"${i === 3 ? " selected" : ""}>${i + 1}</option>`).join("");
+  const qgNorm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9]+/g, "");
+  const qgHas = (t, gi) => { const v = qg.vals[t.key][gi]; return v.r !== "" || v.k !== ""; };
+  const qgNewGame = num => ({ num, id: null, map: "", status: "new", players: {}, lock: {}, dirty: false });
+  async function qgLoad(){
+    const st = $("resSt").value, gr = $("resGr").value;
+    $("qgMsg").textContent = "";
+    if (!st || !gr){ qg.teams = []; $("qgGrid").innerHTML = `<p class="mut">Choisissez un événement, une étape et un groupe en haut de l'onglet.</p>`; $("qgSide").innerHTML = ""; return; }
+    $("qgMsg").textContent = "Chargement…";
+    const { data: ms, error } = await sb.rpc("staff_list_matches", { p_stage: st, p_group: gr });
+    if (error){ $("qgMsg").textContent = errText(error); return; }
+    const list = (ms || []).filter(m => m.match_number >= 1 && m.match_number <= QG_MAX).sort((a, b) => a.match_number - b.match_number);
+    const det = await Promise.all(list.map(m => sb.rpc("results_get", { p_match: m.id }).then(r => r.data)));
+    const teams = new Map();
+    det.forEach(d => ((d && d.teams) || []).forEach(t => { if (!teams.has(t.registration_id)) teams.set(t.registration_id, { key: t.registration_id, name: t.team_name, tag: t.team_tag, slot: t.slot }); }));
+    if (!teams.size){
+      const { data: gs } = await sb.rpc("staff_list_groups", { p_stage: st });
+      (gs || []).filter(r => r.group_id === gr && r.registration_id).forEach(r => teams.set(r.registration_id, { key: r.registration_id, name: r.team_name, tag: r.team_tag, slot: null }));
+    }
+    qg.teams = [...teams.values()].sort((a, b) => (a.slot ?? 999) - (b.slot ?? 999) || String(a.name).localeCompare(b.name));
+    const first = det.find(d => d && d.match) || {};
+    qg.type = (first.match && first.match.event_type) || curEventType || "";
+    const n = Math.max(+$("qgN").value || 4, list.reduce((a, m) => Math.max(a, m.match_number), 0));
+    $("qgN").value = String(n);
+    qg.games = Array.from({ length: n }, (_, i) => qgNewGame(i + 1));
+    qg.vals = {}; qg.teams.forEach(t => qg.vals[t.key] = qg.games.map(() => ({ r: "", k: "" })));
+    list.forEach((m, idx) => {
+      const g = qg.games[m.match_number - 1], d = det[idx];
+      Object.assign(g, { id: m.id, map: m.map_name || "", status: m.status });
+      ((d && d.teams) || []).forEach(t => {
+        const ps = (t.players || []).map(p => ({ player_id: p.player_id, kills: +p.kills || 0 })), sum = ps.reduce((a, p) => a + p.kills, 0);
+        g.players[t.registration_id] = ps;
+        if (sum > 0) g.lock[t.registration_id] = sum;
+        const v = qg.vals[t.registration_id]; if (!v) return;
+        v[m.match_number - 1] = t.placement ? { r: String(t.placement), k: String(sum > 0 ? sum : (+t.team_kills || 0)) } : { r: "", k: "" };
+      });
+    });
+    $("qgMsg").textContent = "";
+    qgRender();
+  }
+  function qgSetN(n){
+    const need = qg.games.reduce((a, g, gi) => (g.id || qg.teams.some(t => qgHas(t, gi))) ? gi + 1 : a, 0);
+    n = Math.max(1, Math.min(QG_MAX, Math.max(n, need)));
+    while (qg.games.length < n){ qg.games.push(qgNewGame(qg.games.length + 1)); qg.teams.forEach(t => qg.vals[t.key].push({ r: "", k: "" })); }
+    if (qg.games.length > n){ qg.games.length = n; qg.teams.forEach(t => qg.vals[t.key].length = n); }
+    $("qgN").value = String(n);
+    qgRender();
+  }
+  function qgRender(){
+    const G = qg.games, T = qg.teams;
+    if (!T.length){ $("qgGrid").innerHTML = `<p class="mut">Aucune équipe dans ce groupe. Importez une slot-list ou préparez le lobby.</p>`; $("qgSide").innerHTML = ""; qgButtons(); return; }
+    const tag = g => g.status === "published" ? "publié" : g.id ? "brouillon" : "nouveau";
+    const h1 = G.map(g => `<th colspan="2" class="qg-g${g.status === "published" ? " qg-pub" : ""}">M${g.num}<small>${esc(g.map || tag(g))}</small></th>`).join("");
+    const h2 = G.map(() => `<th>Pl.</th><th>K</th>`).join("");
+    const rows = T.map((t, ti) => `<tr><td class="qg-slot">${t.slot ?? "—"}</td><th scope="row" class="qg-team" title="${esc(t.name)}">${esc(t.name)}</th>` + G.map((g, gi) => {
+      const v = qg.vals[t.key][gi], pub = g.status === "published", lk = g.lock[t.key] != null;
+      return `<td class="qg-c"><input class="qg-in" data-t="${ti}" data-c="${gi * 2}" value="${esc(v.r)}" inputmode="numeric" autocomplete="off" aria-label="${esc(t.name)} M${g.num} place"${pub ? " disabled" : ""}></td>` +
+        `<td class="qg-c qg-k"><input class="qg-in" data-t="${ti}" data-c="${gi * 2 + 1}" value="${esc(v.k)}" inputmode="numeric" autocomplete="off" aria-label="${esc(t.name)} M${g.num} kills"${pub || lk ? " disabled" : ""}${lk ? ` title="Kills par joueur : modifiez-les dans l'éditeur du match"` : ""}></td>`;
+    }).join("") + `</tr>`).join("");
+    $("qgGrid").innerHTML = `<table class="qg"><thead><tr><th rowspan="2">Slot</th><th rowspan="2" class="qg-team">Équipe</th>${h1}</tr><tr>${h2}</tr></thead><tbody>${rows}</tbody></table>`;
+    $("qgGrid").querySelectorAll(".qg-in").forEach(inp => { inp.oninput = qgInput; inp.onkeydown = qgKey; inp.onpaste = qgPaste; inp.onfocus = () => inp.select(); });
+    qgCalc();
+  }
+  const qgCell = (ti, c) => $("qgGrid").querySelector(`.qg-in[data-t="${ti}"][data-c="${c}"]`);
+  function qgSet(ti, c, val){
+    const t = qg.teams[ti], gi = c >> 1, g = qg.games[gi];
+    if (!t || !g || g.status === "published" || (c % 2 && g.lock[t.key] != null)) return false;
+    const v = String(val ?? "").replace(/\D/g, "").slice(0, 2);
+    qg.vals[t.key][gi][c % 2 ? "k" : "r"] = v; g.dirty = true;
+    const el = qgCell(ti, c); if (el && el.value !== v) el.value = v;
+    return true;
+  }
+  function qgInput(e){ qgSet(+e.target.dataset.t, +e.target.dataset.c, e.target.value); qgCalc(); }
+  function qgKey(e){
+    const ti = +e.target.dataset.t, c = +e.target.dataset.c, last = qg.teams.length - 1;
+    let dt = 0, dc = 0;
+    if (e.key === "Enter" || e.key === "ArrowDown") dt = 1; else if (e.key === "ArrowUp") dt = -1;
+    else if (e.key === "ArrowRight") dc = 1; else if (e.key === "ArrowLeft") dc = -1; else return;
+    e.preventDefault();
+    let nt = ti + dt, nc = c + dc;
+    if (e.key === "Enter" && nt > last){ nt = 0; nc = c + 1; }
+    let el = qgCell(nt, nc);
+    while (el && el.disabled){ nt += dt; nc += dc || (dt ? 0 : 1); el = qgCell(nt, nc); }
+    if (el) el.focus();
+  }
+  function qgPaste(e){
+    const txt = (e.clipboardData || window.clipboardData).getData("text") || "";
+    if (!/[\t\n]/.test(txt.trim())) return;
+    e.preventDefault();
+    const ti0 = +e.target.dataset.t, c0 = +e.target.dataset.c, idx = {}, miss = [], ops = [];
+    qg.teams.forEach((t, i) => { idx[qgNorm(t.name)] = i; if (t.tag && idx[qgNorm(t.tag)] == null) idx[qgNorm(t.tag)] = i; });
+    const isNum = s => /^\s*\d*\s*$/.test(s);
+    const lines = txt.replace(/\r/g, "").split("\n").filter(l => l.trim() !== "").map(l => {
+      let cells = l.split("\t");
+      if (cells.length > 2 && isNum(cells[0]) && !isNum(cells[1])) cells = cells.slice(1);
+      return cells;
+    });
+    // rows that start with a team name are matched by name; a sheet with a SLOTS column after every 2 maps (SINGEL DAY) drops it
+    const named = lines.filter(c => c.length > 1 && !isNum(c[0])).map(c => c.slice(1));
+    const gap = named.length && named.some(c => c.length >= 5) && named.every(c => c.every((v, i) => i % 5 !== 4 || v.trim() === ""));
+    lines.forEach((cells, li) => {
+      let ti = ti0 + li, c = c0;
+      if (cells.length > 1 && !isNum(cells[0])){
+        const k = idx[qgNorm(cells[0])];
+        if (k == null){ miss.push(cells[0].trim()); return; }
+        ti = k; c = c0 - (c0 % 2); cells = cells.slice(1);
+        if (gap) cells = cells.filter((_, i) => i % 5 !== 4);
+      }
+      cells.forEach((v, j) => ops.push([ti, c + j, v.trim()]));
+    });
+    const maxG = ops.reduce((a, o) => Math.max(a, (o[1] >> 1) + 1), 0);
+    if (maxG > qg.games.length) qgSetN(maxG);
+    let n = 0; ops.forEach(o => { if (qgSet(...o)) n++; });
+    qgCalc();
+    $("qgMsg").textContent = `${n} case(s) remplie(s)` + (miss.length ? ` · équipe(s) non trouvée(s) : ${miss.slice(0, 4).join(", ")}` : "") + ". Vérifiez puis enregistrez.";
+  }
+  function qgData(){
+    return { teams: qg.teams.map(t => ({ key: t.key, name: t.name, tag: t.tag })),
+      matches: qg.games.map((g, gi) => ({ num: g.num, map: g.map, status: g.status,
+        results: qg.teams.map(t => ({ key: t.key, rank: +qg.vals[t.key][gi].r || 0, kills: +qg.vals[t.key][gi].k || 0 })).filter(x => x.rank > 0) })) };
+  }
+  // blocking errors stop the save of that map; warnings only inform
+  function qgIssues(){
+    const list = [], bad = new Set(), maxPl = qg.type === "training" ? 25 : Math.max(qg.teams.length, 1);
+    qg.games.forEach((g, gi) => {
+      if (!qg.teams.some(t => qgHas(t, gi))) return;
+      const seen = {}, M = "M" + g.num + " : ";
+      let kills = 0, noPlace = 0;
+      qg.teams.forEach((t, ti) => {
+        const v = qg.vals[t.key][gi], r = +v.r;
+        if (v.r !== ""){
+          (seen[r] = seen[r] || []).push(ti); kills += +v.k || 0;
+          if (r < 1 || r > maxPl){ list.push({ gi, block: true, msg: `${M}place ${v.r} impossible pour ${t.name} (1 à ${maxPl})` }); bad.add(ti + ":" + gi * 2); }
+        } else if (+v.k > 0){ list.push({ gi, block: true, msg: `${M}${t.name} a ${v.k} kill(s) mais pas de place (tapez-la ou « Compléter les places 9+ »)` }); bad.add(ti + ":" + gi * 2); }
+        else noPlace++;
+      });
+      Object.entries(seen).filter(([, a]) => a.length > 1).forEach(([r, a]) => { list.push({ gi, block: true, msg: `${M}place #${r} donnée à ${a.map(i => qg.teams[i].name).join(" et ")}` }); a.forEach(i => bad.add(i + ":" + gi * 2)); });
+      if (!seen[1]) list.push({ gi, block: false, msg: `${M}pas de vainqueur (place 1)` });
+      if (kills > 99) list.push({ gi, block: true, msg: `${M}${kills} kills au total : trop pour un lobby` });
+      if (noPlace && qg.type !== "training") list.push({ gi, block: false, msg: `${M}${noPlace} équipe(s) sans place (obligatoire pour publier)` });
+    });
+    return { list, bad };
+  }
+  function qgCalc(){
+    const A = window.PMMCAna, d = qgData(), n = A.played(d), st = n ? A.standings(d, n) : [], { list, bad } = qgIssues();
+    $("qgGrid").querySelectorAll(".qg-in").forEach(el => el.classList.toggle("bad-cell", bad.has(el.dataset.t + ":" + el.dataset.c)));
+    $("qgSide").innerHTML = `<h3 style="margin:0 0 8px">Classement en direct</h3>` +
+      (st.length ? `<table class="qg-rank"><thead><tr><th>#</th><th>Équipe</th><th title="Maps jouées">M</th><th title="Top 1">WWCD</th><th title="Points de place">PP</th><th>K</th><th>Total</th></tr></thead><tbody>` +
+        st.map(r => `<tr${r.mp ? "" : ' class="mut"'}><td>${r.rank}</td><td>${esc(r.name)}</td><td>${r.mp}</td><td>${r.wwcd}</td><td>${r.place}</td><td>${r.kills}</td><td class="pts">${r.total}</td></tr>`).join("") + `</tbody></table>`
+        : `<p class="mut">Tapez une place pour voir le classement.</p>`) +
+      `<p class="mut" style="font-size:12px;margin:6px 0 0">Ordre officiel : total, WWCD, points de place, kills, place au dernier map.</p>` +
+      (list.length ? `<ul class="ana-issues">${list.map(x => `<li${x.block ? ' class="qg-err"' : ""}>${esc(x.msg)}</li>`).join("")}</ul>`
+        : st.length ? `<p class="ana-ok">Aucune erreur : 1 vainqueur par map, aucune place en double.</p>` : "");
+    qgButtons();
+  }
+  function qgButtons(){
+    const open = qg.games.filter((g, gi) => g.status !== "published" && (g.dirty || g.id) && (g.id || qg.teams.some(t => qgHas(t, gi))));
+    $("qgSave").disabled = !qg.games.some(g => g.dirty && g.status !== "published");
+    $("qgPub").disabled = !open.length;
+  }
+  async function qgSave(publish){
+    const st = $("resSt").value, gr = $("resGr").value;
+    const { list } = qgIssues(), blocked = new Set(list.filter(x => x.block).map(x => x.gi));
+    const todo = qg.games.filter((g, gi) => g.status !== "published" && (g.dirty || (publish && g.id)) && (g.id || qg.teams.some(t => qgHas(t, gi))));
+    if (!todo.length){ $("qgMsg").textContent = "Rien à enregistrer."; return; }
+    const stop = todo.filter(g => blocked.has(g.num - 1));
+    if (stop.length) return show("err", `Corrigez d'abord les cases rouges : ${stop.map(g => "M" + g.num).join(", ")}.`);
+    if (publish && !confirm(`Publier ${todo.map(g => "M" + g.num).join(", ")} ? Le public verra ces résultats.`)) return;
+    $("qgSave").disabled = $("qgPub").disabled = true; $("qgMsg").textContent = "Enregistrement…";
+    const errs = []; let done = 0;
+    for (const g of todo){
+      const gi = g.num - 1;
+      try {
+        if (!g.id){
+          const { data, error } = await sb.rpc("staff_create_match", { p_stage: st, p_group: gr, p_match_number: g.num, p_map_name: g.map || "" });
+          if (error) throw error; g.id = data; g.status = "draft";
+        }
+        if (g.dirty){
+          const rows = qg.teams.map(t => { const v = qg.vals[t.key][gi], lk = g.lock[t.key] != null;
+            return { registration_id: t.key, placement: v.r ? +v.r : null, team_kills: lk ? null : (+v.k || 0), players: g.players[t.key] || [] }; });
+          const { error } = await sb.rpc("results_save_draft", { p_match: g.id, p_rows: rows });
+          if (error) throw error;
+          await sb.rpc("results_mark_source", { p_match: g.id, p_source: "manual" });
+          g.dirty = false;
+        }
+        if (publish){ const { error } = await sb.rpc("results_publish", { p_match: g.id }); if (error) throw error; g.status = "published"; }
+        done++;
+      } catch (err){ errs.push(`M${g.num} : ${errText(err)}`); }
+    }
+    const what = publish ? "publiée(s)" : "enregistrée(s) en brouillon";
+    if (errs.length) show("err", `${done} map(s) ${what}. Erreur : ${errs.join(" · ")}`); else show("ok", `${done} map(s) ${what}.`);
+    await loadResMatches(); loadDashboardCounts();
+    if (!errs.length) await qgLoad(); else { qgRender(); $("qgMsg").textContent = errs.join(" · "); }
+  }
+  // the sheet only types the top 8: give the other teams that played (kills typed) the next free places, in slot order
+  $("qgFill").onclick = () => {
+    let n = 0;
+    qg.games.forEach((g, gi) => {
+      if (g.status === "published") return;
+      const used = new Set(qg.teams.map(t => +qg.vals[t.key][gi].r).filter(Boolean));
+      let next = 1;
+      qg.teams.forEach((t, ti) => {
+        const v = qg.vals[t.key][gi];
+        if (v.r !== "" || v.k === "") return;
+        while (used.has(next)) next++;
+        used.add(next); qgSet(ti, gi * 2, String(next)); n++;
+      });
+    });
+    qgCalc();
+    $("qgMsg").textContent = n ? `${n} place(s) ajoutée(s) après le top tapé, dans l'ordre des slots. Vérifiez si vous avez le vrai classement.` : "Aucune place à compléter.";
+  };
+  $("qgSave").onclick = () => qgSave(false);
+  $("qgPub").onclick = () => qgSave(true);
+  $("qgReload").onclick = () => { if (qg.games.some(g => g.dirty) && !confirm("Abandonner les changements non enregistrés ?")) return; qgLoad(); };
+  $("qgN").onchange = () => { if (qg.teams.length) qgSetN(+$("qgN").value); };
+  $("qgBox").addEventListener("toggle", () => { if ($("qgBox").open) qgLoad(); });
+  ["resEv", "resSt", "resGr"].forEach(id => $(id).addEventListener("change", () => { if ($("qgBox").open) setTimeout(qgLoad, 400); }));
+  window.addEventListener("beforeunload", e => { if (qg.games.some(g => g.dirty)){ e.preventDefault(); e.returnValue = ""; } });
 
   // ---------------- Lobby (slot list) for Trainings
   let curEventType = "", lastLobby = null;

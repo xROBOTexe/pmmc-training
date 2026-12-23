@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-22: Saisie rapide (grille)
+- Staff > Résultats: new "Saisie rapide (grille)" box. One row per team, Place + Kills for up to 12 maps, keyboard like Sheets (Enter goes down, arrows), Ctrl+V pastes a block from Sheets (rows that start with a team name are matched by name; the SINGEL DAY layout with a SLOTS column every 2 maps works as is).
+- Live official ranking beside the grid and checks: place used twice, no winner, kills without a place, impossible place, too many kills. Red cells block the save of that map.
+- "Compléter les places 9+" gives teams with kills but no place the next free places (the sheet only types the top 8).
+- Save creates the missing matches and saves drafts; "Enregistrer et publier" also publishes. Published maps are locked; per-player kills stay as they are.
+
 ## 2026-12-22: Speed
 - Header logo: 51 KB PNG -> 3 KB WebP (`assets/img/pmmc-logo-96.webp`); Studio poster logo -> `pmmc-logo.webp` (8 KB, same 192 px).
 - Home page: 3 Inter .woff files (89 KB) -> the shared `inter-latin.woff2` (47 KB), same file as the other pages.
