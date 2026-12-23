@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="favicon.png?v=2">
 <meta name="theme-color" content="#0a120e">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="styles.css?v=9">
 <style>
   .studio { display: grid; gap: 16px; }
   @media (min-width: 980px) { .studio { grid-template-columns: 340px minmax(0, 1fr); align-items: start; } }
@@ -46,7 +46,7 @@
 <body data-page="studio">
 <header class="hub-top">
   <div class="hub-top-in">
-    <a class="hub-logo" href="index.html#home" aria-label="PMMC accueil"><img src="assets/img/pmmc-logo.png" alt="" width="34" height="40"><b>PMMC</b><span>PUBG MOBILE MOROCCO</span></a>
+    <a class="hub-logo" href="index.html#home" aria-label="PMMC accueil"><img src="assets/img/pmmc-logo-96.webp" alt="" width="34" height="40"><b>PMMC</b><span>PUBG MOBILE MOROCCO</span></a>
     <nav class="hub-nav" id="hubTopNav" aria-label="Navigation principale"></nav>
     <div class="hub-tools">
       <a class="lnk" href="staff.html">Staff</a>
@@ -163,7 +163,7 @@
   const C = { bg: "#0a120e", bg2: "#0e1a14", card: "#122019", line: "#284233", ink: "#f3f1ec", mut: "#a9b8ae", gold: "#e3b23c", red: "#c1272d", green: "#006233", chip: "#1d3326" };
   const F = (w, s) => `${w} ${s}px Oswald, "Arial Narrow", sans-serif`;
   const FI = (w, s) => `${w} ${s}px Inter, Arial, sans-serif`;
-  const logo = new Image(); logo.src = "logo.png?v=2";
+  const logo = new Image(); logo.src = "assets/img/pmmc-logo.webp";
   const logoReady = new Promise(r => { logo.onload = r; logo.onerror = r; });
 
   function fit(c, txt, max, size, w, fam = F){ let s = size; c.font = fam(w, s); while (c.measureText(txt).width > max && s > 12){ s -= 2; c.font = fam(w, s); } }

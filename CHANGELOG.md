@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-22: Speed
+- Header logo: 51 KB PNG -> 3 KB WebP (`assets/img/pmmc-logo-96.webp`); Studio poster logo -> `pmmc-logo.webp` (8 KB, same 192 px).
+- Home page: 3 Inter .woff files (89 KB) -> the shared `inter-latin.woff2` (47 KB), same file as the other pages.
+- All pages now load `styles.css?v=9` (captain and studio were on v=7, so they could show an old cached stylesheet).
+
 ## 2026-12-15: PMCI registration (rules from Rulebook PMCI Morocco + PMCI registration form)
 - Captain team form: device, nationality and account level per player (like the PMCI Google Form).
 - `sql/14-pmci-registration.sql` (+ `tests-pmci.sql`, check-security `file_14_applied`): `events.ruleset` ('standard' | 'pmci'); PMCI events refuse a registration unless >= 3 Moroccan players, every player level >= 50, no country / brand / PUBG name, rules accepted; PMCI rosters are locked after registration. `staff_set_event_ruleset`, `staff_pmci_check`, `staff_list_events` returns ruleset.
