@@ -343,3 +343,57 @@ table.res-mini td.num,table.res-mini th.num{text-align:right}
   .side{padding:16px 14px}
   .btn.sm{min-height:44px;padding:0 14px;font-size:15px}
 }
+
+/* ==========================================================================
+   Theme "Field" (2026-12-23): same look as the fasting app.
+   Deep teal field, one lime accent, flat cards, one font. Overrides the rules above.
+   ========================================================================== */
+:root{--bg:#0a1414;--p1:#122020;--p2:#0f2d2c;--field:#0f2d2c;--line:#22403e;--ink:#e6f0ee;--mut:#93a8a5;--gold:#d8ff5a;--gold2:#e8ff9a;--cyan:#d8ff5a;--cta:#d8ff5a;--cta2:#e8ff9a;--on:#0f2d2c;--disp:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif}
+body{background:var(--bg);font-family:var(--disp)}
+body::before{display:none}
+:focus-visible{outline:3px solid var(--gold)}
+h1,h2,h3{font-family:var(--disp);letter-spacing:0;font-weight:700}
+h1{font-weight:800}
+.eyebrow{letter-spacing:0;text-transform:none;font-size:14px;font-weight:600}
+.top{background:var(--field);border-bottom:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+.logo img{border:0;border-radius:10px;width:36px;height:36px}
+.logo span{color:var(--mut)}
+.nav a{font-family:var(--disp);font-size:15px;font-weight:600;border-radius:20px;padding:8px 14px}
+.nav a::after{display:none}
+.nav a.on{background:var(--gold);color:var(--on)}
+.tabbar{background:var(--bg);border-top:1px solid var(--line)}
+.tabbar a.on{color:var(--gold)}
+.tabbar a.on::before{display:none}
+.btn{background:transparent;border:1.5px solid var(--line);border-radius:14px;font-weight:600}
+.btn:hover{border-color:var(--mut)}
+.btn.gold,.btn.cta{background:var(--gold);border-color:var(--gold);color:var(--on);font-weight:700}
+.btn.gold:hover,.btn.cta:hover{background:var(--gold2);border-color:var(--gold2)}
+.top .btn{border-radius:20px;border-color:rgba(255,255,255,.3)}
+.kicker{color:var(--gold);background:rgba(216,255,90,.1);border-color:rgba(216,255,90,.3)}
+.intro{background:var(--field);border-bottom:0}
+.intro p{color:#c4d6d3}
+section.band{border-top:0}
+.feature{background:var(--field);border:0;border-radius:18px;text-align:left}
+.feature-bd{padding:26px clamp(18px,4vw,36px) 26px;align-items:flex-start}
+.feature .tags,.feature .actions{justify-content:flex-start}
+.feature .facts{color:#c4d6d3}
+.ticket{border:0;border-radius:18px;padding-top:18px;text-align:left}
+.side,.panel,.stats div,.ev,.sheet,.safety,.soc,.facts div{background:var(--p1);border:0;border-radius:14px}
+.stats div:first-child{background:var(--field)}
+.stats div:first-child b{color:var(--gold)}
+.stats b{font-family:var(--disp);font-weight:700}
+.ev{border-radius:16px}
+.art{border-top:0}
+.chip{border-radius:22px}
+.filters button{border:1.5px solid var(--line)}
+.filters button.on{background:var(--gold);border-color:var(--gold);color:var(--on)}
+.circ-item{border-top-color:var(--line)}
+footer{background:var(--field)}
+.podium .p1{background:var(--field);border-color:transparent}
+.podium .p1 .md{background:var(--gold);color:var(--on)}
+.timeline .d,.podium em,table.res-mini .tot,.link,.side-h a,footer nav a:hover{color:var(--gold)}
+.toast{background:var(--field);border:0;border-radius:14px}
+@media(max-width:600px){.feature{border-radius:18px}.ticket{border-radius:18px}}
+.logo{gap:10px}.logo b{margin-right:4px}
+@media(max-width:1400px){.logo span{display:none}}
+.nav a{padding:8px 12px}
