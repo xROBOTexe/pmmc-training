@@ -345,55 +345,81 @@ table.res-mini td.num,table.res-mini th.num{text-align:right}
 }
 
 /* ==========================================================================
-   Theme "Field" (2026-12-23): same look as the fasting app.
-   Deep teal field, one lime accent, flat cards, one font. Overrides the rules above.
+   Theme "Zellige Night" (2026-12-24): Casablanca at night.
+   Animated hero (Hassan II minaret with its laser, stars, Atlantic waves),
+   real star-and-cross zellige (assets/img/zellige.svg) as borders and floor.
+   Red + green + gold on dark green. Overrides the rules above.
    ========================================================================== */
-:root{--bg:#0a1414;--p1:#122020;--p2:#0f2d2c;--field:#0f2d2c;--line:#22403e;--ink:#e6f0ee;--mut:#93a8a5;--gold:#d8ff5a;--gold2:#e8ff9a;--cyan:#d8ff5a;--cta:#d8ff5a;--cta2:#e8ff9a;--on:#0f2d2c;--disp:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif}
-body{background:var(--bg);font-family:var(--disp)}
-body::before{display:none}
-:focus-visible{outline:3px solid var(--gold)}
-h1,h2,h3{font-family:var(--disp);letter-spacing:0;font-weight:700}
-h1{font-weight:800}
-.eyebrow{letter-spacing:0;text-transform:none;font-size:14px;font-weight:600}
-.top{background:var(--field);border-bottom:0;backdrop-filter:none;-webkit-backdrop-filter:none}
-.logo img{border:0;border-radius:10px;width:36px;height:36px}
-.logo span{color:var(--mut)}
-.nav a{font-family:var(--disp);font-size:15px;font-weight:600;border-radius:20px;padding:8px 14px}
-.nav a::after{display:none}
-.nav a.on{background:var(--gold);color:var(--on)}
-.tabbar{background:var(--bg);border-top:1px solid var(--line)}
-.tabbar a.on{color:var(--gold)}
-.tabbar a.on::before{display:none}
-.btn{background:transparent;border:1.5px solid var(--line);border-radius:14px;font-weight:600}
-.btn:hover{border-color:var(--mut)}
-.btn.gold,.btn.cta{background:var(--gold);border-color:var(--gold);color:var(--on);font-weight:700}
-.btn.gold:hover,.btn.cta:hover{background:var(--gold2);border-color:var(--gold2)}
-.top .btn{border-radius:20px;border-color:rgba(255,255,255,.3)}
-.kicker{color:var(--gold);background:rgba(216,255,90,.1);border-color:rgba(216,255,90,.3)}
-.intro{background:var(--field);border-bottom:0}
-.intro p{color:#c4d6d3}
-section.band{border-top:0}
-.feature{background:var(--field);border:0;border-radius:18px;text-align:left}
-.feature-bd{padding:26px clamp(18px,4vw,36px) 26px;align-items:flex-start}
-.feature .tags,.feature .actions{justify-content:flex-start}
-.feature .facts{color:#c4d6d3}
-.ticket{border:0;border-radius:18px;padding-top:18px;text-align:left}
-.side,.panel,.stats div,.ev,.sheet,.safety,.soc,.facts div{background:var(--p1);border:0;border-radius:14px}
-.stats div:first-child{background:var(--field)}
-.stats div:first-child b{color:var(--gold)}
-.stats b{font-family:var(--disp);font-weight:700}
-.ev{border-radius:16px}
-.art{border-top:0}
-.chip{border-radius:22px}
-.filters button{border:1.5px solid var(--line)}
-.filters button.on{background:var(--gold);border-color:var(--gold);color:var(--on)}
-.circ-item{border-top-color:var(--line)}
-footer{background:var(--field)}
-.podium .p1{background:var(--field);border-color:transparent}
-.podium .p1 .md{background:var(--gold);color:var(--on)}
-.timeline .d,.podium em,table.res-mini .tot,.link,.side-h a,footer nav a:hover{color:var(--gold)}
-.toast{background:var(--field);border:0;border-radius:14px}
-@media(max-width:600px){.feature{border-radius:18px}.ticket{border-radius:18px}}
-.logo{gap:10px}.logo b{margin-right:4px}
+:root{--bg:#06130e;--p1:#0d2219;--p2:#0a1b14;--line:#1e3b2d;--ink:#f5efe3;--mut:#a9b6ab;--gold:#e3b23c;--gold2:#f2cc66;--cyan:#e3b23c;--cta:#c1272d;--cta2:#d8343b;--teal:#1f7a68;--zl:url(assets/img/zellige.svg)}
+body{background:var(--bg)}
+body::before{height:3px}
+/* header: dark glass with a zellige strip under it */
+.top{background:rgba(6,19,14,.86);border-bottom:0;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.top::after{content:'';display:block;height:8px;background:var(--zl) 0 0/32px 32px;opacity:.9;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.logo{gap:10px}
+.logo img{width:36px;height:36px;border-radius:10px;border:0}
+.logo b{margin-right:4px}
 @media(max-width:1400px){.logo span{display:none}}
-.nav a{padding:8px 12px}
+.nav a{padding:8px 12px;border-radius:20px}
+.nav a::after{display:none}
+.nav a.on{background:rgba(227,178,60,.14);color:var(--gold2)}
+.tabbar{background:rgba(6,19,14,.96)}
+.btn{border-radius:12px}
+.btn.cta{box-shadow:0 6px 22px rgba(193,39,45,.28)}
+
+/* hero scene */
+.scene{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(520px,72vh,680px);display:flex;align-items:center}
+.scene .sky{position:absolute;inset:0;z-index:-2}
+.scene-svg{width:100%;height:100%;display:block}
+.scene::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(6,19,14,.92) 0%,rgba(6,19,14,.55) 45%,rgba(6,19,14,0) 70%)}
+.scene-in{width:100%;padding-block:56px 110px}
+.scene-copy{max-width:600px;animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
+.scene-copy .eyebrow{color:var(--gold2)}
+.scene-copy h1{font-size:clamp(40px,6vw,76px);line-height:.98;margin:10px 0 12px;text-wrap:balance}
+.scene-copy .facts{color:#d6dccf;font-size:17px;margin:0}
+.scene-copy .tags{display:flex;gap:6px;flex-wrap:wrap}
+.scene-copy .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.scene-copy .count div{background:rgba(6,19,14,.6);border-color:rgba(227,178,60,.3)}
+.zfloor{position:absolute;left:0;right:0;bottom:0;height:64px;z-index:-1;background:var(--zl) 0 0/48px 48px;-webkit-mask:linear-gradient(0deg,#000 20%,transparent);mask:linear-gradient(0deg,#000 20%,transparent)}
+.zfloor::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 40%,rgba(242,204,102,.45) 50%,transparent 60%) 0 0/300% 100%;animation:shine 7s linear infinite}
+/* scene motion: stars twinkle, laser sweeps, lantern glows, waves roll */
+.stars .st{animation:tw 4s ease-in-out infinite}
+.stars .s1{animation-delay:-.8s;animation-duration:5s}.stars .s2{animation-delay:-1.6s;animation-duration:3.4s}.stars .s3{animation-delay:-2.4s;animation-duration:6s}.stars .s4{animation-delay:-3.2s}
+.beam{animation:sweep 14s ease-in-out infinite alternate}
+.beam path{animation:beamPulse 3.5s ease-in-out infinite}
+.halo{animation:glow 4s ease-in-out infinite}
+.lamp{animation:lamp 4s ease-in-out infinite}
+.sea .w1{animation:wave 16s linear infinite}
+.sea .w2{animation:wave 11s linear infinite reverse}
+@keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes sweep{0%{transform:rotate(-6deg)}100%{transform:rotate(7deg)}}
+@keyframes beamPulse{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes glow{0%,100%{opacity:.6}50%{opacity:1}}
+@keyframes lamp{0%,100%{opacity:.75}50%{opacity:1}}
+@keyframes wave{to{transform:translateX(200px)}}
+@keyframes shine{from{background-position:100% 0}to{background-position:-100% 0}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media(max-width:899px){
+  .scene{min-height:560px;align-items:flex-end}
+  .scene-svg{opacity:.75}
+  .scene::after{background:linear-gradient(0deg,rgba(6,19,14,.96) 30%,rgba(6,19,14,.5) 65%,rgba(6,19,14,.1))}
+  .scene-in{padding-block:200px 84px}
+}
+@media(prefers-reduced-motion:reduce){.stars .st,.beam,.beam path,.halo,.lamp,.sea path,.zfloor::after,.scene-copy{animation:none}}
+
+/* under the hero: results + quick links */
+.tagline{color:var(--mut);margin:0 0 12px;font-size:15px}
+.quick{display:grid;gap:10px}
+.qk{position:relative;display:grid;gap:2px;padding:16px 18px 16px 62px;border-radius:14px;background:var(--p1);color:var(--ink);text-decoration:none;border:1px solid var(--line);transition:border-color .2s}
+.qk::before{content:'';position:absolute;left:16px;top:50%;width:30px;height:30px;margin-top:-15px;background:var(--zl) 50% 50%/40px 40px;border-radius:8px;transform:rotate(45deg);box-shadow:0 0 0 2px var(--gold)}
+.qk:hover{border-color:var(--gold)}
+.qk b{font-size:17px}
+.qk span{color:var(--mut);font-size:14px}
+/* sections: zellige divider instead of a plain line */
+section.band{border-top:0;position:relative}
+section.band+section.band::before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:var(--zl) 0 0/24px 24px;opacity:.55;-webkit-mask:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent);mask:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent)}
+.side,.panel,.ev,.soc,.safety,.stats div{border-radius:14px}
+.panel{position:relative;overflow:hidden}
+.panel::after{content:'';position:absolute;right:-18px;top:-18px;width:56px;height:56px;background:var(--zl) 0 0/40px 40px;transform:rotate(45deg);opacity:.35}
+footer{position:relative;background:var(--p2)}
+footer::before{content:'';display:block;height:10px;background:var(--zl) 0 0/40px 40px;opacity:.8}

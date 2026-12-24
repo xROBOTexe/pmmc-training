@@ -963,104 +963,23 @@ body.has-hub { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
 @media (max-width: 900px) { .qg-wrap { grid-template-columns: 1fr; } .qg-side { position: static; } }
 
 /* ==========================================================================
-   Theme "Field" (2026-12-23): same look as the fasting app.
-   Deep teal field, one lime accent, flat cards, one font, big tabular numbers.
-   Overrides everything above.
+   Theme "Zellige Night" (2026-12-24): same look as the home page.
+   Zellige strip under the header, zellige corner on key cards, dark green, gold, red.
    ========================================================================== */
-:root {
-  --bg: #0a1414;
-  --surface: #122020;
-  --surface-2: #0f2d2c;
-  --field: #0f2d2c;
-  --line: #22403e;
-  --line-gold: #22403e;
-  --txt: #e6f0ee;
-  --mut: #93a8a5;
-  --acc: #d8ff5a;
-  --acc-hi: #e8ff9a;
-  --acc-soft: rgba(216, 255, 90, 0.14);
-  --on-acc: #0f2d2c;
-  --cta: #d8ff5a;
-  --cta-hi: #e8ff9a;
-  --ok: #7ee2a8;
-  --ok-bg: rgba(126, 226, 168, 0.12);
-  --err: #ff8a8f;
-  --err-bg: rgba(255, 107, 114, 0.14);
-  --radius: 16px;
-  --radius-sm: 14px;
-}
-body { background: var(--bg); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif; }
-body::before { display: none; }
-a { color: var(--acc); }
-:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
-
-/* one font, sentence case */
-h2, .hub-logo, .hub-nav a, .stat-val, .brand-text h1 { font-family: inherit; }
-h2 { font-size: 22px; font-weight: 700; letter-spacing: 0; text-transform: none; line-height: 1.2; }
-th, label, .stat-lbl, .preview-label, .step-eyebrow, .hero-eyebrow { letter-spacing: 0; text-transform: none; }
-th { background: transparent; font-size: 13px; font-weight: 600; color: var(--mut); }
-
-/* header and tab bar: field colour, lime for the current page */
-.hub-top { background: var(--field); border-bottom: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
-.hub-logo img { border: 0; border-radius: 10px; width: 36px; height: 36px; }
-.hub-logo b { font-size: 20px; font-weight: 700; }
-.hub-logo span { color: var(--mut); font-size: 15px; font-weight: 600; }
-.hub-nav a { font-size: 15px; font-weight: 600; border-radius: 20px; padding: 8px 14px; }
-.hub-nav a.on { background: var(--acc); color: var(--on-acc); }
-.hub-nav a.on::after { display: none; }
-.hub-tools button, .hub-tools .lnk { border-radius: 20px; border: 1.5px solid rgba(255, 255, 255, 0.3); background: transparent; }
-.hub-tabbar { background: var(--bg); border-top: 1px solid var(--line); }
-.hub-tabbar a.on { color: var(--acc); }
-.hub-tabbar a.on::before { display: none; }
-.topbar { background: var(--field); border: 0; border-radius: var(--radius); }
-.brand img { border: 0; border-radius: 10px; }
-
-/* flat cards, no arches */
-.card { background: var(--surface); border: 0; border-radius: var(--radius); box-shadow: none; }
-.card.arch { border-radius: var(--radius); padding-top: 18px; }
-.card.arch > h2:first-child, .card.arch > .arch-title { text-align: left; }
-.tool-box { background: var(--bg); border: 0; border-radius: 14px; }
-.grp-box, .stat-card, .rev-box, .p-slot { border: 0; border-radius: 14px; background: var(--bg); }
-.stat-card { background: var(--surface); }
-.stat-grid .stat-card:first-child { background: var(--field); }
-.stat-grid .stat-card:first-child .stat-val { color: var(--acc); }
-.stat-val { color: var(--txt); font-size: 28px; font-weight: 700; }
-.stat-lbl { font-size: 13px; color: var(--mut); }
-
-/* fields */
-input, select, textarea { border: 1.5px solid var(--line); border-radius: 12px; background: var(--bg); }
-input:focus, select:focus, textarea:focus { border-color: var(--acc); box-shadow: none; }
-
-/* buttons: outline by default, lime for the main action */
-button, .lnk, .btn { border-radius: 14px; border: 1.5px solid var(--line); background: transparent; font-weight: 600; box-shadow: none; }
-button:hover, .lnk:hover, .btn:hover { border-color: var(--mut); }
-button.pri, button.go, button.cta, .btn.cta, .pri-link { background: var(--acc); color: var(--on-acc); border: 0; font-weight: 700; box-shadow: none; }
-button.pri:hover:not(:disabled), button.go:hover:not(:disabled), button.cta:hover:not(:disabled), .btn.cta:hover, .pri-link:hover { background: var(--acc-hi); }
-button.dan { background: transparent; border-color: rgba(255, 138, 143, 0.5); color: var(--err); }
-button.ok { background: transparent; }
-
-/* tabs = segmented control like the fasting app */
-.tabs, .lang { background: var(--surface); border: 0; border-radius: 14px; padding: 4px; }
-.tabs button, .lang button { border: 0; border-radius: 10px; background: transparent; }
-.tabs button.on, .lang button.on { background: var(--acc); color: var(--on-acc); font-weight: 700; }
-.ana-tabs .btn.on, .ana-tabs button.on { background: var(--acc); border-color: var(--acc); color: var(--on-acc); }
-
-/* tables and numbers */
-.tw { border-radius: 14px; }
-.pts, .rank-1 { color: var(--acc); }
-.pill { border-radius: 22px; }
-.pending { background: var(--acc-soft); color: var(--acc); border-color: rgba(216, 255, 90, 0.3); }
-.msg { border-radius: 14px; }
-.p-dot.cap { background: var(--acc); color: var(--on-acc); border-color: var(--acc); }
-.p-badge.cap { color: var(--acc); }
-.hero-cinema { background: var(--bg); border-bottom: 0; }
-.hero-display .accent, .brand-text h1 span, .mobile-caption strong { color: var(--acc); }
-.step-tag { border-radius: 22px; }
-
-/* quick grid */
-.qg thead th, .qg-team { background: var(--bg); }
-.qg-in { border-radius: 10px; }
-@media (min-width: 900px) { .hub-tools { flex-wrap: nowrap; } .hub-tools #who { white-space: nowrap; font-size: 13px; } }
+:root { --zl: url(assets/img/zellige.svg); --bg: #06130e; --surface: #0d2219; --surface-2: #0a1b14; --line: #1e3b2d; }
+body { background: var(--bg); }
+.hub-top::after { content: ""; display: block; height: 8px; background: var(--zl) 0 0/32px 32px; opacity: .9; -webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); position: relative; overflow: hidden; }
+.hub-top { position: sticky; }
+.hub-logo img { border-radius: 10px; border: 0; width: 36px; height: 36px; }
 @media (max-width: 1400px) { .hub-logo span { display: none; } }
-.hub-nav a { padding: 8px 12px; }
+.hub-nav a { padding: 8px 12px; border-radius: 20px; }
+.hub-nav a::after { display: none; }
+.hub-nav a.on { background: rgba(227, 178, 60, .14); color: var(--acc-hi); }
+@media (min-width: 900px) { .hub-tools { flex-wrap: nowrap; } .hub-tools #who { white-space: nowrap; font-size: 13px; } }
 .hub-tools button, .hub-tools .lnk { white-space: nowrap; }
+.card { position: relative; overflow: hidden; border-radius: 16px; }
+.card > h2:first-child { padding-right: 40px; }
+.card::after { content: ""; position: absolute; right: -20px; top: -20px; width: 58px; height: 58px; background: var(--zl) 0 0/40px 40px; transform: rotate(45deg); opacity: .32; pointer-events: none; }
+.card.arch { border-radius: 16px; }
+.tabs button.on { box-shadow: inset 0 -3px 0 var(--acc); }
+.qg thead th, .qg-team { background: var(--bg); }

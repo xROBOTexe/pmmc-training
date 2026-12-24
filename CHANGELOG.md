@@ -1,9 +1,10 @@
 # Changelog
 
-## 2026-12-23: Theme "Field" (same look as the fasting app)
-- One accent (lime #d8ff5a) on a deep teal field (#0f2d2c / #0a1414), flat cards with 14-16 px corners, one system font, sentence-case headings, segmented tabs, pill nav.
-- Override layers at the end of `styles.css` and `site.css`; the arch shapes, flag stripe and gradients are switched off there. Poster templates (Studio canvas) are unchanged.
-- `styles.css?v=11`, `site.css?v=5`.
+## 2026-12-24: Theme "Zellige Night" and new home layout
+- Home: full-width animated hero, Casablanca at night: Hassan II minaret with its green laser, lit lantern, stars, crescent, Atlantic waves and a zellige floor with a gold shine. The next event sits on the left (title, status, countdown, buttons).
+- Under the hero: latest results beside three quick links (captain portal, live results, Discord).
+- Real star-and-cross zellige (`assets/img/zellige.svg`, green, blue, cream grout, gold centres): strip under every header, section dividers, footer border, card corners.
+- Motion stops for visitors who turn on reduced motion. `site.css?v=6`, `site.js?v=4`, `styles.css?v=12`.
 
 ## 2026-12-22: Saisie rapide (grille)
 - Staff > Résultats: new "Saisie rapide (grille)" box. One row per team, Place + Kills for up to 12 maps, keyboard like Sheets (Enter goes down, arrows), Ctrl+V pastes a block from Sheets (rows that start with a team name are matched by name; the SINGEL DAY layout with a SLOTS column every 2 maps works as is).

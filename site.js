@@ -266,6 +266,49 @@ function miniLiveStandings(rows){
   const st = (rows || []).slice(0, 5); if (!st.length) return '';
   return `<table class="res-mini"><thead><tr><th>#</th><th>${t('team')}</th><th class="num">${t('wwcd')}</th><th class="num">${t('total')}</th></tr></thead><tbody>${st.map((r, i) => `<tr><td class="rk">${i + 1}</td><td><div class="tm"><span class="tag">${esc(r.team_tag)}</span><span class="tn">${esc(r.team_name)}</span></div></td><td class="num">${r.wwcd}</td><td class="tot">${r.total_pts}</td></tr>`).join('')}</tbody></table>`;
 }
+/* Casablanca night: Hassan II minaret (with its laser), Atlantic waves, stars. Inline SVG so CSS can animate it. */
+function sceneSVG(){
+  let r = 7; const rnd = () => (r = r * 16807 % 2147483647) / 2147483647;
+  const stars = Array.from({length: 70}, (_, i) => `<circle class="st s${i % 5}" cx="${(rnd() * 1200).toFixed(0)}" cy="${(rnd() * 430).toFixed(0)}" r="${(0.6 + rnd() * 1.3).toFixed(1)}"/>`).join('');
+  // minaret: shaft 1:6, upper arcade band, lantern with dome and three golden balls (jamour)
+  const X = 860, W = 92, T = 170, B = 560, L = 34;
+  const arc = (x, y, w, h) => `M${x},${y + h}V${y + w / 2}A${w / 2},${w / 2} 0 0 1 ${x + w},${y + w / 2}V${y + h}Z`;
+  const panel = (y, h) => { let p = ''; for (let i = 0; i < 3; i++) p += `<path d="${arc(X + 10 + i * 25, y, 22, h)}"/>`; return p; };
+  const merlons = Array.from({length: 7}, (_, i) => `<path d="M${X - 4 + i * 14.3},${T - 8}h8v-7l-4,-4l-4,4z"/>`).join('');
+  const roofs = [[330, 150], [520, 130], [690, 120], [1000, 170]].map(([x, w]) => `<path d="M${x},500l18,-22h${w - 36}l18,22z"/>`).join('');
+  const arcade = Array.from({length: 40}, (_, i) => 300 + i * 22.5).filter(x => x < X - 20 || x > X + W + 10).map(x => `<path d="${arc(x, 522, 12, 26)}"/>`).join('');
+  return `<svg class="scene-svg" viewBox="0 0 1200 600" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
+  <defs>
+   <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#041009"/><stop offset=".55" stop-color="#0a2a1e"/><stop offset="1" stop-color="#16422f"/></linearGradient>
+   <linearGradient id="beamG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5dff9b" stop-opacity=".55"/><stop offset=".6" stop-color="#5dff9b" stop-opacity=".12"/><stop offset="1" stop-color="#5dff9b" stop-opacity="0"/></linearGradient>
+   <pattern id="zlP" width="24" height="24" patternUnits="userSpaceOnUse"><image href="assets/img/zellige.svg" width="24" height="24"/></pattern><radialGradient id="glowG"><stop offset="0" stop-color="#f2cc66" stop-opacity=".55"/><stop offset="1" stop-color="#f2cc66" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1200" height="600" fill="url(#skyG)"/>
+  <g class="stars" fill="#f5efe3">${stars}</g>
+  <path class="moon" d="M640,70a34,34 0 1 0 30,52a28,28 0 1 1 -30,-52z" fill="#f2cc66"/>
+  <g class="beam" style="transform-origin:${X + W / 2}px ${T - 96}px"><path d="M${X + W / 2},${T - 96}L1500,-80L1500,6Z" fill="url(#beamG)"/><path d="M${X + W / 2},${T - 96}L1500,-37" stroke="#9dffc2" stroke-width="1.4" stroke-opacity=".8"/></g>
+  <circle class="halo" cx="${X + W / 2}" cy="${T - 52}" r="54" fill="url(#glowG)"/>
+  <g class="minaret">
+   <g fill="#0a1f17">
+    <rect x="${X}" y="${T}" width="${W}" height="${B - T}"/>
+    <rect x="${X - 6}" y="${T - 10}" width="${W + 12}" height="12"/>${merlons}
+    <rect x="${X + (W - L) / 2}" y="${T - 78}" width="${L}" height="68"/>
+    <rect x="${X + (W - L) / 2 - 4}" y="${T - 84}" width="${L + 8}" height="8"/>
+    <path d="M${X + W / 2 - 15},${T - 84}a15,15 0 0 1 30,0z"/>
+    <rect x="${X + W / 2 - 1.2}" y="${T - 150}" width="2.4" height="52"/>
+    <path d="M300,500H1200V560H260Z"/>
+   </g>
+   <g fill="#1d5a44">${roofs}</g>
+   <g fill="#06130e" opacity=".9">${arcade}</g>
+   <rect x="${X + 6}" y="${T + 24}" width="${W - 12}" height="${B - T - 200}" fill="url(#zlP)" opacity=".22"/>
+   <g fill="#e3b23c"><circle cx="${X + W / 2}" cy="${T - 104}" r="6"/><circle cx="${X + W / 2}" cy="${T - 120}" r="5"/><circle cx="${X + W / 2}" cy="${T - 134}" r="4"/></g>
+   <g class="tile" fill="#1f7a68" opacity=".85"><rect x="${X}" y="${T + 6}" width="${W}" height="14"/><rect x="${X}" y="${T + 120}" width="${W}" height="8"/><rect x="${X}" y="${B - 160}" width="${W}" height="6"/></g>
+   <g fill="none" stroke="#e3b23c" stroke-width="1.2" opacity=".7">${panel(T + 30, 82)}${panel(T + 140, 150)}<rect x="${X + 4}" y="${T + 4}" width="${W - 8}" height="${B - T - 8}"/></g>
+   <g class="lamp" fill="#f2cc66"><path d="${arc(X + W / 2 - 11, T - 70, 9, 34)}"/><path d="${arc(X + W / 2 + 2, T - 70, 9, 34)}"/><rect x="${X + 10}" y="${T + 54}" width="5" height="9" rx="2"/><rect x="${X + W - 15}" y="${T + 210}" width="5" height="9" rx="2"/></g>
+  </g>
+  <g class="sea"><path class="w1" d="M-600,560q50,-10 100,0t100,0t100,0t100,0t100,0t100,0t100,0t100,0t100,0t100,0t100,0t100,0t100,0t100,0t100,0t100,0t100,0t100,0t100,0V600H-600Z" fill="#0b2d24"/><path class="w2" d="M-600,572q60,-9 120,0t120,0t120,0t120,0t120,0t120,0t120,0t120,0t120,0t120,0t120,0t120,0t120,0t120,0t120,0V600H-600Z" fill="#082219"/></g>
+ </svg>`;
+}
 function viewHome(){
   const list = sorted(EVENTS);
   const feat = list.find(e => ['live','open','ongoing'].includes(status(e))) || list.find(e => status(e) === 'upcoming') || list[0];
@@ -273,12 +316,10 @@ function viewHome(){
   const facts = e => [range(e), e.mode === 'lan' ? t('lan') : t('online'), e.teams ? e.teams + ' ' + t('teams').toLowerCase() : '', e.time || ''].filter(Boolean).join(' · ');
   const platBtns = `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><a class="btn sm cta" href="captain.html">${esc(t('captainPortal'))}</a><a class="btn sm" href="results.html">${esc(t('liveResults'))}</a></div>`;
   const reg = feat && ['open','live','ongoing','upcoming'].includes(status(feat));
-  const featHTML = feat ? `<article class="feature" style="--cc:${cc(feat.circuit)}">
-     ${feat.image ? `<a class="feature-img" href="#event/${encodeURIComponent(feat.id)}"><img src="${esc(feat.image)}" alt=""></a>` : ''}
-     <div class="feature-bd"><div class="eyebrow">${t('next')}</div>
+  const featHTML = feat ? `<div class="scene-copy" style="--cc:${cc(feat.circuit)}"><div class="eyebrow">${t('next')}</div>
       <div class="tags">${circ(feat.circuit)}${chip(feat)}</div>
       <h1>${esc(feat.title)}</h1><p class="facts">${esc(facts(feat))}</p>${countdown(feat)}
-      <div class="actions"><a class="btn cta" href="#event/${encodeURIComponent(feat.id)}">${t('details')}</a>${reg ? `<a class="btn" href="captain.html">${t('register')}</a>` : ''}</div></div></article>` : '';
+      <div class="actions"><a class="btn cta" href="#event/${encodeURIComponent(feat.id)}">${t('details')}</a>${reg ? `<a class="btn" href="captain.html">${t('register')}</a>` : ''}</div></div>` : `<div class="scene-copy"><h1>PUBG MOBILE MOROCCO</h1><p class="facts">${esc(tr(SITE.tagline))}</p></div>`;
   let resHTML = '';
   if (liveLatest){
     const q = `event=${encodeURIComponent(liveLatest.event.id)}${liveLatest.stage && liveLatest.stage.id ? '&stage=' + encodeURIComponent(liveLatest.stage.id) : ''}`;
@@ -288,8 +329,13 @@ function viewHome(){
     resHTML = `<aside class="side"><div class="side-h"><h2>${t('latest')}</h2><a href="results.html">${t('liveResults')} →</a></div><div class="mut small" style="margin-bottom:8px"><span class="chip st-finished" style="margin-right:6px">${esc(t('archive'))}</span>${esc(lastRes.title)} · ${esc(range(lastRes))}</div>${miniStandings(lastRes)}</aside>`;
   }
   const howHTML = `<section class="band"><div class="wrap"><div class="rowh"><h2>${esc(t('howTitle'))}</h2><a class="link" href="captain.html">${esc(t('captainPortal'))} →</a></div><div class="cols">${[['s1t','s1d'],['s2t','s2d'],['s3t','s3d'],['s4t','s4d']].map(([k1,k2]) => `<div class="panel"><h3>${esc(t(k1))}</h3><p class="mut" style="margin:0">${esc(t(k2))}</p></div>`).join('')}</div></div></section>`;
-  return `<section class="intro"><div class="wrap"><p>${esc(tr(SITE.tagline))}</p>${platBtns}</div></section>
-   <section class="band top-band"><div class="wrap lead-grid">${featHTML}${resHTML}</div></section>
+  const dUrl = discordURL();
+  const quick = `<div class="quick">
+     <a class="qk" href="captain.html"><b>${esc(t('captainPortal'))}</b><span>${lang === 'fr' ? 'Inscrire et gérer votre équipe' : 'Register and manage your team'}</span></a>
+     <a class="qk" href="results.html"><b>${esc(t('liveResults'))}</b><span>${lang === 'fr' ? 'Classements officiels en direct' : 'Official live standings'}</span></a>
+     ${dUrl ? `<a class="qk" href="${esc(dUrl)}" target="_blank" rel="noopener"><b>Discord</b><span>${lang === 'fr' ? 'Annonces, rooms et support' : 'News, rooms and support'}</span></a>` : ''}</div>`;
+  return `<section class="scene"><div class="sky">${sceneSVG()}</div><div class="wrap scene-in">${featHTML}</div><div class="zfloor" aria-hidden="true"></div></section>
+   <section class="band top-band"><div class="wrap lead-grid">${resHTML || `<div class="side"><p class="mut" style="margin:0">${esc(tr(SITE.tagline))}</p></div>`}<div><p class="tagline">${esc(tr(SITE.tagline))}</p>${quick}</div></div></section>
    ${howHTML}
    <section class="band"><div class="wrap"><div class="rowh"><h2>${t('events')}</h2><a class="link" href="#events">${t('allEvents')} →</a></div><div class="rail">${list.map(evCard).join('')}</div></div></section>
    <section class="band"><div class="wrap"><h2>${t('circuits')}</h2><div class="circ-list">${circuitsHTML()}</div></div></section>
