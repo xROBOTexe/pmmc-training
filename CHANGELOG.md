@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-27: Home page menu
+- Between 900 and 1239 px wide, the header menu no longer overlaps: the "PUBG MOBILE MOROCCO" text is hidden there and the menu is slightly tighter. Other widths are unchanged.
+
 ## 2026-12-22: Saisie rapide (grille)
 - Staff > Résultats: new "Saisie rapide (grille)" box. One row per team, Place + Kills for up to 12 maps, keyboard like Sheets (Enter goes down, arrows), Ctrl+V pastes a block from Sheets (rows that start with a team name are matched by name; the SINGEL DAY layout with a SLOTS column every 2 maps works as is).
 - Live official ranking beside the grid (total, WWCD, placement pts, kills, last-map place) and checks: place used twice, no winner, kills without a place, impossible place, too many kills. Red cells block the save of that map.
