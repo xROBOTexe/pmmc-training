@@ -482,3 +482,12 @@ table.lb td.tot i{position:absolute;right:0;bottom:3px;height:3px;width:var(--w)
 }
 @media(max-width:899px){.board-scene .scene-svg{opacity:.55}}
 @media(prefers-reduced-motion:reduce){.board{animation:none}}
+/* real logos on links (brand marks from Simple Icons, CC0); the zellige star stays only where there is no logo */
+.bl{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:10px}
+.bl svg{width:22px;height:22px;color:inherit}
+.soc .bl svg{color:inherit}
+.bl.pm{background:#0a1b14;border:1px solid rgba(227,178,60,.45)}
+.bl.pm img{width:26px;height:auto}
+.qk.lg{padding-left:70px}
+.qk.lg::before{display:none}
+.qk.lg .bl{position:absolute;left:16px;top:50%;margin-top:-19px}

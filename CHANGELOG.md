@@ -6,7 +6,8 @@
 - Beside the board (under it on phone): the next event card with countdown and buttons, then captain portal and Discord links.
 - Under it: events posters rail, how to register, circuits, socials.
 - Optional photos: put `assets/img/home-hero.webp` (16:9) and `assets/img/home-hero-phone.webp` (9:16) and they show behind the board; until then the drawn night scene stays.
-- Unused `miniStandings` / `miniLiveStandings` removed. `site.css?v=7`, `site.js?v=5`.
+- Real logos on links: Discord, TikTok, Instagram, YouTube, Linktree, Facebook, WhatsApp use their own marks (Simple Icons, CC0) on the brand colour, in the socials and the quick links; Espace capitaine uses the PMMC logo. The zellige star stays only on links with no logo.
+- Unused `miniStandings` / `miniLiveStandings` removed. `site.css?v=8`, `site.js?v=6`.
 
 ## 2026-12-24: Theme "Zellige Night" and new home layout
 - Home: full-width animated hero, Casablanca at night: Hassan II minaret with its green laser, lit lantern, stars, crescent, Atlantic waves and a zellige floor with a gold shine. The next event sits on the left (title, status, countdown, buttons).
