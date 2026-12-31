@@ -10,6 +10,8 @@
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="styles.css?v=12">
 <style>
+  body.gating .wrap { visibility: hidden; }
+  .gate { max-width: 560px; margin: 60px auto; text-align: center; }
   .studio { display: grid; gap: 16px; }
   @media (min-width: 980px) { .studio { grid-template-columns: 340px minmax(0, 1fr); align-items: start; } }
   .ptypes { display: grid; gap: 8px; }
@@ -681,9 +683,20 @@ alert("Enregistré dans :\\n" + folder.fsName + "\\n" + BASE + ".png\\n" + BASE 
     }
     if (q.get("title")) $("tTitle").value = q.get("title");
     if (q.get("foot")) $("tFoot").value = q.get("foot");
+    if (!LIVE){
+      // the Studio is for PMMC staff only; the OBS live link (live=1) stays open, it only shows public results
+      document.body.classList.add("gating");
+      await initStaff();
+      if (!isStaff){
+        const w = document.querySelector(".wrap.wide");
+        w.innerHTML = '<div class="card gate"><h2>Réservé au staff PMMC</h2><p class="mut">Connectez-vous sur la page <a href="staff.html">Staff</a> avec un compte staff, puis revenez ici.</p><p><a class="btn" href="results.html">Voir les résultats</a></p></div>';
+        document.body.classList.remove("gating");
+        return;
+      }
+      document.body.classList.remove("gating");
+    }
     renderTypes();
     await Promise.all([loadFonts(), loadLogos()]);
-    if (!LIVE) initStaff();
     await loadEvents();
     await loadStage(q.get("group") || "");
     if (LIVE) setInterval(() => loadStage(), 30000);

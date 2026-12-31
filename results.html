@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0a120e">
+<style>[data-staff][hidden],#ma[hidden]{display:none!important}</style>
 <link rel="stylesheet" href="styles.css?v=12">
 </head>
 <body data-page="results">
@@ -17,7 +18,7 @@
     <a class="hub-logo" href="index.html#home" aria-label="PMMC accueil"><img src="assets/img/pmmc-logo-96.webp" alt="" width="34" height="40"><b>PMMC</b><span>PUBG MOBILE MOROCCO</span></a>
     <nav class="hub-nav" id="hubTopNav" aria-label="Navigation principale"></nav>
     <div class="hub-tools">
-      <a class="lnk" id="studioLink" href="studio.html">Studio</a>
+      <a class="lnk" id="studioLink" data-staff hidden href="studio.html">Studio</a>
       <button type="button" id="hubLangBtn" aria-label="Language">EN</button>
     </div>
   </div>
@@ -36,10 +37,10 @@
     <div class="bar" style="justify-content:space-between;margin-bottom:10px">
       <h2 style="margin:0" data-t="standings"></h2>
       <div class="bar">
-        <button type="button" class="btn" id="shareLink" data-t="share"></button>
-        <button type="button" class="btn" id="copyDiscord" data-t="copyDiscord"></button>
-        <button type="button" class="btn" id="psPoster" data-t="psExport"></button>
-        <button type="button" class="pri" id="dlPoster" data-t="poster"></button>
+        <button type="button" class="btn" id="shareLink" data-staff hidden data-t="share"></button>
+        <button type="button" class="btn" id="copyDiscord" data-staff hidden data-t="copyDiscord"></button>
+        <button type="button" class="btn" id="psPoster" data-staff hidden data-t="psExport"></button>
+        <button type="button" class="pri" id="dlPoster" data-staff hidden data-t="poster"></button>
       </div>
     </div>
     <div class="tw"><table><thead><tr><th>#</th><th data-t="team"></th><th>Tag</th><th data-t="matches"></th><th>WWCD</th><th data-t="placePts"></th><th>Kills</th><th>Total</th></tr></thead><tbody id="stdBody"></tbody></table></div>
@@ -76,7 +77,7 @@
   <div class="card">
     <div class="bar" style="justify-content:space-between;margin-bottom:10px">
       <h2 style="margin:0" data-t="fraggers"></h2>
-      <button type="button" class="btn" id="copyFraggers" data-t="copyDiscord"></button>
+      <button type="button" class="btn" id="copyFraggers" data-staff hidden data-t="copyDiscord"></button>
     </div>
     <div class="tw"><table><thead><tr><th>#</th><th>IGN</th><th data-t="team"></th><th>Kills</th><th data-t="matches"></th></tr></thead><tbody id="frBody"></tbody></table></div>
   </div>
@@ -84,7 +85,7 @@
   <div class="card" id="qualCard" style="display:none">
     <div class="bar" style="justify-content:space-between;margin-bottom:10px">
       <h2 style="margin:0" data-t="qualified"></h2>
-      <button type="button" class="btn" id="copyQualified" data-t="copyDiscord"></button>
+      <button type="button" class="btn" id="copyQualified" data-staff hidden data-t="copyDiscord"></button>
     </div>
     <div class="tw"><table><thead><tr><th data-t="team"></th><th>Tag</th><th data-t="fromStage"></th></tr></thead><tbody id="qBody"></tbody></table></div>
   </div>
@@ -100,6 +101,16 @@
   const C = window.PMMC_CONFIG;
   const sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_PUBLISHABLE_KEY, {auth:{persistSession:false}});
   const $ = id => document.getElementById(id);
+  // staff-only tools (Studio, share, Discord copy, Photoshop, poster): shown only to a signed-in PMMC staff account (ADMIN / ORGANISER)
+  (async () => {
+    try {
+      const staffSb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_PUBLISHABLE_KEY, { auth: { storageKey: "pmmc-staff-auth", autoRefreshToken: false, detectSessionInUrl: false } });
+      const { data } = await staffSb.auth.getSession();
+      if (!data || !data.session) return;
+      const w = await staffSb.rpc("staff_whoami");
+      if (!w.error && w.data) document.querySelectorAll("[data-staff]").forEach(el => { el.hidden = false; });
+    } catch (e) {}
+  })();
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const T = {
     fr:{ev:"Événement",st:"Étape",gr:"Groupe",all:"Tous les groupes",standings:"Classement général",
@@ -168,7 +179,7 @@
   async function onStage(){
     const st = $("st").value;
     syncStudioLink();
-    if (!st){ standingsRows = []; $("gr").innerHTML = ""; $("ma").innerHTML = ""; syncStudioLink(); drawStandings(); $("maBody").innerHTML = ""; return; }
+    if (!st){ standingsRows = []; $("gr").innerHTML = ""; $("ma").innerHTML = ""; $("ma").hidden = true; syncStudioLink(); drawStandings(); $("maBody").innerHTML = `<tr><td colspan="6" class="mut">${esc(T[L].none)}</td></tr>`; return; }
     const [{ data: std }, { data: ms }] = await Promise.all([
       sb.rpc("pmmc_public_standings", { p_stage: st }),
       sb.rpc("pmmc_public_matches", { p_stage: st })
@@ -179,6 +190,7 @@
     $("gr").innerHTML = `<option value="">${esc(T[L].all)}</option>` + [...grps.entries()].map(([id, n]) => `<option value="${esc(id)}">${esc(n)}</option>`).join("");
     matchRows = ms || [];
     $("ma").innerHTML = (ms || []).map(m => `<option value="${esc(m.id)}">${esc(m.group_name)} · M${m.match_number}${m.map_name ? " (" + esc(m.map_name) + ")" : ""}</option>`).join("");
+    $("ma").hidden = !matchRows.length;
     syncStudioLink();
     drawStandings();
     await loadAnalysis();

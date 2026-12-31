@@ -8,6 +8,8 @@
 - Optional photos: put `assets/img/home-hero.webp` (16:9) and `assets/img/home-hero-phone.webp` (9:16) and they show behind the board; until then the drawn night scene stays.
 - Real logos on links: Discord, TikTok, Instagram, YouTube, Linktree, Facebook, WhatsApp use their own marks (Simple Icons, CC0) on the brand colour, in the socials and the quick links; Espace capitaine uses the PMMC logo. The zellige star stays only on links with no logo.
 - Fresh season: `data/site.json` `seasonStart` (2027-01-01). The site only shows events from `data/events.json` whose `start` is on or after that date; undated and older events are hidden (nothing deleted; remove or change `seasonStart` to bring them back). Empty Événements tab and home rail show "Nouvelle saison bientôt". Supabase events (home board, Résultats) are hidden with Staff > Événements > "Passer privé".
+- Staff-only tools: on Résultats, Studio (header), Copier le lien, Copier pour Discord (classement, Top 10 Fraggers, qualifiés), Photoshop (CSV / JSX) and Créer l'affiche are hidden unless this browser is signed in on the Staff page with a staff account (`staff_whoami`). `studio.html` shows "Réservé au staff PMMC" to everyone else; its OBS live link (`live=1`) stays open. Writes were already blocked server-side (`pmmc.is_staff()` in every staff_/admin_ function, edge functions check `staff_whoami`).
+- Résultats par match: with no published match, the empty selector is hidden and "Aucune donnée publiée." shows.
 - Unused `miniStandings` / `miniLiveStandings` removed. `site.css?v=8`, `site.js?v=6`.
 
 ## 2026-12-24: Theme "Zellige Night" and new home layout
