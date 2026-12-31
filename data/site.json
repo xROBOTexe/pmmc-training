@@ -3,6 +3,7 @@
   "short": "PMMC",
   "city": "Casablanca, Maroc",
   "seasonStart": "2027-01-01",
+  "support": "https://discord.gg/Zm5GqVQNme",
   "tagline": {
     "fr": "La communauté compétitive PUBG Mobile du Maroc. Tournois, classements et scène LAN à Casablanca.",
     "en": "Morocco's competitive PUBG Mobile community. Tournaments, standings and a LAN stage in Casablanca."
@@ -108,32 +109,32 @@
       "id": "PMCI",
       "t": "PMCI Morocco",
       "d": {
-        "fr": "PUBG Mobile Community Invasion : tournois hebdomadaires en ligne, finales mensuelles et grandes finales LAN trimestrielles. Saisons 2 à 6.",
-        "en": "PUBG Mobile Community Invasion: weekly online events, monthly finals and quarterly LAN grand finals. Seasons 2 to 6."
+        "fr": "Tournois chaque semaine, finales LAN.",
+        "en": "Weekly cups, LAN finals."
       }
     },
     {
       "id": "FLASH",
       "t": "PUBG MOBILE FLASH",
       "d": {
-        "fr": "Événement phare : qualifications en ligne en 3 groupes et finale LAN à Casablanca.",
-        "en": "Flagship event: online qualifiers in 3 groups and a LAN final in Casablanca."
+        "fr": "Qualifs en ligne, finale LAN à Casablanca.",
+        "en": "Online qualifiers, LAN final in Casablanca."
       }
     },
     {
       "id": "LADIES",
       "t": "Ladies Training",
       "d": {
-        "fr": "Sessions d'entraînement dédiées aux joueuses, à horaire fixe, maps Erangel, Miramar et Rondo.",
-        "en": "Dedicated training sessions for women, on a fixed schedule, maps Erangel, Miramar and Rondo."
+        "fr": "Entraînements pour les joueuses.",
+        "en": "Training sessions for women."
       }
     },
     {
       "id": "PMMC",
       "t": "PMMC Championship",
       "d": {
-        "fr": "Championnat national à 48 équipes : phase de groupes, Survival Stage, Last Chance et Grand Final.",
-        "en": "48-team national championship: group stage, Survival Stage, Last Chance and Grand Final."
+        "fr": "Championnat national, 48 équipes.",
+        "en": "National championship, 48 teams."
       }
     }
   ],

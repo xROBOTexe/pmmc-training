@@ -60,13 +60,13 @@ const T = {
   appNote:'L\'app s\'ouvre en plein écran et garde les derniers résultats consultés hors ligne.',
   getApp:'L\'app PMMC',getAppText:'Ajoutez PMMC à votre écran d\'accueil sur iOS et Android, sans store et sans compte.',
   aboutTitle:'Qui sommes-nous',pillars:'Ce que nous voulons pour la communauté',inNumbers:'PMMC en chiffres',scene:'Équipes de la scène',
-  staff:'Équipe PMMC',contactText:'Pour les inscriptions, partenariats et questions sur un événement, écrivez au staff sur le Discord officiel PMMC. Aucun numéro personnel n\'est publié : méfiez-vous de quiconque se présente comme staff en privé sans rôle officiel sur le serveur.',contactDiscord:'Contacter le staff sur Discord',reportDiscord:'Signaler sur Discord',
-  reportTitle:'Signaler un problème',reportText:'Triche, harcèlement, arnaque, usurpation d\'identité du staff ou contenu inapproprié : ouvrez un ticket sur le Discord avec les preuves (captures, IGN, UID, heure). Les signalements graves sont traités en priorité et en toute discrétion.',
+  staff:'Équipe PMMC',contactText:'Questions, inscriptions, partenariats : ouvrez un ticket sur Discord.',contactDiscord:'Ouvrir un ticket',reportDiscord:'Signaler sur Discord',
+  reportTitle:'Signaler un problème',reportText:'Triche, harcèlement, arnaque : ouvrez un ticket avec vos preuves.',
   copyTpl:'Copier le modèle de signalement',tplCopied:'Modèle copié : collez-le dans votre message',
   footNote:'PMMC est une organisation communautaire indépendante. PUBG MOBILE et les marques associées appartiennent à leurs propriétaires respectifs (KRAFTON, Inc., Tencent / Level Infinite, Lightspeed Studios). Le soutien d\'un éditeur ne s\'applique qu\'aux événements où il est indiqué.',
   noTrack:'Aucun cookie, aucun traceur, aucune donnée personnelle collectée sur ce site.',
   loadErr:'Impossible de charger les événements. Vérifiez votre connexion puis réessayez.',retry:'Réessayer',
-  recurring:'Programme récurrent',winner:'Vainqueur',activeOne:'événement en cours',activeMany:'événements en cours',eventsLead:'Inscrivez votre squad, suivez les classements et ne ratez aucun drop.',followOn:'Infos & annonces sur',mvp:'MVP',perMap:'par map',updated:'Mis à jour le',offline:'Hors ligne : affichage des dernières données enregistrées.',captainPortal:'Espace capitaine',liveResults:'Résultats live',archive:'Archive',howTitle:'Comment inscrire votre équipe',s1t:'1. Le capitaine crée son compte',s1d:'Dans l\'Espace capitaine, avec son ID en jeu, son pseudo, son Discord et un mot de passe.',s2t:'2. Le staff PMMC valide le compte',s2d:'Vérification sur le Discord PMMC. Ensuite, le capitaine peut se connecter.',s3t:'3. Enregistrez votre équipe une fois',s3d:'Nom, tag et 4 à 6 joueurs (pseudo + ID en jeu). Modifiable plus tard.',s4t:'4. Inscrivez-vous en un clic',s4d:'Confirmez votre présence (check-in) : la room s\'affiche pour les équipes confirmées.'},
+  recurring:'Programme récurrent',winner:'Vainqueur',activeOne:'événement en cours',activeMany:'événements en cours',eventsLead:'Inscrivez votre squad, suivez les classements et ne ratez aucun drop.',followOn:'Infos & annonces sur',mvp:'MVP',perMap:'par map',updated:'Mis à jour le',offline:'Hors ligne : affichage des dernières données enregistrées.',captainPortal:'Espace capitaine',liveResults:'Résultats live',archive:'Archive',howTitle:'Comment inscrire votre équipe',s1t:'1. Le capitaine crée son compte',s1d:'Avec votre ID en jeu et un mot de passe.',s2t:'2. Le staff PMMC valide le compte',s2d:'Validation sur Discord.',s3t:'3. Enregistrez votre équipe une fois',s3d:'Nom, tag et 4 à 6 joueurs.',s4t:'4. Inscrivez-vous en un clic',s4d:'Check-in, puis la room s\'affiche.'},
  en:{home:'Home',events:'Events',community:'Community',rules:'Rules',contact:'Contact',privacy:'Privacy',terms:'Terms',
   heroKick:'Competitive community · Casablanca',seeEvents:'See events',joinDiscord:'Join the Discord',
   next:'Don\'t miss',allEvents:'All events',latest:'Latest results',circuits:'Our circuits',followUs:'Follow PMMC',
@@ -88,14 +88,14 @@ const T = {
   appNote:'The app opens full screen and keeps the last results you viewed available offline.',
   getApp:'The PMMC app',getAppText:'Add PMMC to your home screen on iOS and Android, no store and no account needed.',
   aboutTitle:'Who we are',pillars:'What we want for the community',inNumbers:'PMMC in numbers',scene:'Teams on the scene',
-  staff:'PMMC team',contactText:'For registrations, partnerships and questions about an event, message the staff on the official PMMC Discord. No personal numbers are published: be wary of anyone claiming to be staff in private messages without an official role on the server.',contactDiscord:'Contact staff on Discord',reportDiscord:'Report on Discord',
-  reportTitle:'Report a problem',reportText:'Cheating, harassment, scams, staff impersonation or inappropriate content: open a ticket on the Discord with evidence (screenshots, IGN, UID, time). Serious reports are handled first and discreetly.',
+  staff:'PMMC team',contactText:'Questions, registrations, partnerships: open a ticket on Discord.',contactDiscord:'Open a ticket',reportDiscord:'Report on Discord',
+  reportTitle:'Report a problem',reportText:'Cheating, harassment, scams: open a ticket with your evidence.',
   copyTpl:'Copy the report template',tplCopied:'Template copied: paste it in your message',
   footNote:'PMMC is an independent community organization. PUBG MOBILE and related marks belong to their respective owners (KRAFTON, Inc., Tencent / Level Infinite, Lightspeed Studios). Publisher support applies only to events where it is stated.',
   noTrack:'No cookies, no trackers, no personal data collected on this site.',
   loadErr:'Could not load events. Check your connection and try again.',retry:'Retry',
   recurring:'Recurring program',winner:'Winner',activeOne:'event running now',activeMany:'events running now',eventsLead:'Register your squad, follow the standings and never miss a drop.',followOn:'Updates on',mvp:'MVP',perMap:'per map',updated:'Updated',offline:'Offline: showing the last saved data.',
-  captainPortal:'Captain portal',liveResults:'Live results',archive:'Archive',howTitle:'How to register your team',s1t:'1. Captain creates an account',s1d:'In the Captain portal, with in-game ID, IGN, Discord and password.',s2t:'2. PMMC staff validate the account',s2d:'Checked on the PMMC Discord. Then the captain can log in.',s3t:'3. Save your team once',s3d:'Name, tag and 4 to 6 players (IGN + ID). Editable later.',s4t:'4. Join Trainings in one click',s4d:'Check in before match time: room details appear for confirmed teams.'}
+  captainPortal:'Captain portal',liveResults:'Live results',archive:'Archive',howTitle:'How to register your team',s1t:'1. Captain creates an account',s1d:'With your in-game ID and a password.',s2t:'2. PMMC staff validate the account',s2d:'Checked on Discord.',s3t:'3. Save your team once',s3d:'Name, tag and 4 to 6 players.',s4t:'4. Join Trainings in one click',s4d:'Check in, then the room shows.'}
 };
 
 /* ---------- long-form pages (static, authored text) ---------- */
@@ -260,6 +260,7 @@ function runCountdowns(){
     el.innerHTML = [[d, t('days')], [h, t('hours')], [m, t('mins')], [s, t('secs')]].map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join(''); });
   draw(); tick = setInterval(draw, 1000);
 }
+const supportURL = () => { const u = SITE && SITE.support; return u && ext(u) ? u : discordURL(); };
 const discordURL = () => { const d = (SITE.socials || []).find(s => s.id === 'discord'); return d && ext(d.url) ? d.url : ''; };
 function socialsHTML(){
   const list = (SITE.socials || []).filter(s => ext(s.url));
@@ -353,7 +354,7 @@ function boardData(){
 function boardHTML(b){
   const L = lang === 'fr';
   if (!b) return `<div class="board empty"><div class="board-h"><div><div class="eyebrow">${L ? 'Classement' : 'Standings'}</div><h1>${L ? 'Les classements arrivent' : 'Standings coming soon'}</h1></div></div>
-    <p class="mut" style="margin:0">${L ? 'Le classement en direct du prochain événement s\'affichera ici dès le premier match publié.' : 'Live standings of the next event show here as soon as the first match is published.'}</p>
+    <p class="mut" style="margin:0">${L ? 'Dès le premier match publié.' : 'From the first published match.'}</p>
     <div class="board-f"><a class="btn sm" href="results.html">${esc(t('liveResults'))} →</a></div></div>`;
   const head = `<tr><th class="rk">#</th><th>${t('team')}</th><th class="num hide-s">${L ? 'Maps' : 'Maps'}</th><th class="num">${t('wwcd')}</th><th class="num hide-s">${t('place')}</th><th class="num">${t('kills')}</th><th class="num">${t('total')}</th></tr>`;
   const top = b.rows[0] ? b.rows[0].total || 1 : 1;
@@ -378,9 +379,11 @@ function viewHome(){
   const list = sorted(EVENTS);
   const feat = list.find(e => ['live','open','ongoing'].includes(status(e))) || list.find(e => status(e) === 'upcoming') || list[0];
   const dUrl = discordURL();
+  const sUrl = supportURL();
   const quick = `<div class="quick">
-     <a class="qk lg" href="captain.html"><span class="bl pm"><img src="assets/img/pmmc-logo-96.webp" alt="" width="34" height="40"></span><b>${esc(t('captainPortal'))}</b><span>${L ? 'Inscrire et gérer votre équipe' : 'Register and manage your team'}</span></a>
-     ${dUrl ? `<a class="qk lg" href="${esc(dUrl)}" target="_blank" rel="noopener">${brandLogo('discord')}<b>Discord</b><span>${L ? 'Annonces, rooms et support' : 'News, rooms and support'}</span></a>` : ''}</div>`;
+     <a class="qk lg" href="captain.html"><span class="bl pm"><img src="assets/img/pmmc-logo-96.webp" alt="" width="34" height="40"></span><b>${esc(t('captainPortal'))}</b><span>${L ? 'Gérer votre équipe' : 'Manage your team'}</span></a>
+     ${sUrl ? `<a class="qk lg" href="${esc(sUrl)}" target="_blank" rel="noopener">${brandLogo('discord')}<b>Support</b><span>${L ? 'Ouvrir un ticket' : 'Open a ticket'}</span></a>` : ''}
+     ${dUrl ? `<a class="qk lg" href="${esc(dUrl)}" target="_blank" rel="noopener">${brandLogo('discord')}<b>Discord</b><span>${L ? 'Annonces et rooms' : 'News and rooms'}</span></a>` : ''}</div>`;
   const howHTML = `<section class="band"><div class="wrap"><div class="rowh"><h2>${esc(t('howTitle'))}</h2><a class="link" href="captain.html">${esc(t('captainPortal'))} →</a></div><div class="cols">${[['s1t','s1d'],['s2t','s2d'],['s3t','s3d'],['s4t','s4d']].map(([k1,k2]) => `<div class="panel"><h3>${esc(t(k1))}</h3><p class="mut" style="margin:0">${esc(t(k2))}</p></div>`).join('')}</div></div></section>`;
   return `<section class="scene board-scene"><div class="sky">${sceneSVG()}<div class="hero-img" aria-hidden="true"></div></div><div class="wrap board-grid">${boardHTML(boardData())}<aside class="board-side">${nextHTML(feat)}${quick}</aside></div><div class="zfloor" aria-hidden="true"></div></section>
    <section class="band"><div class="wrap"><div class="rowh"><h2>${t('events')}</h2><a class="link" href="#events">${t('allEvents')} →</a></div>${list.length ? `<div class="rail">${list.map(evCard).join('')}</div>` : soonHTML()}</div></section>
@@ -389,7 +392,7 @@ function viewHome(){
    <section class="band"><div class="wrap two"><div><h2>${t('followUs')}</h2>${socialsHTML()}</div><div>${safetyHTML(true)}</div></div></section>`;
 }
 const circuitsHTML = () => (SITE.circuits || []).map(c => `<div class="circ-item"><div>${circ(c.id)}</div><div><h3>${esc(c.t)}</h3><p class="mut">${esc(tr(c.d))}</p></div></div>`).join('');
-const soonHTML = () => `<div class="empty soon"><b>${lang === 'fr' ? 'Nouvelle saison bientôt' : 'New season coming soon'}</b><span>${lang === 'fr' ? 'Les prochains événements PMMC s\'afficheront ici dès leur annonce. Suivez le Discord pour les dates.' : 'The next PMMC events show here as soon as they are announced. Follow the Discord for dates.'}</span></div>`;
+const soonHTML = () => `<div class="empty soon"><b>${lang === 'fr' ? 'Nouvelle saison bientôt' : 'New season coming soon'}</b><span>${lang === 'fr' ? 'Dates annoncées sur Discord.' : 'Dates announced on Discord.'}</span></div>`;
 function viewEvents(){
   const circs = ['all', ...new Set(EVENTS.map(e => e.circuit))], sts = ['all', 'live', 'open', 'upcoming', 'ongoing', 'finished'].filter(s => s === 'all' || EVENTS.some(e => status(e) === s));
   const list = sorted(EVENTS).filter(e => (evFilter === 'all' || status(e) === evFilter) && (circFilter === 'all' || e.circuit === circFilter));
@@ -453,9 +456,9 @@ function viewCommunity(){
 function viewContact(){
   const tpl = lang === 'fr' ? 'SIGNALEMENT PMMC\nType : (triche / harcèlement / arnaque / usurpation / autre)\nÉvénement et map :\nIGN et UID concernés :\nDate et heure :\nCe qui s\'est passé :\nPreuves jointes : (captures, vidéo)' : 'PMMC REPORT\nType: (cheating / harassment / scam / impersonation / other)\nEvent and map:\nIGN and UID involved:\nDate and time:\nWhat happened:\nEvidence attached: (screenshots, video)';
   return `<div class="phead"><div class="wrap"><div><h1 style="font-size:clamp(36px,5.4vw,58px)">${t('contact')}</h1><p class="mut" style="margin-top:10px;max-width:640px">${t('contactText')}</p></div></div></div><div class="wrap"><section class="band" style="padding-top:22px">
-   ${discordURL() ? `<div style="margin-top:16px"><a class="btn gold" href="${esc(discordURL())}" target="_blank" rel="noopener noreferrer" data-leave>${I.chat}${t('contactDiscord')}</a></div>` : ''}<h2 style="margin-top:28px">${t('staff')}</h2><div class="cols">${(SITE.staff || []).map(p => `<div class="panel"><h3>${esc(p.name)} <span class="mut">(${esc(p.ign)})</span></h3><p class="mut" style="margin:0">${esc(tr(p.role))}</p><div style="display:flex;gap:8px;flex-wrap:wrap">${p.whatsapp ? `<a class="btn sm" href="https://wa.me/${esc(p.whatsapp)}" target="_blank" rel="noopener noreferrer" data-leave>${I.phone}WhatsApp</a>` : ''}${p.email ? `<a class="btn sm" href="mailto:${esc(p.email)}">${I.mail}${esc(p.email)}</a>` : ''}</div></div>`).join('')}</div></section>
+   ${supportURL() ? `<div style="margin-top:16px"><a class="btn gold" href="${esc(supportURL())}" target="_blank" rel="noopener noreferrer" data-leave>${I.chat}${t('contactDiscord')}</a></div>` : ''}<h2 style="margin-top:28px">${t('staff')}</h2><div class="cols">${(SITE.staff || []).map(p => `<div class="panel"><h3>${esc(p.name)} <span class="mut">(${esc(p.ign)})</span></h3><p class="mut" style="margin:0">${esc(tr(p.role))}</p><div style="display:flex;gap:8px;flex-wrap:wrap">${p.whatsapp ? `<a class="btn sm" href="https://wa.me/${esc(p.whatsapp)}" target="_blank" rel="noopener noreferrer" data-leave>${I.phone}WhatsApp</a>` : ''}${p.email ? `<a class="btn sm" href="mailto:${esc(p.email)}">${I.mail}${esc(p.email)}</a>` : ''}</div></div>`).join('')}</div></section>
    <section class="band" style="padding-top:0"><div class="safety">${I.alert}<div><h3>${t('reportTitle')}</h3><p>${t('reportText')}</p><pre id="tpl" style="white-space:pre-wrap;background:#0e1115;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px;margin:10px 0">${esc(tpl)}</pre>
-   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-copytpl>${t('copyTpl')}</button>${SITE.reportEmail ? `<a class="btn sm gold" href="mailto:${esc(SITE.reportEmail)}?subject=${encodeURIComponent('PMMC report')}">${I.mail}${esc(SITE.reportEmail)}</a>` : ''}${discordURL() ? `<a class="btn sm gold" href="${esc(discordURL())}" target="_blank" rel="noopener noreferrer" data-leave>${I.chat}${t('reportDiscord')}</a>` : ''}</div></div></div></section>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-copytpl>${t('copyTpl')}</button>${SITE.reportEmail ? `<a class="btn sm gold" href="mailto:${esc(SITE.reportEmail)}?subject=${encodeURIComponent('PMMC report')}">${I.mail}${esc(SITE.reportEmail)}</a>` : ''}${supportURL() ? `<a class="btn sm gold" href="${esc(supportURL())}" target="_blank" rel="noopener noreferrer" data-leave>${I.chat}${t('reportDiscord')}</a>` : ''}</div></div></div></section>
    <section class="band" style="padding-top:0"><h2>${t('followUs')}</h2>${socialsHTML()}</section></div>`;
 }
 const viewDoc = k => `<div class="wrap"><section class="band doc">${DOCS[k][lang] || DOCS[k].fr}<p class="small mut" style="margin-top:24px">${t('updated')} ${esc(fmtDate(SITE.legalUpdated || todayMA()))}</p></section></div>`;
