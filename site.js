@@ -258,14 +258,6 @@ function safetyHTML(big){
   const body = `<div class="safety">${I.alert}<div><h3>${t('safeTitle')}</h3><ul><li>${t('safe1')}</li><li>${t('safe2')}</li><li>${t('safe3')}</li><li>${t('safe4')} <a href="#contact">${t('report')}</a></li></ul></div></div>`;
   return body;
 }
-function miniStandings(e){
-  const st = computeStandings(played(e.results)).filter(r => r.mp > 0).slice(0, 5); if (!st.length) return '';
-  return `<table class="res-mini"><thead><tr><th>#</th><th>${t('team')}</th><th class="num">${t('wwcd')}</th><th class="num">${t('total')}</th></tr></thead><tbody>${st.map(r => `<tr><td class="rk">${r.rank}</td><td><div class="tm"><span class="tag">${esc(r.tag)}</span><span class="tn">${esc(r.name)}</span></div></td><td class="num">${r.wwcd}</td><td class="tot">${r.total}</td></tr>`).join('')}</tbody></table>`;
-}
-function miniLiveStandings(rows){
-  const st = (rows || []).slice(0, 5); if (!st.length) return '';
-  return `<table class="res-mini"><thead><tr><th>#</th><th>${t('team')}</th><th class="num">${t('wwcd')}</th><th class="num">${t('total')}</th></tr></thead><tbody>${st.map((r, i) => `<tr><td class="rk">${i + 1}</td><td><div class="tm"><span class="tag">${esc(r.team_tag)}</span><span class="tn">${esc(r.team_name)}</span></div></td><td class="num">${r.wwcd}</td><td class="tot">${r.total_pts}</td></tr>`).join('')}</tbody></table>`;
-}
 /* Casablanca night: Hassan II minaret (with its laser), Atlantic waves, stars. Inline SVG so CSS can animate it. */
 function sceneSVG(){
   let r = 7; const rnd = () => (r = r * 16807 % 2147483647) / 2147483647;
@@ -309,35 +301,79 @@ function sceneSVG(){
   <g class="sea"><path class="w1" d="M-600,560q50,-10 100,0t100,0t100,0t100,0t100,0t100,0t100,0t100,0t100,0t100,0t100,0t100,0t100,0t100,0t100,0t100,0t100,0t100,0t100,0V600H-600Z" fill="#0b2d24"/><path class="w2" d="M-600,572q60,-9 120,0t120,0t120,0t120,0t120,0t120,0t120,0t120,0t120,0t120,0t120,0t120,0t120,0t120,0t120,0V600H-600Z" fill="#082219"/></g>
  </svg>`;
 }
+/* ---------- team logos (assets/team-logos/index.json: logos {key:{n,t}}, alias {normalised name or tag: key}) ---------- */
+let LOGOS = null, ALIAS = {}, STRIPPED = {};
+const lnorm = v => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’'`]/g, '').replace(/[^a-z0-9]+/g, '');
+const lstrip = n => n.replace(/(esports?|esp|sports?|team|gaming|clan|squad|girls|ladies)+$/g, '').replace(/^team/, '');
+function setLogos(d){
+  LOGOS = (d && d.logos) || {}; ALIAS = (d && d.alias) || {}; STRIPPED = {};
+  Object.keys(LOGOS).sort().forEach(k => { const sn = lstrip(lnorm(LOGOS[k].n)); if (sn.length > 1 && !STRIPPED[sn]) STRIPPED[sn] = k; });
+  Object.keys(ALIAS).forEach(a => { const sn = lstrip(a); if (sn.length > 2 && !STRIPPED[sn]) STRIPPED[sn] = ALIAS[a]; });
+}
+function logoKey(name, tag, saved){
+  if (!LOGOS) return '';
+  if (saved && LOGOS[saved]) return saved;
+  const n = lnorm(name), sn = lstrip(n), tg = lnorm(tag);
+  let k = ALIAS[n] || (sn.length > 1 && (ALIAS[sn] || STRIPPED[sn])) || '';
+  if (!k && tg.length >= 2) k = ALIAS[tg] || '';
+  return LOGOS[k] ? k : '';
+}
+function logoHTML(r){
+  const k = logoKey(r.name, r.tag, r.logo);
+  const ini = esc((String(r.tag || r.name || '?').replace(/[^\p{L}\p{N}]/gu, '') || '?').slice(0, 3).toUpperCase());
+  return k ? `<span class="lg"><img src="assets/team-logos/${esc(k)}.webp" alt="" width="36" height="36" loading="lazy" decoding="async"></span>` : `<span class="lg none" aria-hidden="true">${ini}</span>`;
+}
+
+/* ---------- home: results board first ---------- */
+function boardData(){
+  if (liveLatest && liveLatest.rows && liveLatest.rows.length){
+    const g = liveLatest.rows[0].group_name || '';
+    const rows = liveLatest.rows.filter(r => (r.group_name || '') === g).slice(0, 10).map((r, i) => ({rank:i + 1, name:r.team_name, tag:r.team_tag, mp:+r.matches_played || 0, wwcd:+r.wwcd || 0, place:+r.placement_pts || 0, kills:+r.kills || 0, total:+r.total_pts || 0, logo:r.logo_key}));
+    const q = `event=${encodeURIComponent(liveLatest.event.id)}${liveLatest.stage && liveLatest.stage.id ? '&stage=' + encodeURIComponent(liveLatest.stage.id) : ''}`;
+    return {live:true, title:liveLatest.event.name, sub:[liveLatest.stage && liveLatest.stage.name, g].filter(Boolean).join(' · '), maps:Math.max(0, ...rows.map(r => r.mp)), rows, href:'results.html?' + q};
+  }
+  const list = sorted(EVENTS);
+  const last = list.filter(e => e.results && status(e) === 'finished').sort((a, b) => (b.end || '').localeCompare(a.end || ''))[0];
+  if (!last) return null;
+  const rows = computeStandings(played(last.results)).filter(r => r.mp > 0).slice(0, 10);
+  if (!rows.length) return null;
+  return {live:false, title:last.title, sub:range(last), maps:playedCount(last.results), rows, href:'#event/' + encodeURIComponent(last.id)};
+}
+function boardHTML(b){
+  const L = lang === 'fr';
+  if (!b) return `<div class="board empty"><div class="board-h"><div><div class="eyebrow">${L ? 'Classement' : 'Standings'}</div><h1>${L ? 'Les classements arrivent' : 'Standings coming soon'}</h1></div></div>
+    <p class="mut" style="margin:0">${L ? 'Le classement en direct du prochain événement s\'affichera ici dès le premier match publié.' : 'Live standings of the next event show here as soon as the first match is published.'}</p>
+    <div class="board-f"><a class="btn sm" href="results.html">${esc(t('liveResults'))} →</a></div></div>`;
+  const head = `<tr><th class="rk">#</th><th>${t('team')}</th><th class="num hide-s">${L ? 'Maps' : 'Maps'}</th><th class="num">${t('wwcd')}</th><th class="num hide-s">${t('place')}</th><th class="num">${t('kills')}</th><th class="num">${t('total')}</th></tr>`;
+  const top = b.rows[0] ? b.rows[0].total || 1 : 1;
+  const body = b.rows.map(r => `<tr class="${r.rank <= 3 ? 'p' + r.rank : ''}"><td class="rk"><span>${r.rank}</span></td><td><div class="tm">${logoHTML(r)}<span class="tx"><b>${esc(r.name)}</b>${r.tag ? `<small>${esc(r.tag)}</small>` : ''}</span></div></td><td class="num hide-s">${r.mp}</td><td class="num">${r.wwcd}</td><td class="num hide-s">${r.place}</td><td class="num">${r.kills}</td><td class="num tot"><b>${r.total}</b><i style="--w:${Math.max(6, Math.round(r.total / top * 100))}%"></i></td></tr>`).join('');
+  const chipHTML = b.live ? `<span class="chip st-live">${L ? 'En direct' : 'Live'}</span>` : `<span class="chip st-finished">${esc(t('archive'))}</span>`;
+  const meta = [b.sub, b.maps ? b.maps + ' ' + (b.maps > 1 ? 'maps' : 'map') : ''].filter(Boolean).join(' · ');
+  return `<div class="board"><div class="board-h"><div><div class="eyebrow">${b.live ? (L ? 'Classement en direct' : 'Live standings') : esc(t('latest'))}</div><h1>${esc(b.title)}</h1><p class="meta">${chipHTML}<span>${esc(meta)}</span></p></div></div>
+    <div class="board-t"><table class="lb"><thead>${head}</thead><tbody>${body}</tbody></table></div>
+    <div class="board-f"><a class="btn sm cta" href="${esc(b.href)}">${L ? 'Classement complet' : 'Full standings'} →</a><a class="btn sm" href="results.html">${esc(t('liveResults'))}</a></div></div>`;
+}
+function nextHTML(feat){
+  const L = lang === 'fr';
+  if (!feat) return '';
+  const reg = ['open','live','ongoing','upcoming'].includes(status(feat));
+  const facts = [range(feat), feat.mode === 'lan' ? t('lan') : t('online'), feat.time || ''].filter(Boolean).join(' · ');
+  return `<div class="next-card" style="--cc:${cc(feat.circuit)}"><div class="eyebrow">${t('next')}</div><div class="tags">${circ(feat.circuit)}${chip(feat)}</div>
+    <h2>${esc(feat.title)}</h2><p class="facts">${esc(facts)}</p>${countdown(feat)}
+    <div class="actions"><a class="btn sm" href="#event/${encodeURIComponent(feat.id)}">${t('details')}</a>${reg ? `<a class="btn sm cta" href="captain.html">${t('register')}</a>` : ''}</div></div>`;
+}
 function viewHome(){
+  const L = lang === 'fr';
   const list = sorted(EVENTS);
   const feat = list.find(e => ['live','open','ongoing'].includes(status(e))) || list.find(e => status(e) === 'upcoming') || list[0];
-  const lastRes = list.filter(e => e.results && status(e) === 'finished').sort((a, b) => (b.end || '').localeCompare(a.end || ''))[0];
-  const facts = e => [range(e), e.mode === 'lan' ? t('lan') : t('online'), e.teams ? e.teams + ' ' + t('teams').toLowerCase() : '', e.time || ''].filter(Boolean).join(' · ');
-  const platBtns = `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><a class="btn sm cta" href="captain.html">${esc(t('captainPortal'))}</a><a class="btn sm" href="results.html">${esc(t('liveResults'))}</a></div>`;
-  const reg = feat && ['open','live','ongoing','upcoming'].includes(status(feat));
-  const featHTML = feat ? `<div class="scene-copy" style="--cc:${cc(feat.circuit)}"><div class="eyebrow">${t('next')}</div>
-      <div class="tags">${circ(feat.circuit)}${chip(feat)}</div>
-      <h1>${esc(feat.title)}</h1><p class="facts">${esc(facts(feat))}</p>${countdown(feat)}
-      <div class="actions"><a class="btn cta" href="#event/${encodeURIComponent(feat.id)}">${t('details')}</a>${reg ? `<a class="btn" href="captain.html">${t('register')}</a>` : ''}</div></div>` : `<div class="scene-copy"><h1>PUBG MOBILE MOROCCO</h1><p class="facts">${esc(tr(SITE.tagline))}</p></div>`;
-  let resHTML = '';
-  if (liveLatest){
-    const q = `event=${encodeURIComponent(liveLatest.event.id)}${liveLatest.stage && liveLatest.stage.id ? '&stage=' + encodeURIComponent(liveLatest.stage.id) : ''}`;
-    const sub = [liveLatest.event.name, liveLatest.stage && liveLatest.stage.name ? liveLatest.stage.name : ''].filter(Boolean).join(' · ');
-    resHTML = `<aside class="side"><div class="side-h"><h2>${t('latest')}</h2><a href="results.html?${q}">${t('liveResults')} →</a></div><div class="mut small" style="margin-bottom:8px">${esc(sub)}</div>${miniLiveStandings(liveLatest.rows)}</aside>`;
-  } else if (lastRes){
-    resHTML = `<aside class="side"><div class="side-h"><h2>${t('latest')}</h2><a href="results.html">${t('liveResults')} →</a></div><div class="mut small" style="margin-bottom:8px"><span class="chip st-finished" style="margin-right:6px">${esc(t('archive'))}</span>${esc(lastRes.title)} · ${esc(range(lastRes))}</div>${miniStandings(lastRes)}</aside>`;
-  }
-  const howHTML = `<section class="band"><div class="wrap"><div class="rowh"><h2>${esc(t('howTitle'))}</h2><a class="link" href="captain.html">${esc(t('captainPortal'))} →</a></div><div class="cols">${[['s1t','s1d'],['s2t','s2d'],['s3t','s3d'],['s4t','s4d']].map(([k1,k2]) => `<div class="panel"><h3>${esc(t(k1))}</h3><p class="mut" style="margin:0">${esc(t(k2))}</p></div>`).join('')}</div></div></section>`;
   const dUrl = discordURL();
   const quick = `<div class="quick">
-     <a class="qk" href="captain.html"><b>${esc(t('captainPortal'))}</b><span>${lang === 'fr' ? 'Inscrire et gérer votre équipe' : 'Register and manage your team'}</span></a>
-     <a class="qk" href="results.html"><b>${esc(t('liveResults'))}</b><span>${lang === 'fr' ? 'Classements officiels en direct' : 'Official live standings'}</span></a>
-     ${dUrl ? `<a class="qk" href="${esc(dUrl)}" target="_blank" rel="noopener"><b>Discord</b><span>${lang === 'fr' ? 'Annonces, rooms et support' : 'News, rooms and support'}</span></a>` : ''}</div>`;
-  return `<section class="scene"><div class="sky">${sceneSVG()}</div><div class="wrap scene-in">${featHTML}</div><div class="zfloor" aria-hidden="true"></div></section>
-   <section class="band top-band"><div class="wrap lead-grid">${resHTML || `<div class="side"><p class="mut" style="margin:0">${esc(tr(SITE.tagline))}</p></div>`}<div><p class="tagline">${esc(tr(SITE.tagline))}</p>${quick}</div></div></section>
-   ${howHTML}
+     <a class="qk" href="captain.html"><b>${esc(t('captainPortal'))}</b><span>${L ? 'Inscrire et gérer votre équipe' : 'Register and manage your team'}</span></a>
+     ${dUrl ? `<a class="qk" href="${esc(dUrl)}" target="_blank" rel="noopener"><b>Discord</b><span>${L ? 'Annonces, rooms et support' : 'News, rooms and support'}</span></a>` : ''}</div>`;
+  const howHTML = `<section class="band"><div class="wrap"><div class="rowh"><h2>${esc(t('howTitle'))}</h2><a class="link" href="captain.html">${esc(t('captainPortal'))} →</a></div><div class="cols">${[['s1t','s1d'],['s2t','s2d'],['s3t','s3d'],['s4t','s4d']].map(([k1,k2]) => `<div class="panel"><h3>${esc(t(k1))}</h3><p class="mut" style="margin:0">${esc(t(k2))}</p></div>`).join('')}</div></div></section>`;
+  return `<section class="scene board-scene"><div class="sky">${sceneSVG()}<div class="hero-img" aria-hidden="true"></div></div><div class="wrap board-grid">${boardHTML(boardData())}<aside class="board-side">${nextHTML(feat)}${quick}</aside></div><div class="zfloor" aria-hidden="true"></div></section>
    <section class="band"><div class="wrap"><div class="rowh"><h2>${t('events')}</h2><a class="link" href="#events">${t('allEvents')} →</a></div><div class="rail">${list.map(evCard).join('')}</div></div></section>
+   ${howHTML}
    <section class="band"><div class="wrap"><h2>${t('circuits')}</h2><div class="circ-list">${circuitsHTML()}</div></div></section>
    <section class="band"><div class="wrap two"><div><h2>${t('followUs')}</h2>${socialsHTML()}</div><div>${safetyHTML(true)}</div></div></section>`;
 }
@@ -490,7 +526,7 @@ async function loadLiveLatest(){
       const stages = (ev.stages || []).slice().sort((a, b) => (b.stage_order || 0) - (a.stage_order || 0));
       for (const st of stages){
         const std = await rpcPublic('pmmc_public_standings', {p_stage: st.id});
-        if (Array.isArray(std) && std.length) return {event: ev, stage: st, rows: std.slice(0, 5)};
+        if (Array.isArray(std) && std.length) return {event: ev, stage: st, rows: std};
       }
     }
   } catch (e) {}
@@ -499,8 +535,8 @@ async function loadLiveLatest(){
 async function load(){
   loadFailed = false; route();
   try {
-    const [s, ev, live] = await Promise.all([getJSON('data/site.json'), getJSON('data/events.json'), loadLiveLatest()]);
-    SITE = s; EVENTS = (ev.events || []).filter(e => e && e.id && e.title); liveLatest = live;
+    const [s, ev, live, lg] = await Promise.all([getJSON('data/site.json'), getJSON('data/events.json'), loadLiveLatest(), getJSON('assets/team-logos/index.json').catch(() => null)]);
+    setLogos(lg); SITE = s; EVENTS = (ev.events || []).filter(e => e && e.id && e.title); liveLatest = live;
   }
   catch(err){ loadFailed = true; }
   route();

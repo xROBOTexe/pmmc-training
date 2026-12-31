@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-31: Home layout 3, results board first (branch design-zellige-results)
+- Home opens on a full results board over the Zellige Night scene: top 10 of the latest published stage (first group) from Supabase, with team logos (saved logo first, then name/tag match from `assets/team-logos/index.json`), Maps, WWCD, Place, Kills, Total and a points bar; top 3 marked gold, silver, bronze. Phone hides Maps and Place.
+- No live standings: the last finished event in `data/events.json` shows with an Archive chip; no results at all: a clean "standings coming soon" card.
+- Beside the board (under it on phone): the next event card with countdown and buttons, then captain portal and Discord links.
+- Under it: events posters rail, how to register, circuits, socials.
+- Optional photos: put `assets/img/home-hero.webp` (16:9) and `assets/img/home-hero-phone.webp` (9:16) and they show behind the board; until then the drawn night scene stays.
+- Unused `miniStandings` / `miniLiveStandings` removed. `site.css?v=7`, `site.js?v=5`.
+
 ## 2026-12-24: Theme "Zellige Night" and new home layout
 - Home: full-width animated hero, Casablanca at night: Hassan II minaret with its green laser, lit lantern, stars, crescent, Atlantic waves and a zellige floor with a gold shine. The next event sits on the left (title, status, countdown, buttons).
 - Under the hero: latest results beside three quick links (captain portal, live results, Discord).
