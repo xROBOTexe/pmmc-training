@@ -60,7 +60,7 @@ const T = {
   appNote:'L\'app s\'ouvre en plein écran et garde les derniers résultats consultés hors ligne.',
   getApp:'L\'app PMMC',getAppText:'Ajoutez PMMC à votre écran d\'accueil sur iOS et Android, sans store et sans compte.',
   aboutTitle:'Qui sommes-nous',pillars:'Ce que nous voulons pour la communauté',inNumbers:'PMMC en chiffres',scene:'Équipes de la scène',
-  staff:'Équipe PMMC',contactText:'Questions, inscriptions, partenariats : ouvrez un ticket sur Discord.',contactDiscord:'Ouvrir un ticket',reportDiscord:'Signaler sur Discord',
+  staff:'Équipe PMMC',contactText:'Questions, inscriptions, partenariats : ouvrez un ticket sur Discord.',contactDiscord:'Discord PMMC',reportDiscord:'Signaler sur Discord',
   reportTitle:'Signaler un problème',reportText:'Triche, harcèlement, arnaque : ouvrez un ticket avec vos preuves.',
   copyTpl:'Copier le modèle de signalement',tplCopied:'Modèle copié : collez-le dans votre message',
   footNote:'PMMC est une organisation communautaire indépendante. PUBG MOBILE et les marques associées appartiennent à leurs propriétaires respectifs (KRAFTON, Inc., Tencent / Level Infinite, Lightspeed Studios). Le soutien d\'un éditeur ne s\'applique qu\'aux événements où il est indiqué.',
@@ -88,7 +88,7 @@ const T = {
   appNote:'The app opens full screen and keeps the last results you viewed available offline.',
   getApp:'The PMMC app',getAppText:'Add PMMC to your home screen on iOS and Android, no store and no account needed.',
   aboutTitle:'Who we are',pillars:'What we want for the community',inNumbers:'PMMC in numbers',scene:'Teams on the scene',
-  staff:'PMMC team',contactText:'Questions, registrations, partnerships: open a ticket on Discord.',contactDiscord:'Open a ticket',reportDiscord:'Report on Discord',
+  staff:'PMMC team',contactText:'Questions, registrations, partnerships: open a ticket on Discord.',contactDiscord:'PMMC Discord',reportDiscord:'Report on Discord',
   reportTitle:'Report a problem',reportText:'Cheating, harassment, scams: open a ticket with your evidence.',
   copyTpl:'Copy the report template',tplCopied:'Template copied: paste it in your message',
   footNote:'PMMC is an independent community organization. PUBG MOBILE and related marks belong to their respective owners (KRAFTON, Inc., Tencent / Level Infinite, Lightspeed Studios). Publisher support applies only to events where it is stated.',
@@ -260,7 +260,6 @@ function runCountdowns(){
     el.innerHTML = [[d, t('days')], [h, t('hours')], [m, t('mins')], [s, t('secs')]].map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join(''); });
   draw(); tick = setInterval(draw, 1000);
 }
-const supportURL = () => { const u = SITE && SITE.support; return u && ext(u) ? u : discordURL(); };
 const discordURL = () => { const d = (SITE.socials || []).find(s => s.id === 'discord'); return d && ext(d.url) ? d.url : ''; };
 function socialsHTML(){
   const list = (SITE.socials || []).filter(s => ext(s.url));
@@ -379,10 +378,8 @@ function viewHome(){
   const list = sorted(EVENTS);
   const feat = list.find(e => ['live','open','ongoing'].includes(status(e))) || list.find(e => status(e) === 'upcoming') || list[0];
   const dUrl = discordURL();
-  const sUrl = supportURL();
   const quick = `<div class="quick">
      <a class="qk lg" href="captain.html"><span class="bl pm"><img src="assets/img/pmmc-logo-96.webp" alt="" width="34" height="40"></span><b>${esc(t('captainPortal'))}</b><span>${L ? 'Gérer votre équipe' : 'Manage your team'}</span></a>
-     ${sUrl ? `<a class="qk lg" href="${esc(sUrl)}" target="_blank" rel="noopener">${brandLogo('discord')}<b>Support</b><span>${L ? 'Ouvrir un ticket' : 'Open a ticket'}</span></a>` : ''}
      ${dUrl ? `<a class="qk lg" href="${esc(dUrl)}" target="_blank" rel="noopener">${brandLogo('discord')}<b>Discord</b><span>${L ? 'Annonces et rooms' : 'News and rooms'}</span></a>` : ''}</div>`;
   const howHTML = `<section class="band"><div class="wrap"><div class="rowh"><h2>${esc(t('howTitle'))}</h2><a class="link" href="captain.html">${esc(t('captainPortal'))} →</a></div><div class="cols">${[['s1t','s1d'],['s2t','s2d'],['s3t','s3d'],['s4t','s4d']].map(([k1,k2]) => `<div class="panel"><h3>${esc(t(k1))}</h3><p class="mut" style="margin:0">${esc(t(k2))}</p></div>`).join('')}</div></div></section>`;
   return `<section class="scene board-scene"><div class="sky">${sceneSVG()}<div class="hero-img" aria-hidden="true"></div></div><div class="wrap board-grid">${boardHTML(boardData())}<aside class="board-side">${nextHTML(feat)}${quick}</aside></div><div class="zfloor" aria-hidden="true"></div></section>
@@ -456,9 +453,9 @@ function viewCommunity(){
 function viewContact(){
   const tpl = lang === 'fr' ? 'SIGNALEMENT PMMC\nType : (triche / harcèlement / arnaque / usurpation / autre)\nÉvénement et map :\nIGN et UID concernés :\nDate et heure :\nCe qui s\'est passé :\nPreuves jointes : (captures, vidéo)' : 'PMMC REPORT\nType: (cheating / harassment / scam / impersonation / other)\nEvent and map:\nIGN and UID involved:\nDate and time:\nWhat happened:\nEvidence attached: (screenshots, video)';
   return `<div class="phead"><div class="wrap"><div><h1 style="font-size:clamp(36px,5.4vw,58px)">${t('contact')}</h1><p class="mut" style="margin-top:10px;max-width:640px">${t('contactText')}</p></div></div></div><div class="wrap"><section class="band" style="padding-top:22px">
-   ${supportURL() ? `<div style="margin-top:16px"><a class="btn gold" href="${esc(supportURL())}" target="_blank" rel="noopener noreferrer" data-leave>${I.chat}${t('contactDiscord')}</a></div>` : ''}<h2 style="margin-top:28px">${t('staff')}</h2><div class="cols">${(SITE.staff || []).map(p => `<div class="panel"><h3>${esc(p.name)} <span class="mut">(${esc(p.ign)})</span></h3><p class="mut" style="margin:0">${esc(tr(p.role))}</p><div style="display:flex;gap:8px;flex-wrap:wrap">${p.whatsapp ? `<a class="btn sm" href="https://wa.me/${esc(p.whatsapp)}" target="_blank" rel="noopener noreferrer" data-leave>${I.phone}WhatsApp</a>` : ''}${p.email ? `<a class="btn sm" href="mailto:${esc(p.email)}">${I.mail}${esc(p.email)}</a>` : ''}</div></div>`).join('')}</div></section>
+   ${discordURL() ? `<div style="margin-top:16px"><a class="btn gold" href="${esc(discordURL())}" target="_blank" rel="noopener noreferrer" data-leave>${I.chat}${t('contactDiscord')}</a></div>` : ''}<h2 style="margin-top:28px">${t('staff')}</h2><div class="cols">${(SITE.staff || []).map(p => `<div class="panel"><h3>${esc(p.name)} <span class="mut">(${esc(p.ign)})</span></h3><p class="mut" style="margin:0">${esc(tr(p.role))}</p><div style="display:flex;gap:8px;flex-wrap:wrap">${p.whatsapp ? `<a class="btn sm" href="https://wa.me/${esc(p.whatsapp)}" target="_blank" rel="noopener noreferrer" data-leave>${I.phone}WhatsApp</a>` : ''}${p.email ? `<a class="btn sm" href="mailto:${esc(p.email)}">${I.mail}${esc(p.email)}</a>` : ''}</div></div>`).join('')}</div></section>
    <section class="band" style="padding-top:0"><div class="safety">${I.alert}<div><h3>${t('reportTitle')}</h3><p>${t('reportText')}</p><pre id="tpl" style="white-space:pre-wrap;background:#0e1115;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px;margin:10px 0">${esc(tpl)}</pre>
-   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-copytpl>${t('copyTpl')}</button>${SITE.reportEmail ? `<a class="btn sm gold" href="mailto:${esc(SITE.reportEmail)}?subject=${encodeURIComponent('PMMC report')}">${I.mail}${esc(SITE.reportEmail)}</a>` : ''}${supportURL() ? `<a class="btn sm gold" href="${esc(supportURL())}" target="_blank" rel="noopener noreferrer" data-leave>${I.chat}${t('reportDiscord')}</a>` : ''}</div></div></div></section>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-copytpl>${t('copyTpl')}</button>${SITE.reportEmail ? `<a class="btn sm gold" href="mailto:${esc(SITE.reportEmail)}?subject=${encodeURIComponent('PMMC report')}">${I.mail}${esc(SITE.reportEmail)}</a>` : ''}${discordURL() ? `<a class="btn sm gold" href="${esc(discordURL())}" target="_blank" rel="noopener noreferrer" data-leave>${I.chat}${t('reportDiscord')}</a>` : ''}</div></div></div></section>
    <section class="band" style="padding-top:0"><h2>${t('followUs')}</h2>${socialsHTML()}</section></div>`;
 }
 const viewDoc = k => `<div class="wrap"><section class="band doc">${DOCS[k][lang] || DOCS[k].fr}<p class="small mut" style="margin-top:24px">${t('updated')} ${esc(fmtDate(SITE.legalUpdated || todayMA()))}</p></section></div>`;

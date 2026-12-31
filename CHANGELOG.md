@@ -10,7 +10,7 @@
 - Fresh season: `data/site.json` `seasonStart` (2027-01-01). The site only shows events from `data/events.json` whose `start` is on or after that date; undated and older events are hidden (nothing deleted; remove or change `seasonStart` to bring them back). Empty Événements tab and home rail show "Nouvelle saison bientôt". Supabase events (home board, Résultats) are hidden with Staff > Événements > "Passer privé".
 - Staff-only tools: on Résultats, Studio (header), Copier le lien, Copier pour Discord (classement, Top 10 Fraggers, qualifiés), Photoshop (CSV / JSX) and Créer l'affiche are hidden unless this browser is signed in on the Staff page with a staff account (`staff_whoami`). `studio.html` shows "Réservé au staff PMMC" to everyone else; its OBS live link (`live=1`) stays open. Writes were already blocked server-side (`pmmc.is_staff()` in every staff_/admin_ function, edge functions check `staff_whoami`).
 - Résultats par match: with no published match, the empty selector is hidden and "Aucune donnée publiée." shows.
-- Support: `data/site.json` `support` (Discord ticket invite). Home "Support · Ouvrir un ticket" link with the Discord logo; Contact page ticket and report buttons use it.
+- Capitaine login: short note, "Mot de passe oublié ? Ouvrez un ticket" opens the Discord ticket invite (`TICKET_URL` in config.js overrides it).
 - Shorter texts: quick links, how-to steps, circuits, contact, report, empty states.
 - Unused `miniStandings` / `miniLiveStandings` removed. `site.css?v=8`, `site.js?v=6`.
 

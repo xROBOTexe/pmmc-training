@@ -58,7 +58,7 @@
       <label for="lUid">ID en jeu (PUBG Mobile)</label><input id="lUid" inputmode="numeric" pattern="[0-9]{5,12}" autocomplete="username" required>
       <label for="lPw">Mot de passe PMMC</label><input id="lPw" type="password" autocomplete="current-password" required>
       <div style="margin-top:14px"><button class="pri" type="submit">Se connecter</button></div>
-      <p class="notice">Nouveau compte : il doit d'abord être validé par le staff PMMC. 3 essais faux = compte bloqué 15 minutes. Mot de passe oublié ? Ouvrez un ticket sur le <a class="discordLink" target="_blank" rel="noopener noreferrer">Discord PMMC</a> avec votre ID en jeu : le staff vous donnera un mot de passe temporaire.</p>
+      <p class="notice">Nouveau compte : validé par le staff. 3 essais faux = blocage 15 min. Mot de passe oublié ? <a class="ticketLink" target="_blank" rel="noopener noreferrer">Ouvrez un ticket</a>.</p>
     </form>
     <form id="sf" class="hide">
       <label for="sUid">ID en jeu (PUBG Mobile) : votre identifiant de connexion</label><input id="sUid" inputmode="numeric" pattern="[0-9]{5,12}" autocomplete="username" required>
@@ -139,6 +139,8 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   document.querySelectorAll(".discordLink").forEach(a => a.href = DISCORD);
+  const TICKET = C.TICKET_URL || "https://discord.gg/Zm5GqVQNme";
+  document.querySelectorAll(".ticketLink").forEach(a => a.href = TICKET);
   let dash = null;
 
   const ERR = {
