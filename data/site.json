@@ -5,71 +5,85 @@
   "seasonStart": "2027-01-01",
   "tagline": {
     "fr": "La communauté compétitive PUBG Mobile du Maroc. Tournois, classements et scène LAN à Casablanca.",
-    "en": "Morocco's competitive PUBG Mobile community. Tournaments, standings and a LAN stage in Casablanca."
+    "en": "Morocco's competitive PUBG Mobile community. Tournaments, standings and a LAN stage in Casablanca.",
+    "ar": "المجتمع التنافسي لـ PUBG Mobile في المغرب. بطولات، ترتيب، ومنصة حضورية في الدار البيضاء."
   },
   "about": {
     "fr": "PUBG MOBILE MOROCCO (PMM / PMMC) est la communauté compétitive PUBG Mobile basée à Casablanca. Elle est animée par des joueurs, hosts et organisateurs marocains, pour les joueurs marocains : tournois hebdomadaires, finales mensuelles, sessions Ladies Training et finales LAN sur scène.",
-    "en": "PUBG MOBILE MOROCCO (PMM / PMMC) is the competitive PUBG Mobile community based in Casablanca. It is run by Moroccan players, hosts and organizers, for Moroccan players: weekly tournaments, monthly finals, Ladies Training sessions and on-stage LAN finals."
+    "en": "PUBG MOBILE MOROCCO (PMM / PMMC) is the competitive PUBG Mobile community based in Casablanca. It is run by Moroccan players, hosts and organizers, for Moroccan players: weekly tournaments, monthly finals, Ladies Training sessions and on-stage LAN finals.",
+    "ar": "PUBG MOBILE MOROCCO (PMM / PMMC) هو المجتمع التنافسي لـ PUBG Mobile ومقره الدار البيضاء. يديره لاعبون ومقدمون ومنظمون مغاربة، للاعبين المغاربة: بطولات أسبوعية، نهائيات شهرية، حصص Ladies Training ونهائيات حضورية على المنصة."
   },
   "pillars": [
     {
       "t": {
         "fr": "Parcours clair",
-        "en": "A clear pathway"
+        "en": "A clear pathway",
+        "ar": "مسار واضح"
       },
       "d": {
         "fr": "Du jeu entre amis aux tournois hebdomadaires, aux finales mensuelles puis à la scène nationale.",
-        "en": "From casual play to weekly events, monthly finals and the national stage."
+        "en": "From casual play to weekly events, monthly finals and the national stage.",
+        "ar": "من اللعب بين الأصدقاء إلى البطولات الأسبوعية، ثم النهائيات الشهرية، ثم الساحة الوطنية."
       }
     },
     {
       "t": {
         "fr": "Fair-play",
-        "en": "Fair play"
+        "en": "Fair play",
+        "ar": "اللعب النظيف"
       },
       "d": {
         "fr": "Règles officielles, calcul automatique des points et résultats publiés que chaque équipe peut vérifier.",
-        "en": "Official rules, automated scoring and published results every team can check."
+        "en": "Official rules, automated scoring and published results every team can check.",
+        "ar": "قواعد رسمية، احتساب آلي للنقاط، ونتائج منشورة يمكن لكل فريق التحقق منها."
       }
     },
     {
       "t": {
         "fr": "Femmes dans l'e-sport",
-        "en": "Women in esports"
+        "en": "Women in esports",
+        "ar": "المرأة في الرياضات الإلكترونية"
       },
       "d": {
         "fr": "Ladies Training et qualifications féminines régionales pour amener plus de joueuses en compétition.",
-        "en": "Ladies Training and regional girls qualifiers to bring more women into competition."
+        "en": "Ladies Training and regional girls qualifiers to bring more women into competition.",
+        "ar": "Ladies Training وتصفيات جهوية للاعبات لجلب مزيد من اللاعبات إلى المنافسة."
       }
     },
     {
       "t": {
         "fr": "Vraies scènes",
-        "en": "Real stages"
+        "en": "Real stages",
+        "ar": "منصات حقيقية"
       },
       "d": {
         "fr": "Finales LAN, diffusion avec casters et visibilité pour joueurs, casters et équipes.",
-        "en": "LAN finals, cast broadcasts and visibility for players, casters and teams."
+        "en": "LAN finals, cast broadcasts and visibility for players, casters and teams.",
+        "ar": "نهائيات حضورية، بث مع معلقين، وظهور للاعبين والمعلقين والفرق."
       }
     },
     {
       "t": {
         "fr": "Communauté sûre",
-        "en": "Safe community"
+        "en": "Safe community",
+        "ar": "مجتمع آمن"
       },
       "d": {
         "fr": "Standards anti-triche et comportement respectueux sur tous nos canaux.",
-        "en": "Anti-cheat standards and respectful behaviour on every channel."
+        "en": "Anti-cheat standards and respectful behaviour on every channel.",
+        "ar": "معايير لمكافحة الغش وسلوك محترم على كل قنواتنا."
       }
     },
     {
       "t": {
         "fr": "Partenaires",
-        "en": "Partners"
+        "en": "Partners",
+        "ar": "الشركاء"
       },
       "d": {
         "fr": "Des marques qui financent les prix, le matériel et les activations pour faire grandir la communauté.",
-        "en": "Brands that fund prizes, hardware and activations so the community keeps growing."
+        "en": "Brands that fund prizes, hardware and activations so the community keeps growing.",
+        "ar": "علامات تجارية تموّل الجوائز والمعدات والأنشطة لينمو المجتمع."
       }
     }
   ],
@@ -78,28 +92,32 @@
       "v": "409+",
       "l": {
         "fr": "contenus tournoi publiés",
-        "en": "tournament posts published"
+        "en": "tournament posts published",
+        "ar": "منشور عن البطولات"
       }
     },
     {
       "v": "40.5K+",
       "l": {
         "fr": "vues cumulées par mois",
-        "en": "combined monthly views"
+        "en": "combined monthly views",
+        "ar": "مشاهدة شهرية مجمّعة"
       }
     },
     {
       "v": "2,297+",
       "l": {
         "fr": "athlètes et abonnés inscrits",
-        "en": "registered athletes and subscribers"
+        "en": "registered athletes and subscribers",
+        "ar": "لاعب ومشترك مسجّل"
       }
     },
     {
       "v": "55.9K",
       "l": {
         "fr": "portée organique record (finale)",
-        "en": "peak organic reach (finals)"
+        "en": "peak organic reach (finals)",
+        "ar": "أعلى وصول طبيعي (النهائي)"
       }
     }
   ],
@@ -109,7 +127,8 @@
       "t": "PMCI Morocco",
       "d": {
         "fr": "Tournois chaque semaine, finales LAN.",
-        "en": "Weekly cups, LAN finals."
+        "en": "Weekly cups, LAN finals.",
+        "ar": "بطولات كل أسبوع، ونهائيات حضورية."
       }
     },
     {
@@ -117,7 +136,8 @@
       "t": "PUBG MOBILE FLASH",
       "d": {
         "fr": "Qualifs en ligne, finale LAN à Casablanca.",
-        "en": "Online qualifiers, LAN final in Casablanca."
+        "en": "Online qualifiers, LAN final in Casablanca.",
+        "ar": "تصفيات عبر الإنترنت، ونهائي حضوري في الدار البيضاء."
       }
     },
     {
@@ -125,7 +145,8 @@
       "t": "Ladies Training",
       "d": {
         "fr": "Entraînements pour les joueuses.",
-        "en": "Training sessions for women."
+        "en": "Training sessions for women.",
+        "ar": "حصص تدريب للاعبات."
       }
     },
     {
@@ -133,7 +154,8 @@
       "t": "PMMC Championship",
       "d": {
         "fr": "Championnat national, 48 équipes.",
-        "en": "National championship, 48 teams."
+        "en": "National championship, 48 teams.",
+        "ar": "بطولة وطنية، 48 فريقًا."
       }
     }
   ],
@@ -184,7 +206,8 @@
       "ign": "Abyss",
       "role": {
         "fr": "Directeur de projet & Lead Host",
-        "en": "Project Director & Lead Host"
+        "en": "Project Director & Lead Host",
+        "ar": "مدير المشروع والمقدّم الرئيسي"
       }
     },
     {
@@ -192,7 +215,8 @@
       "ign": "Xrobot",
       "role": {
         "fr": "Opérations & moteur de tournoi",
-        "en": "Operations & Tournament Engine Lead"
+        "en": "Operations & Tournament Engine Lead",
+        "ar": "العمليات ومحرك البطولات"
       }
     }
   ],

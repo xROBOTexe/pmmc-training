@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PMMC Espace joueur</title>
+<title>PMMC Player space</title>
 <link rel="icon" href="favicon.ico?v=2" sizes="any">
 <link rel="icon" type="image/png" href="favicon.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0a120e">
 <meta name="robots" content="noindex, nofollow">
-<link rel="stylesheet" href="styles.css?v=12">
+<link rel="stylesheet" href="styles.css?v=13">
 <style>
   .ev-card { border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-top: 12px; }
   .ev-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
@@ -33,14 +33,14 @@
   }
 </style>
 </head>
-<body data-page="captain">
+<body data-page="captain" data-rtl="1">
 <header class="hub-top">
   <div class="hub-top-in">
-    <a class="hub-logo" href="index.html#home" aria-label="PMMC accueil"><img src="assets/img/pmmc-logo-96.webp" alt="" width="34" height="40"><b>PMMC</b><span>PUBG MOBILE MOROCCO</span></a>
-    <nav class="hub-nav" id="hubTopNav" aria-label="Navigation principale"></nav>
+    <a class="hub-logo" href="index.html#home" aria-label="PMMC home"><img src="assets/img/pmmc-logo-96.webp" alt="" width="34" height="40"><b>PMMC</b><span>PUBG MOBILE MOROCCO</span></a>
+    <nav class="hub-nav" id="hubTopNav" aria-label="Main navigation"></nav>
     <div class="hub-tools">
       <span class="mut" id="who"></span>
-      <button id="logout" class="hide">Déconnexion</button>
+      <button id="logout" class="hide" data-i18n="logout">Sign out</button>
       <button type="button" id="hubLangBtn" aria-label="Language">EN</button>
     </div>
   </div>
@@ -51,76 +51,76 @@
   <!-- LOGIN / SIGNUP -->
   <div class="card arch" id="auth">
     <nav class="tabs" id="authTabs">
-      <button type="button" data-a="login" class="on">Connexion</button>
-      <button type="button" data-a="signup">Créer un compte joueur</button>
+      <button type="button" data-a="login" class="on" data-i18n="tabLogin">Sign in</button>
+      <button type="button" data-a="signup" data-i18n="tabSignup">Create a player account</button>
     </nav>
     <form id="lf">
-      <label for="lUid">ID en jeu, ou e-mail staff</label><input id="lUid" autocomplete="username" autocapitalize="none" spellcheck="false" required>
-      <label for="lPw">Mot de passe</label><input id="lPw" type="password" autocomplete="current-password" required>
-      <div style="margin-top:14px"><button class="pri" type="submit">Se connecter</button></div>
-      <p class="notice">Nouveau compte : validé par le staff. 3 essais faux = blocage 15 min. Mot de passe oublié ? <a class="ticketLink" target="_blank" rel="noopener noreferrer">Ouvrez un ticket</a>.</p>
+      <label for="lUid" data-i18n="lUid">In-game ID, or staff e-mail</label><input id="lUid" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      <label for="lPw" data-i18n="lPw">Password</label><input id="lPw" type="password" autocomplete="current-password" required>
+      <div style="margin-top:14px"><button class="pri" type="submit" data-i18n="loginBtn">Sign in</button></div>
+      <p class="notice"><span data-i18n="loginNote">New account: approved by staff. 3 wrong tries = 15 min lock. Forgot your password?</span> <a class="ticketLink" target="_blank" rel="noopener noreferrer" data-i18n="loginTicket">Open a ticket</a>.</p>
     </form>
     <form id="sf" class="hide">
-      <label for="sUid">ID en jeu (PUBG Mobile) : votre identifiant de connexion</label><input id="sUid" inputmode="numeric" pattern="[0-9]{5,12}" autocomplete="username" required>
-      <label for="sIgn">Pseudo en jeu (IGN)</label><input id="sIgn" maxlength="20" minlength="2" required>
-      <label for="sDc">Pseudo Discord (pour récupérer le compte)</label><input id="sDc" maxlength="40" minlength="2" required>
-      <label for="sPw">Nouveau mot de passe PMMC (8 caractères minimum)</label><input id="sPw" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
-      <label for="sPw2">Confirmer le mot de passe</label><input id="sPw2" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
-      <p class="warn">N'utilisez JAMAIS votre mot de passe PUBG Mobile, Facebook ou Google. Le staff PMMC ne vous demandera jamais ces mots de passe.</p>
-      <div class="check"><input id="sAcc" type="checkbox" required><label for="sAcc">J'accepte le règlement PMMC. Je comprends que mon ID en jeu, mon IGN et mon pseudo Discord sont conservés pour organiser les événements, et que seuls les noms d'équipe, tags, IGN et statistiques sont publiés.</label></div>
-      <p class="notice">Après la création, le staff PMMC valide votre compte avant votre première connexion.</p>
-      <div style="margin-top:14px"><button class="pri" type="submit">Créer mon compte</button></div>
+      <label for="sUid" data-i18n="sUid">In-game ID (PUBG Mobile): your login</label><input id="sUid" inputmode="numeric" pattern="[0-9]{5,12}" autocomplete="username" required>
+      <label for="sIgn" data-i18n="sIgn">In-game name (IGN)</label><input id="sIgn" maxlength="20" minlength="2" required>
+      <label for="sDc" data-i18n="sDc">Discord name (to recover the account)</label><input id="sDc" maxlength="40" minlength="2" required>
+      <label for="sPw" data-i18n="sPw">New PMMC password (8 characters minimum)</label><input id="sPw" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+      <label for="sPw2" data-i18n="sPw2">Confirm the password</label><input id="sPw2" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+      <p class="warn" data-i18n="sWarn"></p>
+      <div class="check"><input id="sAcc" type="checkbox" required><label for="sAcc" data-i18n="sAcc"></label></div>
+      <p class="notice" data-i18n="sNote"></p>
+      <div style="margin-top:14px"><button class="pri" type="submit" data-i18n="sBtn">Create my account</button></div>
     </form>
   </div>
 
   <!-- FORCED PASSWORD CHANGE -->
   <div class="card hide" id="mustChange">
-    <h2>Choisissez un nouveau mot de passe</h2>
-    <p class="mut">Vous utilisez un mot de passe temporaire donné par le staff.</p>
+    <h2 data-i18n="mcTitle"></h2>
+    <p class="mut" data-i18n="mcText"></p>
     <form id="pf1">
-      <label for="p1Cur">Mot de passe temporaire</label><input id="p1Cur" type="password" autocomplete="current-password" required>
-      <label for="p1New">Nouveau mot de passe (8 caractères minimum)</label><input id="p1New" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
-      <label for="p1New2">Confirmer</label><input id="p1New2" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
-      <div style="margin-top:14px"><button class="pri" type="submit">Enregistrer</button></div>
+      <label for="p1Cur" data-i18n="p1Cur"></label><input id="p1Cur" type="password" autocomplete="current-password" required>
+      <label for="p1New" data-i18n="newPw8"></label><input id="p1New" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+      <label for="p1New2" data-i18n="confirm"></label><input id="p1New2" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+      <div style="margin-top:14px"><button class="pri" type="submit" data-i18n="save">Save</button></div>
     </form>
   </div>
 
   <!-- DASHBOARD -->
   <div id="dash" class="hide">
     <div class="card arch">
-      <h2>Événements</h2>
+      <h2 data-i18n="evTitle"></h2>
       <p class="mut" id="evHint"></p>
       <div id="evList"></div>
     </div>
 
     <div class="card">
-      <h2>Mon équipe</h2>
-      <p class="mut">Enregistrée une fois, réutilisée pour chaque inscription. Modifiable jusqu'à la fermeture du check-in (le staff vérifie les changements après approbation).</p>
+      <h2 data-i18n="teamTitle"></h2>
+      <p class="mut" data-i18n="teamText"></p>
       <form id="tf">
         <div class="row">
-          <div><label for="tName">Nom d'équipe</label><input id="tName" minlength="2" maxlength="30" required></div>
-          <div><label for="tTag">Tag (2 à 6)</label><input id="tTag" minlength="2" maxlength="6" required></div>
+          <div><label for="tName" data-i18n="tName"></label><input id="tName" minlength="2" maxlength="30" required></div>
+          <div><label for="tTag" data-i18n="tTag"></label><input id="tTag" minlength="2" maxlength="6" required></div>
         </div>
-        <label>Joueurs (4 titulaires obligatoires, 2 remplaçants optionnels)</label>
-        <p class="mut" style="margin:0 0 8px">Appareil, nationalité et niveau du compte sont obligatoires pour les événements PMCI (au moins 3 joueurs marocains, niveau 50 minimum).</p>
+        <label data-i18n="playersLbl"></label>
+        <p class="mut" style="margin:0 0 8px" data-i18n="pmciText"></p>
         <div class="pl-grid" id="plGrid"></div>
-        <label style="margin-top:14px">Âge des joueurs</label>
+        <label style="margin-top:14px" data-i18n="ageLbl"></label>
         <div class="seg">
-          <div class="check"><input type="radio" name="age" id="ageA" value="all_adults" required><label for="ageA">Tous les joueurs ont 18 ans ou plus.</label></div>
-          <div class="check"><input type="radio" name="age" id="ageM" value="minors_with_guardian"><label for="ageM">Certains joueurs ont 16 ou 17 ans et leur parent ou tuteur est d'accord. (Moins de 16 ans : non accepté.)</label></div>
+          <div class="check"><input type="radio" name="age" id="ageA" value="all_adults" required><label for="ageA" data-i18n="ageA"></label></div>
+          <div class="check"><input type="radio" name="age" id="ageM" value="minors_with_guardian"><label for="ageM" data-i18n="ageM"></label></div>
         </div>
-        <div style="margin-top:14px"><button class="pri" type="submit">Enregistrer l'équipe</button></div>
+        <div style="margin-top:14px"><button class="pri" type="submit" data-i18n="teamSave"></button></div>
       </form>
     </div>
 
     <div class="card">
       <details>
-        <summary><b>Changer mon mot de passe</b></summary>
+        <summary><b data-i18n="pwChange"></b></summary>
         <form id="pf2" style="margin-top:10px">
-          <label for="p2Cur">Mot de passe actuel</label><input id="p2Cur" type="password" autocomplete="current-password" required>
-          <label for="p2New">Nouveau mot de passe</label><input id="p2New" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
-          <label for="p2New2">Confirmer</label><input id="p2New2" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
-          <div style="margin-top:14px"><button class="pri" type="submit">Changer</button></div>
+          <label for="p2Cur" data-i18n="p2Cur"></label><input id="p2Cur" type="password" autocomplete="current-password" required>
+          <label for="p2New" data-i18n="newPw"></label><input id="p2New" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+          <label for="p2New2" data-i18n="confirm"></label><input id="p2New2" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+          <div style="margin-top:14px"><button class="pri" type="submit" data-i18n="changeBtn"></button></div>
         </form>
       </details>
     </div>
@@ -129,7 +129,7 @@
 
 <nav class="hub-tabbar" id="hubTabbar" aria-label="Navigation"></nav>
 <script src="config.js"></script>
-<script src="nav.js?v=3"></script>
+<script src="nav.js?v=4"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 (function(){
@@ -143,38 +143,179 @@
   document.querySelectorAll(".ticketLink").forEach(a => a.href = TICKET);
   let dash = null;
 
-  const ERR = {
-    BAD_UID: "ID en jeu invalide (5 à 12 chiffres).", BAD_IGN: "Pseudo en jeu : 2 à 20 caractères.", BAD_DISCORD: "Pseudo Discord : 2 à 40 caractères.",
-    WEAK_PASSWORD: "Mot de passe trop faible : 8 caractères minimum, différent de votre ID.", NOT_ACCEPTED: "Acceptez le règlement pour continuer.",
-    TOO_MANY_SIGNUPS: "Trop de comptes créés depuis ce réseau. Réessayez dans une heure.",
-    UID_TAKEN: "Un compte existe déjà pour cet ID en jeu. Si ce n'est pas vous, ouvrez un ticket sur le Discord PMMC.",
-    BAD_LOGIN: "ID en jeu ou mot de passe incorrect.", LOCKED: "Compte bloqué 15 minutes après 3 essais.",
-    PENDING: "Votre compte attend la validation du staff PMMC. Vous recevrez la confirmation sur le Discord PMMC, puis vous pourrez vous connecter.",
-    NOT_CAPTAIN: "Ce compte n'est pas un compte joueur.", NO_TEAM: "Enregistrez d'abord votre équipe.",
-    EVENT_CLOSED: "Les inscriptions sont fermées.", EVENT_FULL: "Événement complet.", ALREADY_REGISTERED: "Votre équipe est déjà inscrite.",
-    TEAM_TAKEN: "Une autre équipe inscrite utilise déjà ce nom ou ce tag.", UID_TAKEN_EV: "Un joueur de votre roster est déjà inscrit dans une autre équipe pour cet événement",
-    BAD_TEAM: "Nom (2 à 30) ou tag (2 à 6, sans espace) invalide.", BAD_PLAYERS: "4 à 6 joueurs requis.", BAD_PLAYER: "Joueur invalide (IGN 2 à 20 caractères, ID 5 à 12 chiffres) : ligne",
-    DUP_UID_IN_FORM: "Le même ID en jeu apparaît deux fois.", BAD_AGE: "Indiquez l'âge des joueurs.",
-    NOT_APPROVED: "Votre équipe n'est pas encore approuvée.", CHECKIN_NOT_OPEN: "Le check-in n'est pas encore ouvert.",
-    CHECKIN_CLOSED: "Le check-in est fermé.", NO_CHECKIN: "Pas de check-in pour cet événement.", NOT_REGISTERED: "Votre équipe n'est pas inscrite.",
-    ALREADY_PLAYED: "Votre équipe a déjà joué : retrait impossible.", NETWORK: "Connexion impossible. Réessayez."
+  // ---------- languages: EN (default), FR, AR. Keys are the same in all three.
+  const S = {
+    en: {
+      title: "PMMC Player space", logout: "Sign out", tabLogin: "Sign in", tabSignup: "Create a player account",
+      lUid: "In-game ID, or staff e-mail", lPw: "Password", loginBtn: "Sign in",
+      loginNote: "New account: approved by staff. 3 wrong tries = 15 min lock. Forgot your password?", loginTicket: "Open a ticket",
+      sUid: "In-game ID (PUBG Mobile): your login", sIgn: "In-game name (IGN)", sDc: "Discord name (to recover the account)",
+      sPw: "New PMMC password (8 characters minimum)", sPw2: "Confirm the password",
+      sWarn: "NEVER use your PUBG Mobile, Facebook or Google password. PMMC staff will never ask for these passwords.",
+      sAcc: "I accept the PMMC rules. I understand that my in-game ID, IGN and Discord name are kept to run events, and that only team names, tags, IGNs and stats are published.",
+      sNote: "After you sign up, PMMC staff approve your account before your first sign-in.", sBtn: "Create my account",
+      mcTitle: "Choose a new password", mcText: "You are using a temporary password given by staff.", p1Cur: "Temporary password",
+      newPw8: "New password (8 characters minimum)", confirm: "Confirm", save: "Save",
+      evTitle: "Events", teamTitle: "My team", teamText: "Saved once, used for every registration. You can edit it until check-in closes (staff check changes after approval).",
+      tName: "Team name", tTag: "Tag (2 to 6)", playersLbl: "Players (4 starters required, 2 subs optional)",
+      pmciText: "Device, nationality and account level are required for PMCI events (at least 3 Moroccan players, level 50 minimum).",
+      ageLbl: "Players' age", ageA: "All players are 18 or older.", ageM: "Some players are 16 or 17 and their parent or guardian agrees. (Under 16: not accepted.)",
+      teamSave: "Save the team", pwChange: "Change my password", p2Cur: "Current password", newPw: "New password", changeBtn: "Change",
+      colId: "In-game ID", colDev: "Device", colNat: "Nationality", colLvl: "Level", sub: "(sub)", devPh: "Device (e.g. iPhone 14)", player: "player",
+      natMA: "Moroccan", natDZ: "Algerian", natTN: "Tunisian", natEG: "Egyptian", natMR: "Mauritanian", natFR: "French", natES: "Spanish", natXX: "Other",
+      E_BAD_UID: "Invalid in-game ID (5 to 12 digits).", E_BAD_IGN: "In-game name: 2 to 20 characters.", E_BAD_DISCORD: "Discord name: 2 to 40 characters.",
+      E_WEAK_PASSWORD: "Password too weak: 8 characters minimum, different from your ID.", E_NOT_ACCEPTED: "Accept the rules to continue.",
+      E_TOO_MANY_SIGNUPS: "Too many accounts created from this network. Try again in an hour.",
+      E_UID_TAKEN: "An account already exists for this in-game ID. If it isn't you, open a ticket on the PMMC Discord.",
+      E_BAD_LOGIN: "Wrong in-game ID or password.", E_LOCKED: "Account locked for 15 minutes after 3 tries.",
+      E_PENDING: "Your account is waiting for PMMC staff approval. You'll get the confirmation on the PMMC Discord, then you can sign in.",
+      E_NOT_CAPTAIN: "This account is not a player account.", E_NO_TEAM: "Save your team first.",
+      E_EVENT_CLOSED: "Registration is closed.", E_EVENT_FULL: "Event full.", E_ALREADY_REGISTERED: "Your team is already registered.",
+      E_TEAM_TAKEN: "Another registered team already uses this name or tag.", E_UID_TAKEN_EV: "A player on your roster is already registered with another team for this event",
+      E_BAD_TEAM: "Invalid name (2 to 30) or tag (2 to 6, no spaces).", E_BAD_PLAYERS: "4 to 6 players required.", E_BAD_PLAYER: "Invalid player (IGN 2 to 20 characters, ID 5 to 12 digits): row",
+      E_DUP_UID_IN_FORM: "The same in-game ID appears twice.", E_BAD_AGE: "Tell us the players' age.",
+      E_NOT_APPROVED: "Your team is not approved yet.", E_CHECKIN_NOT_OPEN: "Check-in is not open yet.",
+      E_CHECKIN_CLOSED: "Check-in is closed.", E_NO_CHECKIN: "No check-in for this event.", E_NOT_REGISTERED: "Your team is not registered.",
+      E_ALREADY_PLAYED: "Your team has already played: you can't withdraw.", E_NETWORK: "Can't connect. Try again.",
+      levelRange: "Level between 1 and 100.", pmciBad: "PMCI rules not met:", pmciMissing: "player {v}: device, nationality or level missing",
+      pmciLevel: "player {v}: account level under 50", pmciMor: "at least 3 Moroccan players required (you have {v})", pmciName: "name or tag not allowed (country, brand, PUBG)",
+      pmciAccept: "accept the PMCI rules", lockedUntil: "Account locked until", errPrefix: "Error:",
+      staffBadLogin: "Wrong e-mail or password.", notStaff: "This account is not a PMMC staff account.",
+      pwMismatch: "The two passwords don't match.", created: "Account created. PMMC staff must approve it now. Open a ticket on the PMMC Discord with your in-game ID if needed. Once approved, sign in here.",
+      pwChanged: "Password changed.", fillRow: "Player {n}: fill in the IGN and in-game ID, or leave both empty.", teamSaved: "Team saved.",
+      stPending: "Waiting for staff", stApproved: "Approved", stWaitlist: "Waitlist", stRejected: "Refused",
+      saveTeamHint: "Save your team below to be able to register.", match: "Match", checkin: "Check-in",
+      regBtn: "Register", pmciLine: "PMCI rules: at least 3 Moroccan players, level 50 minimum, phones only, no PUBG Korea. The roster is locked after registration.",
+      ciBtn: "Confirm we're here (check-in)", wdBtn: "Withdraw", ciDone: "Checked in", ciMissed: "Check-in missed: the spot can go to the waitlist",
+      rosterChanged: "Roster changed: staff are checking", roomId: "Room ID", roomPw: "Password", copy: "Copy", roomNote: "Never share the room. Updated:",
+      tournament: "Tournament", training: "Training", regOpen: "registration open",
+      noEvents: "No open event right now. Follow the news on the", discordPmmc: "PMMC Discord",
+      pmciConfirm: "PMCI rules\n\n- At least 3 Moroccan players, 2 of them in the game\n- Account level 50 minimum\n- Phones only: no iPad, emulator, Red Magic, Asus, Black Shark\n- No PUBG Korea\n- No roster change after registration\n\nOur team follows these rules.",
+      regSent: "Registration sent. Staff will check it.", ciOk: "Check-in confirmed. The room shows here as soon as staff publish it.",
+      wdOk: "Team withdrawn from the event.", wdAsk: "Withdraw your team from this event?", copied: "Copied.", copyRefused: "Copy blocked by the browser."
+    },
+    fr: {
+      title: "PMMC Espace joueur", logout: "Déconnexion", tabLogin: "Connexion", tabSignup: "Créer un compte joueur",
+      lUid: "ID en jeu, ou e-mail staff", lPw: "Mot de passe", loginBtn: "Se connecter",
+      loginNote: "Nouveau compte : validé par le staff. 3 essais faux = blocage 15 min. Mot de passe oublié ?", loginTicket: "Ouvrez un ticket",
+      sUid: "ID en jeu (PUBG Mobile) : votre identifiant de connexion", sIgn: "Pseudo en jeu (IGN)", sDc: "Pseudo Discord (pour récupérer le compte)",
+      sPw: "Nouveau mot de passe PMMC (8 caractères minimum)", sPw2: "Confirmer le mot de passe",
+      sWarn: "N'utilisez JAMAIS votre mot de passe PUBG Mobile, Facebook ou Google. Le staff PMMC ne vous demandera jamais ces mots de passe.",
+      sAcc: "J'accepte le règlement PMMC. Je comprends que mon ID en jeu, mon IGN et mon pseudo Discord sont conservés pour organiser les événements, et que seuls les noms d'équipe, tags, IGN et statistiques sont publiés.",
+      sNote: "Après la création, le staff PMMC valide votre compte avant votre première connexion.", sBtn: "Créer mon compte",
+      mcTitle: "Choisissez un nouveau mot de passe", mcText: "Vous utilisez un mot de passe temporaire donné par le staff.", p1Cur: "Mot de passe temporaire",
+      newPw8: "Nouveau mot de passe (8 caractères minimum)", confirm: "Confirmer", save: "Enregistrer",
+      evTitle: "Événements", teamTitle: "Mon équipe", teamText: "Enregistrée une fois, réutilisée pour chaque inscription. Modifiable jusqu'à la fermeture du check-in (le staff vérifie les changements après approbation).",
+      tName: "Nom d'équipe", tTag: "Tag (2 à 6)", playersLbl: "Joueurs (4 titulaires obligatoires, 2 remplaçants optionnels)",
+      pmciText: "Appareil, nationalité et niveau du compte sont obligatoires pour les événements PMCI (au moins 3 joueurs marocains, niveau 50 minimum).",
+      ageLbl: "Âge des joueurs", ageA: "Tous les joueurs ont 18 ans ou plus.", ageM: "Certains joueurs ont 16 ou 17 ans et leur parent ou tuteur est d'accord. (Moins de 16 ans : non accepté.)",
+      teamSave: "Enregistrer l'équipe", pwChange: "Changer mon mot de passe", p2Cur: "Mot de passe actuel", newPw: "Nouveau mot de passe", changeBtn: "Changer",
+      colId: "ID en jeu", colDev: "Appareil", colNat: "Nationalité", colLvl: "Niveau", sub: "(remplaçant)", devPh: "Appareil (ex. iPhone 14)", player: "joueur",
+      natMA: "Marocaine", natDZ: "Algérienne", natTN: "Tunisienne", natEG: "Égyptienne", natMR: "Mauritanienne", natFR: "Française", natES: "Espagnole", natXX: "Autre",
+      E_BAD_UID: "ID en jeu invalide (5 à 12 chiffres).", E_BAD_IGN: "Pseudo en jeu : 2 à 20 caractères.", E_BAD_DISCORD: "Pseudo Discord : 2 à 40 caractères.",
+      E_WEAK_PASSWORD: "Mot de passe trop faible : 8 caractères minimum, différent de votre ID.", E_NOT_ACCEPTED: "Acceptez le règlement pour continuer.",
+      E_TOO_MANY_SIGNUPS: "Trop de comptes créés depuis ce réseau. Réessayez dans une heure.",
+      E_UID_TAKEN: "Un compte existe déjà pour cet ID en jeu. Si ce n'est pas vous, ouvrez un ticket sur le Discord PMMC.",
+      E_BAD_LOGIN: "ID en jeu ou mot de passe incorrect.", E_LOCKED: "Compte bloqué 15 minutes après 3 essais.",
+      E_PENDING: "Votre compte attend la validation du staff PMMC. Vous recevrez la confirmation sur le Discord PMMC, puis vous pourrez vous connecter.",
+      E_NOT_CAPTAIN: "Ce compte n'est pas un compte joueur.", E_NO_TEAM: "Enregistrez d'abord votre équipe.",
+      E_EVENT_CLOSED: "Les inscriptions sont fermées.", E_EVENT_FULL: "Événement complet.", E_ALREADY_REGISTERED: "Votre équipe est déjà inscrite.",
+      E_TEAM_TAKEN: "Une autre équipe inscrite utilise déjà ce nom ou ce tag.", E_UID_TAKEN_EV: "Un joueur de votre roster est déjà inscrit dans une autre équipe pour cet événement",
+      E_BAD_TEAM: "Nom (2 à 30) ou tag (2 à 6, sans espace) invalide.", E_BAD_PLAYERS: "4 à 6 joueurs requis.", E_BAD_PLAYER: "Joueur invalide (IGN 2 à 20 caractères, ID 5 à 12 chiffres) : ligne",
+      E_DUP_UID_IN_FORM: "Le même ID en jeu apparaît deux fois.", E_BAD_AGE: "Indiquez l'âge des joueurs.",
+      E_NOT_APPROVED: "Votre équipe n'est pas encore approuvée.", E_CHECKIN_NOT_OPEN: "Le check-in n'est pas encore ouvert.",
+      E_CHECKIN_CLOSED: "Le check-in est fermé.", E_NO_CHECKIN: "Pas de check-in pour cet événement.", E_NOT_REGISTERED: "Votre équipe n'est pas inscrite.",
+      E_ALREADY_PLAYED: "Votre équipe a déjà joué : retrait impossible.", E_NETWORK: "Connexion impossible. Réessayez.",
+      levelRange: "Niveau entre 1 et 100.", pmciBad: "Règles PMCI non respectées :", pmciMissing: "joueur {v} : appareil, nationalité ou niveau manquant",
+      pmciLevel: "joueur {v} : niveau du compte sous 50", pmciMor: "au moins 3 joueurs marocains requis (vous en avez {v})", pmciName: "nom ou tag interdit (pays, marque, PUBG)",
+      pmciAccept: "acceptez le règlement PMCI", lockedUntil: "Compte bloqué jusqu'à", errPrefix: "Erreur :",
+      staffBadLogin: "E-mail ou mot de passe incorrect.", notStaff: "Ce compte n'est pas un compte staff PMMC.",
+      pwMismatch: "Les deux mots de passe ne correspondent pas.", created: "Compte créé. Il doit maintenant être validé par le staff PMMC. Ouvrez un ticket sur le Discord PMMC avec votre ID en jeu si besoin. Une fois validé, connectez-vous ici.",
+      pwChanged: "Mot de passe changé.", fillRow: "Joueur {n} : remplissez l'IGN et l'ID en jeu, ou laissez les deux vides.", teamSaved: "Équipe enregistrée.",
+      stPending: "En attente du staff", stApproved: "Approuvée", stWaitlist: "Liste d'attente", stRejected: "Refusée",
+      saveTeamHint: "Enregistrez votre équipe ci-dessous pour pouvoir vous inscrire.", match: "Match", checkin: "Check-in",
+      regBtn: "Inscrire", pmciLine: "Règlement PMCI : au moins 3 joueurs marocains, niveau 50 minimum, mobile uniquement, pas de PUBG Korea. Le roster est bloqué après l'inscription.",
+      ciBtn: "Confirmer notre présence (check-in)", wdBtn: "Se retirer", ciDone: "Check-in fait", ciMissed: "Check-in manqué : place pouvant être donnée à la liste d'attente",
+      rosterChanged: "Roster modifié : le staff vérifie", roomId: "Room ID", roomPw: "Mot de passe", copy: "Copier", roomNote: "Ne partagez jamais la room. Mis à jour :",
+      tournament: "Tournoi", training: "Training", regOpen: "inscriptions ouvertes",
+      noEvents: "Aucun événement ouvert pour le moment. Suivez les annonces sur le", discordPmmc: "Discord PMMC",
+      pmciConfirm: "Règlement PMCI\n\n- Au moins 3 joueurs marocains, 2 présents en jeu\n- Niveau du compte 50 minimum\n- Mobile uniquement : pas d'iPad, d'émulateur, Red Magic, Asus, Black Shark\n- Pas de PUBG Korea\n- Aucun changement de roster après l'inscription\n\nNotre équipe respecte ce règlement.",
+      regSent: "Inscription envoyée. Le staff va la vérifier.", ciOk: "Check-in confirmé. La room s'affichera ici dès que le staff la publie.",
+      wdOk: "Équipe retirée de l'événement.", wdAsk: "Retirer votre équipe de cet événement ?", copied: "Copié.", copyRefused: "Copie refusée par le navigateur."
+    },
+    ar: {
+      title: "PMMC فضاء اللاعب", logout: "تسجيل الخروج", tabLogin: "تسجيل الدخول", tabSignup: "إنشاء حساب لاعب",
+      lUid: "رقمك في اللعبة، أو بريد الطاقم", lPw: "كلمة المرور", loginBtn: "دخول",
+      loginNote: "الحساب الجديد يُفعّله الطاقم. 3 محاولات خاطئة = قفل 15 دقيقة. نسيت كلمة المرور؟", loginTicket: "افتح تذكرة",
+      sUid: "رقمك في PUBG Mobile: معرّف الدخول", sIgn: "اسمك في اللعبة (IGN)", sDc: "اسمك على ديسكورد (لاسترجاع الحساب)",
+      sPw: "كلمة مرور PMMC جديدة (8 أحرف على الأقل)", sPw2: "تأكيد كلمة المرور",
+      sWarn: "لا تستعمل أبدًا كلمة مرور PUBG Mobile أو فيسبوك أو جوجل. لن يطلب منك طاقم PMMC هذه الكلمات أبدًا.",
+      sAcc: "أوافق على قواعد PMMC. أفهم أن رقمي في اللعبة واسمي فيها واسمي على ديسكورد تُحفظ لتنظيم الفعاليات، وأن أسماء الفرق ووسومها وأسماء اللاعبين والإحصاءات فقط هي التي تُنشر.",
+      sNote: "بعد الإنشاء، يُفعّل طاقم PMMC حسابك قبل أول دخول.", sBtn: "إنشاء حسابي",
+      mcTitle: "اختر كلمة مرور جديدة", mcText: "أنت تستعمل كلمة مرور مؤقتة أعطاها الطاقم.", p1Cur: "كلمة المرور المؤقتة",
+      newPw8: "كلمة مرور جديدة (8 أحرف على الأقل)", confirm: "تأكيد", save: "حفظ",
+      evTitle: "الفعاليات", teamTitle: "فريقي", teamText: "يُسجَّل مرة واحدة ويُستعمل في كل تسجيل. يمكن تعديله حتى إغلاق تأكيد الحضور (يتحقق الطاقم من التغييرات بعد القبول).",
+      tName: "اسم الفريق", tTag: "الوسم (من 2 إلى 6)", playersLbl: "اللاعبون (4 أساسيون إلزاميًا، و2 احتياطيان اختياريًا)",
+      pmciText: "الجهاز والجنسية ومستوى الحساب إلزامية في فعاليات PMCI (3 لاعبين مغاربة على الأقل، المستوى 50 كحد أدنى).",
+      ageLbl: "أعمار اللاعبين", ageA: "كل اللاعبين بعمر 18 سنة أو أكثر.", ageM: "بعض اللاعبين بعمر 16 أو 17 سنة ووليّ أمرهم موافق. (أقل من 16 سنة: غير مقبول.)",
+      teamSave: "حفظ الفريق", pwChange: "تغيير كلمة المرور", p2Cur: "كلمة المرور الحالية", newPw: "كلمة المرور الجديدة", changeBtn: "تغيير",
+      colId: "الرقم في اللعبة", colDev: "الجهاز", colNat: "الجنسية", colLvl: "المستوى", sub: "(احتياطي)", devPh: "الجهاز (مثل iPhone 14)", player: "اللاعب",
+      natMA: "مغربية", natDZ: "جزائرية", natTN: "تونسية", natEG: "مصرية", natMR: "موريتانية", natFR: "فرنسية", natES: "إسبانية", natXX: "أخرى",
+      E_BAD_UID: "رقم اللعبة غير صالح (من 5 إلى 12 رقمًا).", E_BAD_IGN: "الاسم في اللعبة: من 2 إلى 20 حرفًا.", E_BAD_DISCORD: "اسم ديسكورد: من 2 إلى 40 حرفًا.",
+      E_WEAK_PASSWORD: "كلمة المرور ضعيفة: 8 أحرف على الأقل، ومختلفة عن رقمك.", E_NOT_ACCEPTED: "وافق على القواعد للمتابعة.",
+      E_TOO_MANY_SIGNUPS: "تم إنشاء حسابات كثيرة من هذه الشبكة. أعد المحاولة بعد ساعة.",
+      E_UID_TAKEN: "يوجد حساب بهذا الرقم في اللعبة. إن لم يكن حسابك، افتح تذكرة على ديسكورد PMMC.",
+      E_BAD_LOGIN: "رقم اللعبة أو كلمة المرور غير صحيحة.", E_LOCKED: "الحساب مقفل 15 دقيقة بعد 3 محاولات.",
+      E_PENDING: "حسابك ينتظر تفعيل طاقم PMMC. سيصلك التأكيد على ديسكورد PMMC، ثم يمكنك الدخول.",
+      E_NOT_CAPTAIN: "هذا الحساب ليس حساب لاعب.", E_NO_TEAM: "سجّل فريقك أولًا.",
+      E_EVENT_CLOSED: "التسجيل مغلق.", E_EVENT_FULL: "الفعالية ممتلئة.", E_ALREADY_REGISTERED: "فريقك مسجّل مسبقًا.",
+      E_TEAM_TAKEN: "فريق مسجّل آخر يستعمل هذا الاسم أو الوسم.", E_UID_TAKEN_EV: "أحد لاعبي فريقك مسجّل مع فريق آخر في هذه الفعالية",
+      E_BAD_TEAM: "اسم (من 2 إلى 30) أو وسم (من 2 إلى 6، دون مسافات) غير صالح.", E_BAD_PLAYERS: "يلزم من 4 إلى 6 لاعبين.", E_BAD_PLAYER: "لاعب غير صالح (الاسم من 2 إلى 20 حرفًا، الرقم من 5 إلى 12 رقمًا): السطر",
+      E_DUP_UID_IN_FORM: "الرقم نفسه في اللعبة مكرر مرتين.", E_BAD_AGE: "حدّد أعمار اللاعبين.",
+      E_NOT_APPROVED: "فريقك لم يُقبل بعد.", E_CHECKIN_NOT_OPEN: "تأكيد الحضور لم يُفتح بعد.",
+      E_CHECKIN_CLOSED: "تأكيد الحضور مغلق.", E_NO_CHECKIN: "لا يوجد تأكيد حضور في هذه الفعالية.", E_NOT_REGISTERED: "فريقك غير مسجّل.",
+      E_ALREADY_PLAYED: "لعب فريقك مسبقًا: لا يمكن الانسحاب.", E_NETWORK: "تعذّر الاتصال. أعد المحاولة.",
+      levelRange: "المستوى بين 1 و100.", pmciBad: "قواعد PMCI غير محترمة:", pmciMissing: "اللاعب {v}: الجهاز أو الجنسية أو المستوى ناقص",
+      pmciLevel: "اللاعب {v}: مستوى الحساب أقل من 50", pmciMor: "يلزم 3 لاعبين مغاربة على الأقل (لديك {v})", pmciName: "اسم أو وسم ممنوع (بلد، علامة تجارية، PUBG)",
+      pmciAccept: "وافق على قواعد PMCI", lockedUntil: "الحساب مقفل حتى", errPrefix: "خطأ:",
+      staffBadLogin: "البريد أو كلمة المرور غير صحيحة.", notStaff: "هذا الحساب ليس حساب طاقم PMMC.",
+      pwMismatch: "كلمتا المرور غير متطابقتين.", created: "تم إنشاء الحساب. يجب أن يُفعّله طاقم PMMC الآن. افتح تذكرة على ديسكورد PMMC برقمك في اللعبة إن لزم. بعد التفعيل، ادخل من هنا.",
+      pwChanged: "تم تغيير كلمة المرور.", fillRow: "اللاعب {n}: املأ الاسم والرقم في اللعبة، أو اترك الاثنين فارغين.", teamSaved: "تم حفظ الفريق.",
+      stPending: "في انتظار الطاقم", stApproved: "مقبول", stWaitlist: "قائمة الانتظار", stRejected: "مرفوض",
+      saveTeamHint: "سجّل فريقك أدناه لتتمكن من التسجيل.", match: "المباراة", checkin: "تأكيد الحضور",
+      regBtn: "سجّل", pmciLine: "قواعد PMCI: 3 لاعبين مغاربة على الأقل، المستوى 50 كحد أدنى، الهواتف فقط، لا PUBG Korea. تُقفل التشكيلة بعد التسجيل.",
+      ciBtn: "تأكيد حضورنا", wdBtn: "انسحاب", ciDone: "تم تأكيد الحضور", ciMissed: "فات تأكيد الحضور: قد يُعطى المكان لقائمة الانتظار",
+      rosterChanged: "تم تعديل التشكيلة: الطاقم يتحقق", roomId: "رقم الغرفة", roomPw: "كلمة المرور", copy: "نسخ", roomNote: "لا تشارك الغرفة أبدًا. آخر تحديث:",
+      tournament: "بطولة", training: "تدريب", regOpen: "التسجيل مفتوح",
+      noEvents: "لا توجد فعالية مفتوحة حاليًا. تابع الأخبار على", discordPmmc: "ديسكورد PMMC",
+      pmciConfirm: "قواعد PMCI\n\n- 3 لاعبين مغاربة على الأقل، 2 منهم داخل اللعبة\n- مستوى الحساب 50 كحد أدنى\n- الهواتف فقط: لا iPad ولا محاكي ولا Red Magic ولا Asus ولا Black Shark\n- لا PUBG Korea\n- لا تغيير في التشكيلة بعد التسجيل\n\nفريقنا يحترم هذه القواعد.",
+      regSent: "تم إرسال التسجيل. سيتحقق منه الطاقم.", ciOk: "تم تأكيد الحضور. ستظهر الغرفة هنا بمجرد أن ينشرها الطاقم.",
+      wdOk: "تم سحب الفريق من الفعالية.", wdAsk: "سحب فريقك من هذه الفعالية؟", copied: "تم النسخ.", copyRefused: "رفض المتصفح النسخ."
+    }
   };
+  const LG = () => { const l = window.PMMC_LANG ? window.PMMC_LANG.get() : "en"; return S[l] ? l : "en"; };
+  const s = (k, vars) => { let v = S[LG()][k]; if (v == null) v = S.en[k]; if (v == null) return k; if (vars) Object.keys(vars).forEach(x => { v = v.split("{" + x + "}").join(vars[x]); }); return v; };
+  const LOC = () => ({ en: "en-GB", fr: "fr-MA", ar: "ar-MA" }[LG()]);
+  function applyStatic(){
+    document.title = s("title");
+    document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = s(el.dataset.i18n); });
+  }
   const errText = e => {
     const raw = String((e && (e.message || e.error)) || e || ""); const [code, extra] = raw.split(":").map(x => (x || "").trim());
-    if (code === "UID_TAKEN" && extra) return ERR.UID_TAKEN_EV + " (" + extra + ").";
-    if (code === "BAD_PLAYER" && extra) return ERR.BAD_PLAYER + " " + extra + ". Niveau entre 1 et 100.";
-    if (code === "PMCI_RULES") return "Règles PMCI non respectées : " + raw.slice(raw.indexOf(":") + 1).split(",").map(x => {
+    if (code === "UID_TAKEN" && extra) return s("E_UID_TAKEN_EV") + " (" + extra + ").";
+    if (code === "BAD_PLAYER" && extra) return s("E_BAD_PLAYER") + " " + extra + ". " + s("levelRange");
+    if (code === "PMCI_RULES") return s("pmciBad") + " " + raw.slice(raw.indexOf(":") + 1).split(",").map(x => {
       const [k, v] = x.split(":");
-      return { MISSING_DETAILS: `joueur ${v} : appareil, nationalité ou niveau manquant`, LEVEL_UNDER_50: `joueur ${v} : niveau du compte sous 50`,
-        MOROCCANS_UNDER_3: `au moins 3 joueurs marocains requis (vous en avez ${v})`, FORBIDDEN_NAME: "nom ou tag interdit (pays, marque, PUBG)",
-        NOT_ACCEPTED: "acceptez le règlement PMCI" }[k] || x;
+      return { MISSING_DETAILS: s("pmciMissing", { v }), LEVEL_UNDER_50: s("pmciLevel", { v }),
+        MOROCCANS_UNDER_3: s("pmciMor", { v }), FORBIDDEN_NAME: s("pmciName"),
+        NOT_ACCEPTED: s("pmciAccept") }[k] || x;
     }).join(" ; ") + ".";
-    if (code === "LOCKED" && e.locked_until) return "Compte bloqué jusqu'à " + new Date(e.locked_until).toLocaleTimeString("fr-MA", { hour: "2-digit", minute: "2-digit" }) + ".";
-    return ERR[code] || ("Erreur : " + raw);
+    if (code === "LOCKED" && e.locked_until) return s("lockedUntil") + " " + new Date(e.locked_until).toLocaleTimeString(LOC(), { hour: "2-digit", minute: "2-digit" }) + ".";
+    return (S.en["E_" + code] ? s("E_" + code) : "") || (s("errPrefix") + " " + raw);
   };
   function show(k, t){ const m = $("msg"); m.className = "msg " + k; m.textContent = t; if (k === "ok") setTimeout(() => m.className = "msg", 3500); window.scrollTo({ top: 0, behavior: "smooth" }); }
   function showSticky(t){ const m = $("msg"); m.className = "msg ok"; m.textContent = t; window.scrollTo({ top: 0, behavior: "smooth" }); }
-  const fmt = iso => iso ? new Date(iso).toLocaleString("fr-MA", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+  const fmt = iso => iso ? new Date(iso).toLocaleString(LOC(), { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
 
   async function fx(body){
     const { data, error } = await sb.functions.invoke("captain-auth", { body });
@@ -202,36 +343,36 @@
       const staffSb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_PUBLISHABLE_KEY, { auth: { storageKey: "pmmc-staff-auth" } });
       const { error } = await staffSb.auth.signInWithPassword({ email: who, password: $("lPw").value });
       $("lPw").value = "";
-      if (error) return show("err", "E-mail ou mot de passe incorrect.");
+      if (error) return show("err", s("staffBadLogin"));
       const w = await staffSb.rpc("staff_whoami");
-      if (w.error || !w.data){ await staffSb.auth.signOut({ scope: "local" }); return show("err", "Ce compte n'est pas un compte staff PMMC."); }
+      if (w.error || !w.data){ await staffSb.auth.signOut({ scope: "local" }); return show("err", s("notStaff")); }
       location.href = "staff.html";
       return;
     }
-    if (!/^[0-9]{5,12}$/.test(who)) return show("err", ERR.BAD_UID);
+    if (!/^[0-9]{5,12}$/.test(who)) return show("err", s("E_BAD_UID"));
     const r = await fx({ action: "login", uid: who, password: $("lPw").value });
     $("lPw").value = "";
-    if (r.error === "PENDING") return showSticky(ERR.PENDING);
+    if (r.error === "PENDING") return showSticky(s("E_PENDING"));
     if (r.error) return show("err", errText(r));
     useSession(r.session);
   };
   $("sf").onsubmit = async e => {
     e.preventDefault();
-    if ($("sPw").value !== $("sPw2").value) return show("err", "Les deux mots de passe ne correspondent pas.");
+    if ($("sPw").value !== $("sPw2").value) return show("err", s("pwMismatch"));
     const r = await fx({ action: "signup", uid: $("sUid").value.trim(), ign: $("sIgn").value.trim(), discord: $("sDc").value.trim(),
       password: $("sPw").value, accept: $("sAcc").checked });
     if (r.error) return show("err", errText(r));
     const uid = $("sUid").value.trim();
     e.target.reset();
     $("authTabs").querySelector('[data-a="login"]').click(); $("lUid").value = uid;
-    showSticky("Compte créé. Il doit maintenant être validé par le staff PMMC. Ouvrez un ticket sur le Discord PMMC avec votre ID en jeu si besoin. Une fois validé, connectez-vous ici.");
+    showSticky(s("created"));
   };
 
   async function changePassword(cur, next, next2){
-    if (next !== next2) return show("err", "Les deux mots de passe ne correspondent pas.");
+    if (next !== next2) return show("err", s("pwMismatch"));
     const r = await fx({ action: "change_password", current_password: cur, next_password: next });
     if (r.error) return show("err", errText(r));
-    show("ok", "Mot de passe changé.");
+    show("ok", s("pwChanged"));
     useSession(r.session);
   }
   $("pf1").onsubmit = e => { e.preventDefault(); changePassword($("p1Cur").value, $("p1New").value, $("p1New2").value); e.target.reset(); };
@@ -240,17 +381,18 @@
 
   // ---------- team form
   function renderTeam(){
+    teamDirty = false;
     const t = dash.team, pl = t ? t.players : [];
     $("tName").value = t ? t.name : ""; $("tTag").value = t ? t.tag : "";
-    const NAT = [["", "Nationalité"], ["MA", "Marocaine"], ["DZ", "Algérienne"], ["TN", "Tunisienne"], ["EG", "Égyptienne"], ["MR", "Mauritanienne"], ["FR", "Française"], ["ES", "Espagnole"], ["XX", "Autre"]];
-    $("plGrid").innerHTML = `<div class="pl-row pl-headrow"><span></span><span class="pl-head">IGN</span><span class="pl-head">ID en jeu</span><span class="pl-head">Appareil</span><span class="pl-head">Nationalité</span><span class="pl-head">Niveau</span></div>` + [1, 2, 3, 4, 5, 6].map(n => {
+    const NAT = [["", s("colNat")], ...["MA", "DZ", "TN", "EG", "MR", "FR", "ES", "XX"].map(c => [c, s("nat" + c)])];
+    $("plGrid").innerHTML = `<div class="pl-row pl-headrow"><span></span><span class="pl-head">IGN</span><span class="pl-head">${esc(s("colId"))}</span><span class="pl-head">${esc(s("colDev"))}</span><span class="pl-head">${esc(s("colNat"))}</span><span class="pl-head">${esc(s("colLvl"))}</span></div>` + [1, 2, 3, 4, 5, 6].map(n => {
       const p = pl.find(x => x.slot === n) || {}; const req = n <= 4;
       return `<div class="pl-row"><span class="n">${n}${req ? "" : "*"}</span>
-        <input data-ign="${n}" maxlength="20" placeholder="IGN ${req ? "" : "(remplaçant)"}" value="${esc(p.ign)}" ${req ? "required" : ""} aria-label="IGN joueur ${n}">
-        <input class="uid" data-uid="${n}" inputmode="numeric" pattern="[0-9]{5,12}" placeholder="ID en jeu" value="${esc(p.uid)}" ${req ? "required" : ""} aria-label="ID en jeu joueur ${n}">
-        <input data-dev="${n}" maxlength="40" placeholder="Appareil (ex. iPhone 14)" value="${esc(p.device)}" aria-label="Appareil joueur ${n}">
-        <select data-nat="${n}" aria-label="Nationalité joueur ${n}">${NAT.map(([v, l]) => `<option value="${v}"${(p.nationality || "") === v ? " selected" : ""}>${l}</option>`).join("")}</select>
-        <input data-lvl="${n}" type="number" inputmode="numeric" min="1" max="100" placeholder="Niveau" value="${esc(p.account_level ?? "")}" aria-label="Niveau du compte joueur ${n}"></div>`;
+        <input data-ign="${n}" maxlength="20" placeholder="IGN ${req ? "" : esc(s("sub"))}" value="${esc(p.ign)}" ${req ? "required" : ""} aria-label="IGN ${esc(s("player"))} ${n}">
+        <input class="uid" data-uid="${n}" inputmode="numeric" pattern="[0-9]{5,12}" placeholder="${esc(s("colId"))}" value="${esc(p.uid)}" ${req ? "required" : ""} aria-label="${esc(s("colId"))} ${esc(s("player"))} ${n}">
+        <input data-dev="${n}" maxlength="40" placeholder="${esc(s("devPh"))}" value="${esc(p.device)}" aria-label="${esc(s("colDev"))} ${esc(s("player"))} ${n}">
+        <select data-nat="${n}" aria-label="${esc(s("colNat"))} ${esc(s("player"))} ${n}">${NAT.map(([v, l]) => `<option value="${v}"${(p.nationality || "") === v ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>
+        <input data-lvl="${n}" type="number" inputmode="numeric" min="1" max="100" placeholder="${esc(s("colLvl"))}" value="${esc(p.account_level ?? "")}" aria-label="${esc(s("colLvl"))} ${esc(s("player"))} ${n}"></div>`;
     }).join("");
     $("ageA").checked = !!t && t.age_status === "all_adults"; $("ageM").checked = !!t && t.age_status === "minors_with_guardian";
   }
@@ -260,63 +402,63 @@
     for (let n = 1; n <= 6; n++){
       const ign = document.querySelector(`[data-ign="${n}"]`).value.trim(), uid = document.querySelector(`[data-uid="${n}"]`).value.trim();
       if (!ign && !uid) continue;
-      if (!ign || !uid) return show("err", `Joueur ${n} : remplissez l'IGN et l'ID en jeu, ou laissez les deux vides.`);
+      if (!ign || !uid) return show("err", s("fillRow", { n }));
       const device = document.querySelector(`[data-dev="${n}"]`).value.trim(), nationality = document.querySelector(`[data-nat="${n}"]`).value, lvl = document.querySelector(`[data-lvl="${n}"]`).value.trim();
       players.push({ ign, uid, device, nationality, account_level: lvl === "" ? "" : String(Math.round(+lvl)) });
     }
     const age = (document.querySelector('input[name="age"]:checked') || {}).value;
     const { error } = await sb.rpc("captain_save_team", { p_name: $("tName").value.trim(), p_tag: $("tTag").value.trim(), p_players: players, p_age: age });
     if (error) return show("err", errText(error));
-    show("ok", "Équipe enregistrée."); load();
+    show("ok", s("teamSaved")); load();
   };
 
   // ---------- events
   function statusPill(r){
     if (!r) return "";
-    const label = { pending: "En attente du staff", approved: "Approuvée", waitlist: "Liste d'attente", rejected: "Refusée" }[r.status] || r.status;
+    const label = { pending: s("stPending"), approved: s("stApproved"), waitlist: s("stWaitlist"), rejected: s("stRejected") }[r.status] || r.status;
     return `<span class="pill ${esc(r.status)}">${esc(label)}</span>`;
   }
   function renderEvents(){
     const list = dash.events || [];
-    $("evHint").textContent = dash.team ? "" : "Enregistrez votre équipe ci-dessous pour pouvoir vous inscrire.";
+    $("evHint").textContent = dash.team ? "" : s("saveTeamHint");
     $("evList").innerHTML = list.map(ev => {
       const r = ev.registration, now = new Date();
       const ciOpen = ev.checkin_opens_at && new Date(ev.checkin_opens_at) <= now && now < new Date(ev.checkin_closes_at);
       const lines = [];
-      if (ev.start_at) lines.push(`Match : <b>${esc(fmt(ev.start_at))}</b>`);
-      if (ev.type === "training" && ev.checkin_opens_at) lines.push(`Check-in : ${esc(fmt(ev.checkin_opens_at))} &rarr; ${esc(fmt(ev.checkin_closes_at))}`);
+      if (ev.start_at) lines.push(`${esc(s("match"))} : <b>${esc(fmt(ev.start_at))}</b>`);
+      if (ev.type === "training" && ev.checkin_opens_at) lines.push(`${esc(s("checkin"))} : ${esc(fmt(ev.checkin_opens_at))} ${LG() === "ar" ? "&larr;" : "&rarr;"} ${esc(fmt(ev.checkin_closes_at))}`);
       const acts = [];
-      if (!r && ev.registration_open && dash.team) acts.push(`<button class="pri cta" data-reg="${esc(ev.id)}" data-pmci="${ev.ruleset === "pmci" ? 1 : ""}">Inscrire ${esc(dash.team.tag)}</button>`);
-      if (ev.ruleset === "pmci") lines.push(`Règlement PMCI : au moins 3 joueurs marocains, niveau 50 minimum, mobile uniquement, pas de PUBG Korea. Le roster est bloqué après l'inscription.`);
-      if (r && r.status === "approved" && ev.type === "training" && !r.checked_in_at && ciOpen) acts.push(`<button class="pri cta" data-ci="${esc(ev.id)}">Confirmer notre présence (check-in)</button>`);
-      if (r && r.status !== "rejected" && r.roster_editable) acts.push(`<button class="dan" data-wd="${esc(ev.id)}">Se retirer</button>`);
+      if (!r && ev.registration_open && dash.team) acts.push(`<button class="pri cta" data-reg="${esc(ev.id)}" data-pmci="${ev.ruleset === "pmci" ? 1 : ""}">${esc(s("regBtn"))} ${esc(dash.team.tag)}</button>`);
+      if (ev.ruleset === "pmci") lines.push(esc(s("pmciLine")));
+      if (r && r.status === "approved" && ev.type === "training" && !r.checked_in_at && ciOpen) acts.push(`<button class="pri cta" data-ci="${esc(ev.id)}">${esc(s("ciBtn"))}</button>`);
+      if (r && r.status !== "rejected" && r.roster_editable) acts.push(`<button class="dan" data-wd="${esc(ev.id)}">${esc(s("wdBtn"))}</button>`);
       const notes = [];
-      if (r && r.checked_in_at) notes.push(`<span class="pill on">Check-in fait</span>`);
-      if (r && r.status === "approved" && ev.type === "training" && !r.checked_in_at && ev.checkin_closes_at && new Date(ev.checkin_closes_at) <= now) notes.push(`<span class="pill rejected">Check-in manqué : place pouvant être donnée à la liste d'attente</span>`);
-      if (r && r.roster_changed) notes.push(`<span class="pill pending">Roster modifié : le staff vérifie</span>`);
-      const room = ev.room ? `<div class="room">Room ID : <b>${esc(ev.room.room_id)}</b> <button type="button" data-copy="${esc(ev.room.room_id)}">Copier</button><br>
-        Mot de passe : <b>${esc(ev.room.room_password)}</b> <button type="button" data-copy="${esc(ev.room.room_password)}">Copier</button>
-        <div class="notice">Ne partagez jamais la room. Mis à jour : ${esc(fmt(ev.room.updated_at))}</div></div>` : "";
-      return `<div class="ev-card"><div class="ev-head"><div><h3>${esc(ev.name)}</h3><span class="mut">${ev.ruleset === "pmci" ? "PMCI" : ev.type === "tournament" ? "Tournoi" : "Training"}${ev.registration_open ? " · inscriptions ouvertes" : ""}</span></div>${statusPill(r)}</div>
+      if (r && r.checked_in_at) notes.push(`<span class="pill on">${esc(s("ciDone"))}</span>`);
+      if (r && r.status === "approved" && ev.type === "training" && !r.checked_in_at && ev.checkin_closes_at && new Date(ev.checkin_closes_at) <= now) notes.push(`<span class="pill rejected">${esc(s("ciMissed"))}</span>`);
+      if (r && r.roster_changed) notes.push(`<span class="pill pending">${esc(s("rosterChanged"))}</span>`);
+      const room = ev.room ? `<div class="room">${esc(s("roomId"))} : <b>${esc(ev.room.room_id)}</b> <button type="button" data-copy="${esc(ev.room.room_id)}">${esc(s("copy"))}</button><br>
+        ${esc(s("roomPw"))} : <b>${esc(ev.room.room_password)}</b> <button type="button" data-copy="${esc(ev.room.room_password)}">${esc(s("copy"))}</button>
+        <div class="notice">${esc(s("roomNote"))} ${esc(fmt(ev.room.updated_at))}</div></div>` : "";
+      return `<div class="ev-card"><div class="ev-head"><div><h3>${esc(ev.name)}</h3><span class="mut">${ev.ruleset === "pmci" ? "PMCI" : ev.type === "tournament" ? esc(s("tournament")) : esc(s("training"))}${ev.registration_open ? " · " + esc(s("regOpen")) : ""}</span></div>${statusPill(r)}</div>
         ${lines.length ? `<div class="notice">${lines.join("<br>")}</div>` : ""}${notes.length ? `<div style="margin-top:8px">${notes.join(" ")}</div>` : ""}
         ${room}${acts.length ? `<div class="ev-actions">${acts.join("")}</div>` : ""}</div>`;
-    }).join("") || `<p class="mut">Aucun événement ouvert pour le moment. Suivez les annonces sur le <a href="${esc(DISCORD)}" target="_blank" rel="noopener noreferrer">Discord PMMC</a>.</p>`;
+    }).join("") || `<p class="mut">${esc(s("noEvents"))} <a href="${esc(DISCORD)}" target="_blank" rel="noopener noreferrer">${esc(s("discordPmmc"))}</a>.</p>`;
     const on = (attr, fn, okMsg, ask) => $("evList").querySelectorAll(`button[${attr}]`).forEach(b => b.onclick = async () => {
-      if (ask && !confirm(ask)) return;
+      if (ask && !confirm(s(ask))) return;
       const pmci = fn === "captain_register" && b.dataset.pmci === "1";
-      if (pmci && !confirm("Règlement PMCI\n\n- Au moins 3 joueurs marocains, 2 présents en jeu\n- Niveau du compte 50 minimum\n- Mobile uniquement : pas d'iPad, d'émulateur, Red Magic, Asus, Black Shark\n- Pas de PUBG Korea\n- Aucun changement de roster après l'inscription\n\nNotre équipe respecte ce règlement.")) return;
+      if (pmci && !confirm(s("pmciConfirm"))) return;
       b.disabled = true;
       const args = { p_event: b.getAttribute(attr) }; if (fn === "captain_register") args.p_notice = pmci ? "pmci-rules-v1" : (C.NOTICE_VERSION || "");
       const { error } = await sb.rpc(fn, args);
       b.disabled = false;
       if (error) return show("err", errText(error));
-      show("ok", okMsg); load();
+      show("ok", s(okMsg)); load();
     });
-    on("data-reg", "captain_register", "Inscription envoyée. Le staff va la vérifier.", null);
-    on("data-ci", "captain_check_in", "Check-in confirmé. La room s'affichera ici dès que le staff la publie.", null);
-    on("data-wd", "captain_withdraw", "Équipe retirée de l'événement.", "Retirer votre équipe de cet événement ?");
+    on("data-reg", "captain_register", "regSent", null);
+    on("data-ci", "captain_check_in", "ciOk", null);
+    on("data-wd", "captain_withdraw", "wdOk", "wdAsk");
     $("evList").querySelectorAll("button[data-copy]").forEach(b => b.onclick = async () => {
-      try { await navigator.clipboard.writeText(b.dataset.copy); show("ok", "Copié."); } catch { show("err", "Copie refusée par le navigateur."); }
+      try { await navigator.clipboard.writeText(b.dataset.copy); show("ok", s("copied")); } catch { show("err", s("copyRefused")); }
     });
   }
 
@@ -338,6 +480,11 @@
     load();
   }
   setInterval(() => { if (dash && !$("dash").classList.contains("hide") && !$("tf").contains(document.activeElement)) load(); }, 60000);
+  // language switch: static labels now; dashboard again, but never over unsaved team edits
+  let teamDirty = false;
+  $("tf").addEventListener("input", () => { teamDirty = true; });
+  window.addEventListener("pmmc-lang-change", () => { applyStatic(); if (dash){ renderEvents(); if (!teamDirty) renderTeam(); } });
+  applyStatic();
   boot();
 })();
 </script>

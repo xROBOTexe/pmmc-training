@@ -66,7 +66,9 @@ const T = {
   footNote:'PMMC est une organisation communautaire indépendante. PUBG MOBILE et les marques associées appartiennent à leurs propriétaires respectifs (KRAFTON, Inc., Tencent / Level Infinite, Lightspeed Studios). Le soutien d\'un éditeur ne s\'applique qu\'aux événements où il est indiqué.',
   noTrack:'Aucun cookie, aucun traceur, aucune donnée personnelle collectée sur ce site.',
   loadErr:'Impossible de charger les événements. Vérifiez votre connexion puis réessayez.',retry:'Réessayer',
-  recurring:'Programme récurrent',winner:'Vainqueur',activeOne:'événement en cours',activeMany:'événements en cours',eventsLead:'Inscrivez votre squad, suivez les classements et ne ratez aucun drop.',followOn:'Infos & annonces sur',mvp:'MVP',perMap:'par map',updated:'Mis à jour le',offline:'Hors ligne : affichage des dernières données enregistrées.',captainPortal:'Espace joueur',liveResults:'Résultats live',archive:'Archive',howTitle:'Comment inscrire votre équipe',s1t:'1. Créez votre compte joueur',s1d:'Avec votre ID en jeu et un mot de passe.',s2t:'2. Le staff PMMC valide le compte',s2d:'Validation sur Discord.',s3t:'3. Enregistrez votre équipe une fois',s3d:'Nom, tag et 4 à 6 joueurs.',s4t:'4. Inscrivez-vous en un clic',s4d:'Check-in, puis la room s\'affiche.'},
+  recurring:'Programme récurrent',winner:'Vainqueur',activeOne:'événement en cours',activeMany:'événements en cours',eventsLead:'Inscrivez votre squad, suivez les classements et ne ratez aucun drop.',followOn:'Infos & annonces sur',mvp:'MVP',perMap:'par map',updated:'Mis à jour le',offline:'Hors ligne : affichage des dernières données enregistrées.',captainPortal:'Espace joueur',liveResults:'Résultats live',archive:'Archive',howTitle:'Comment inscrire votre équipe',s1t:'1. Créez votre compte joueur',s1d:'Avec votre ID en jeu et un mot de passe.',s2t:'2. Le staff PMMC valide le compte',s2d:'Validation sur Discord.',s3t:'3. Enregistrez votre équipe une fois',s3d:'Nom, tag et 4 à 6 joueurs.',s4t:'4. Inscrivez-vous en un clic',s4d:'Check-in, puis la room s\'affiche.',
+  boardKick:'Classement',boardSoon:'Les classements arrivent',boardSoonD:'Dès le premier match publié.',boardLive:'Classement en direct',liveChip:'En direct',fullStandings:'Classement complet',mapsCol:'Maps',manageTeam:'Gérer votre équipe',newsRooms:'Annonces et rooms',seasonSoon:'Nouvelle saison bientôt',seasonSoonD:'Dates annoncées sur Discord.',
+  tpl:'SIGNALEMENT PMMC\nType : (triche / harcèlement / arnaque / usurpation / autre)\nÉvénement et map :\nIGN et UID concernés :\nDate et heure :\nCe qui s\'est passé :\nPreuves jointes : (captures, vidéo)',langName:'Français',playerTab:'Joueur'},
  en:{home:'Home',events:'Events',community:'Community',rules:'Rules',contact:'Contact',privacy:'Privacy',terms:'Terms',
   heroKick:'Competitive community · Casablanca',seeEvents:'See events',joinDiscord:'Join the Discord',
   next:'Don\'t miss',allEvents:'All events',latest:'Latest results',circuits:'Our circuits',followUs:'Follow PMMC',
@@ -95,7 +97,40 @@ const T = {
   noTrack:'No cookies, no trackers, no personal data collected on this site.',
   loadErr:'Could not load events. Check your connection and try again.',retry:'Retry',
   recurring:'Recurring program',winner:'Winner',activeOne:'event running now',activeMany:'events running now',eventsLead:'Register your squad, follow the standings and never miss a drop.',followOn:'Updates on',mvp:'MVP',perMap:'per map',updated:'Updated',offline:'Offline: showing the last saved data.',
-  captainPortal:'Player space',liveResults:'Live results',archive:'Archive',howTitle:'How to register your team',s1t:'1. Create your player account',s1d:'With your in-game ID and a password.',s2t:'2. PMMC staff validate the account',s2d:'Checked on Discord.',s3t:'3. Save your team once',s3d:'Name, tag and 4 to 6 players.',s4t:'4. Join Trainings in one click',s4d:'Check in, then the room shows.'}
+  captainPortal:'Player space',liveResults:'Live results',archive:'Archive',howTitle:'How to register your team',s1t:'1. Create your player account',s1d:'With your in-game ID and a password.',s2t:'2. PMMC staff validate the account',s2d:'Checked on Discord.',s3t:'3. Save your team once',s3d:'Name, tag and 4 to 6 players.',s4t:'4. Join Trainings in one click',s4d:'Check in, then the room shows.',
+  boardKick:'Standings',boardSoon:'Standings coming soon',boardSoonD:'From the first published match.',boardLive:'Live standings',liveChip:'Live',fullStandings:'Full standings',mapsCol:'Maps',manageTeam:'Manage your team',newsRooms:'News and rooms',seasonSoon:'New season coming soon',seasonSoonD:'Dates announced on Discord.',
+  tpl:'PMMC REPORT\nType: (cheating / harassment / scam / impersonation / other)\nEvent and map:\nIGN and UID involved:\nDate and time:\nWhat happened:\nEvidence attached: (screenshots, video)',langName:'English',playerTab:'Player'},
+ ar:{home:'الرئيسية',events:'الفعاليات',community:'المجتمع',rules:'القواعد',contact:'تواصل',privacy:'الخصوصية',terms:'الشروط',
+  heroKick:'مجتمع تنافسي · الدار البيضاء',seeEvents:'عرض الفعاليات',joinDiscord:'انضم إلى ديسكورد',
+  next:'لا تفوّت',allEvents:'كل الفعاليات',latest:'آخر النتائج',circuits:'بطولاتنا',followUs:'تابع PMMC',
+  live:'مباشر',open:'التسجيل مفتوح',upcoming:'قريبًا',ongoing:'كل أسبوع',finished:'انتهى',all:'الكل',
+  online:'عبر الإنترنت',lan:'حضوري (LAN)',dates:'التواريخ',where:'المكان',teams:'الفرق',prize:'مجموع الجوائز',time:'التوقيت',maps:'الخرائط',
+  register:'سجّل',registerVia:'التسجيل عبر',details:'عرض الفعالية',format:'النظام والبرنامج',prizes:'الجوائز',results:'النتائج',
+  overall:'الترتيب العام',fraggers:'أفضل القنّاصين',map:'الخريطة',team:'الفريق',player:'اللاعب',total:'المجموع',place:'المركز',kills:'القتلات',wwcd:'WWCD',
+  noResults:'تُنشر النتائج هنا بعد تحقق الطاقم.',tbd:'تُعلن التواريخ على ديسكورد',
+  supported:'بدعم من',share:'مشاركة',copied:'تم نسخ الرابط',back:'العودة إلى الفعاليات',gallery:'الصور الرسمية',
+  days:'يوم',hours:'س',mins:'د',secs:'ث',startsIn:'يبدأ بعد',
+  safeTitle:'سلامتك أولًا',safe1:'لن يطلب منك طاقم PMMC أبدًا كلمة المرور أو رموز التحقق أو UC أو أي دفع.',
+  safe2:'التسجيل مجاني ما لم يُعلن خلاف ذلك رسميًا على قنواتنا.',safe3:'رقم الغرفة وكلمة مرورها للفرق المسجّلة فقط: لا تشاركها أبدًا.',
+  safe4:'هل تشك في حساب أو رسالة؟ أبلغ الطاقم.',report:'الإبلاغ عن مشكلة',
+  leaveTitle:'أنت تغادر موقع PMMC',leaveText:'ستفتح رابطًا خارجيًا:',leaveGo:'متابعة',cancel:'إلغاء',
+  minors:'أقل من 18 سنة؟ الفعاليات ذات الجوائز أو الحضورية تتطلب موافقة كتابية من ولي الأمر.',
+  install:'ثبّت التطبيق',installTitle:'ثبّت PMMC على هاتفك',
+  iosSteps:'على iPhone / iPad (Safari): اضغط زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية»، ثم «إضافة».',
+  androidSteps:'على Android (Chrome): افتح القائمة ⋮ ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».',
+  appNote:'يفتح التطبيق بملء الشاشة ويحفظ آخر النتائج التي شاهدتها دون اتصال.',
+  getApp:'تطبيق PMMC',getAppText:'أضف PMMC إلى شاشتك الرئيسية على iOS وAndroid، دون متجر ودون حساب.',
+  aboutTitle:'من نحن',pillars:'ما نريده للمجتمع',inNumbers:'PMMC بالأرقام',scene:'فرق الساحة',
+  staff:'طاقم PMMC',contactText:'أسئلة، تسجيلات، شراكات: افتح تذكرة على ديسكورد.',contactDiscord:'ديسكورد PMMC',reportDiscord:'أبلغ على ديسكورد',
+  reportTitle:'الإبلاغ عن مشكلة',reportText:'غش، تحرش، احتيال: افتح تذكرة مع أدلتك.',
+  copyTpl:'نسخ نموذج البلاغ',tplCopied:'تم نسخ النموذج: الصقه في رسالتك',
+  footNote:'PMMC منظمة مجتمعية مستقلة. PUBG MOBILE والعلامات المرتبطة بها ملك لأصحابها (KRAFTON, Inc. وTencent / Level Infinite وLightspeed Studios). دعم الناشر يخص فقط الفعاليات التي يُذكر فيها.',
+  noTrack:'لا ملفات تعريف ارتباط، ولا أدوات تتبع، ولا جمع لأي بيانات شخصية على هذا الموقع.',
+  loadErr:'تعذّر تحميل الفعاليات. تحقق من اتصالك ثم أعد المحاولة.',retry:'إعادة المحاولة',
+  recurring:'برنامج متكرر',winner:'الفائز',activeOne:'فعالية جارية الآن',activeMany:'فعاليات جارية الآن',eventsLead:'سجّل فريقك، تابع الترتيب ولا تفوّت أي إنزال.',followOn:'الأخبار على',mvp:'أفضل لاعب',perMap:'لكل خريطة',updated:'آخر تحديث',offline:'دون اتصال: نعرض آخر البيانات المحفوظة.',
+  captainPortal:'فضاء اللاعب',liveResults:'النتائج المباشرة',archive:'أرشيف',howTitle:'كيف تسجّل فريقك',s1t:'1. أنشئ حساب اللاعب',s1d:'برقم تعريفك في اللعبة وكلمة مرور.',s2t:'2. طاقم PMMC يُفعّل الحساب',s2d:'التحقق عبر ديسكورد.',s3t:'3. سجّل فريقك مرة واحدة',s3d:'الاسم، الوسم، ومن 4 إلى 6 لاعبين.',s4t:'4. سجّل بنقرة واحدة',s4d:'أكّد الحضور، ثم تظهر الغرفة.',
+  boardKick:'الترتيب',boardSoon:'الترتيب قادم',boardSoonD:'ابتداءً من أول مباراة منشورة.',boardLive:'الترتيب المباشر',liveChip:'مباشر',fullStandings:'الترتيب الكامل',mapsCol:'الخرائط',manageTeam:'أدِر فريقك',newsRooms:'الأخبار والغرف',seasonSoon:'موسم جديد قريبًا',seasonSoonD:'تُعلن التواريخ على ديسكورد.',
+  tpl:'بلاغ PMMC\nالنوع: (غش / تحرش / احتيال / انتحال / أخرى)\nالفعالية والخريطة:\nالـIGN والـUID المعنيّان:\nالتاريخ والساعة:\nما الذي حدث:\nالأدلة المرفقة: (صور شاشة، فيديو)',langName:'العربية',playerTab:'اللاعب'}
 };
 
 /* ---------- long-form pages (static, authored text) ---------- */
@@ -122,7 +157,18 @@ const DOCS = {
   <h2 id="r-minors">6. Protecting minors</h2><ul><li>Staff contact players only about events and only on official channels.</li><li>Nobody may ask a player for photos, personal information or a private meeting. Any such behaviour is reported and permanently banned.</li><li>At LAN events, minors show the parental permission at check-in.</li></ul>
   <h2 id="r-scam">7. Scams</h2><ul><li>Staff will never ask for your password, a code sent by SMS or email, UC or a payment.</li><li>Prizes are paid only by official staff, to the team captain, after results are verified.</li><li>Watch out for fake accounts, fake giveaways and shortened links. Official links are on this site.</li></ul>
   <h2 id="r-sanc">8. Sanctions</h2><p>Depending on severity: warning, point deduction, map disqualification, event disqualification, temporary or permanent ban from the community. Serious cases (threats, endangering a minor, fraud) are reported to the platforms involved and may be reported to the authorities.</p>
-  <div class="note">To report a problem, go to the <a href="#contact">Contact</a> page.</div>`},
+  <div class="note">To report a problem, go to the <a href="#contact">Contact</a> page.</div>`,
+  ar:`<h1>قواعد المجتمع</h1><p class="mut">تطبق على كل فعاليات PMMC (PMCI وPUBG MOBILE FLASH وLadies Training والبطولات). يمكن أن يضيف نظام كل فعالية قواعد خاصة بها.</p>
+  <nav class="toc"><a href="#r-elig">الأهلية</a><a href="#r-fair">اللعب النظيف</a><a href="#r-room">الغرفة واللوبي</a><a href="#r-score">احتساب النقاط</a><a href="#r-conduct">السلوك</a><a href="#r-minors">القاصرون</a><a href="#r-scam">الاحتيال</a><a href="#r-sanc">العقوبات</a></nav>
+  <h2 id="r-elig">1. الأهلية</h2><ul><li>يستعمل كل لاعب حسابه الخاص في PUBG Mobile ويلتزم بشروط استخدام اللعبة. يُمنع تبادل الحسابات أو كراؤها.</li><li>يجب أن تطابق أسماء اللاعبين (IGN) وأرقامهم (UID) والتشكيلة المسجّلة اللاعبين الموجودين في اللوبي.</li><li>لعبة PUBG Mobile مصنفة PEGI 16. يحتاج اللاعبون دون 18 سنة إلى موافقة كتابية من ولي الأمر في أي فعالية بجوائز أو حضورية.</li><li>بعض المسابقات (PMCI) تشترط أغلبية من اللاعبين المغاربة: يتم التحقق من الهوية من طرف الطاقم الرسمي فقط، ولا يتم ذلك علنًا أبدًا.</li></ul>
+  <h2 id="r-fair">2. اللعب النظيف ومكافحة الغش</h2><ul><li>الهواتف الذكية فقط. تُمنع المحاكيات والأجهزة اللوحية (ما لم يُذكر خلاف ذلك) ووحدات التحكم وأجهزة الغش.</li><li>يُمنع: الاختراقات والسكربتات والنسخ المعدّلة من اللعبة والماكرو وESP واستغلال الأخطاء عمدًا والانقطاع المتعمّد.</li><li>يُمنع: التحالف أو التواطؤ بين الفرق، ومشاهدة البث للتجسس، والتلاعب بنتائج المباريات، والمراهنة عليها.</li><li>يمكن للطاقم أن يطلب صورة شاشة أو تسجيلًا لشاشتك أثناء اللعب للتحقق.</li></ul>
+  <h2 id="r-room">3. رقم الغرفة واللوبي</h2><ul><li>يُرسل رقم الغرفة وكلمة مرورها إلى الفرق المسجّلة فقط. مشاركتهما تؤدي إلى إقصاء الفريق.</li><li>ادخل اللوبي في الوقت المحدد وفي المكان المخصص لك. قد يُعوَّض المكان الفارغ عند البداية.</li></ul>
+  <h2 id="r-score">4. احتساب النقاط والنتائج</h2><p>الجدول الرسمي: المركز 1 = 10، المركز 2 = 6، المركز 3 = 5، المركز 4 = 4، المركز 5 = 3، المركز 6 = 2، المركزان 7 و8 = 1، المركز 9 وما بعده = 0، مع نقطة واحدة عن كل قتلة.</p><p>عند التعادل: 1) مجموع النقاط، 2) عدد مرات WWCD، 3) نقاط المراكز، 4) القتلات، 5) المركز في آخر خريطة.</p><ul><li>تُنشر النتائج بعد تحقق الطاقم. يجب أن يرسل قائد الفريق أي اعتراض خلال 30 دقيقة من نشر نتائج الخريطة، مع صور الشاشة.</li><li>قرار الطاقم بعد التحقق نهائي.</li></ul>
+  <h2 id="r-conduct">5. السلوك</h2><ul><li>احترم الجميع: اللاعبين والمعلّقين والطاقم والجمهور، داخل اللعبة وعلى ديسكورد وواتساب وفي البث وفي الفعاليات الحضورية.</li><li>يُمنع: السب والتحرش والتهديد وخطاب الكراهية أو التمييز والمحتوى الجنسي والرسائل المزعجة.</li><li>يُمنع: نشر المعلومات الشخصية لأي شخص (رقم، عنوان، صورة، حساب خاص) دون موافقته.</li><li>يُمنع: انتحال صفة طاقم PMMC أو أحد الناشرين.</li><li>يُمنع: بيع أو شراء الحسابات أو UC أو خدمات الرفع أو الأماكن.</li></ul>
+  <h2 id="r-minors">6. حماية القاصرين</h2><ul><li>يتواصل الطاقم مع اللاعبين بخصوص الفعاليات فقط، وعبر القنوات الرسمية فقط.</li><li>لا يحق لأي شخص أن يطلب من لاعب صورًا أو معلومات شخصية أو لقاءً خاصًا. أي سلوك من هذا النوع يُبلَّغ عنه ويُمنع صاحبه نهائيًا.</li><li>في الفعاليات الحضورية، يقدّم القاصرون موافقة ولي الأمر عند تسجيل الحضور.</li></ul>
+  <h2 id="r-scam">7. الاحتيال</h2><ul><li>لن يطلب منك الطاقم أبدًا كلمة المرور أو رمزًا وصلك عبر رسالة نصية أو بريد إلكتروني أو UC أو أي دفع.</li><li>تُسلَّم الجوائز من طرف الطاقم الرسمي فقط، إلى قائد الفريق، بعد التحقق من النتائج.</li><li>احذر الحسابات المزيفة والمسابقات الوهمية والروابط المختصرة. الروابط الرسمية موجودة على هذا الموقع.</li></ul>
+  <h2 id="r-sanc">8. العقوبات</h2><p>حسب خطورة المخالفة: إنذار، خصم نقاط، إقصاء من خريطة، إقصاء من الفعالية، منع مؤقت أو نهائي من المجتمع. الحالات الخطيرة (التهديد، تعريض قاصر للخطر، الاحتيال) تُبلَّغ إلى المنصات المعنية وقد تُبلَّغ إلى السلطات.</p>
+  <div class="note">للإبلاغ عن مشكلة، توجّه إلى صفحة <a href="#contact">تواصل</a>.</div>`},
  privacy:{
   fr:`<h1>Politique de confidentialité</h1><p class="mut">Conforme à la loi marocaine n° 09-08 relative à la protection des personnes physiques à l'égard du traitement des données à caractère personnel.</p>
   <h2>Ce que ce site collecte</h2><p><b>Rien.</b> Ce site n'a ni compte, ni formulaire, ni cookie, ni outil de mesure d'audience, ni publicité, ni police ou script chargé depuis un service tiers.</p><ul><li>Votre appareil garde localement votre langue choisie et une copie hors ligne du site (si vous installez l'app). Ces données ne nous sont jamais envoyées ; vous pouvez les effacer dans les réglages de votre navigateur.</li><li>Notre hébergeur peut conserver des journaux techniques (adresse IP, date, page demandée) pour la sécurité du service, selon sa propre politique.</li></ul>
@@ -135,7 +181,13 @@ const DOCS = {
   <h2>Published results</h2><p>For transparent competitions we publish team names, tags, in-game names (IGN) and match statistics of participants. We never publish a player's phone number, UID, ID document or personal photo.</p><p>You can ask at any time for your IGN to be removed or masked from published results.</p>
   <h2>Registration on external platforms</h2><p>Registration happens on Discord or WhatsApp. What you share there is subject to those platforms' rules. Staff use registration information only to run the event concerned and check eligibility.</p>
   <h2>Your rights</h2><p>You have the right to access, correct and object. Write to us via the <a href="#contact">Contact</a> page. You can also contact Morocco's data protection authority (CNDP): <a href="https://www.cndp.ma" rel="noopener noreferrer" target="_blank">www.cndp.ma</a>.</p>
-  <h2>Changes</h2><p>If we ever add accounts or registration forms to this site, we will first complete the required CNDP formalities and update this page before collecting anything.</p>`},
+  <h2>Changes</h2><p>If we ever add accounts or registration forms to this site, we will first complete the required CNDP formalities and update this page before collecting anything.</p>`,
+  ar:`<h1>سياسة الخصوصية</h1><p class="mut">وفقًا للقانون المغربي رقم 09-08 المتعلق بحماية الأشخاص الذاتيين تجاه معالجة المعطيات ذات الطابع الشخصي.</p>
+  <h2>ما يجمعه هذا الموقع</h2><p><b>لا شيء.</b> لا يحتوي هذا الموقع على حسابات أو استمارات أو ملفات تعريف ارتباط أو أدوات قياس الزيارات أو إعلانات، ولا يحمّل خطوطًا أو سكربتات من خدمات خارجية.</p><ul><li>يحتفظ جهازك محليًا باللغة التي اخترتها وبنسخة من الموقع للاستخدام دون اتصال (إذا ثبّتّ التطبيق). لا تُرسل هذه البيانات إلينا أبدًا، ويمكنك مسحها من إعدادات متصفحك.</li><li>قد يحتفظ مزوّد الاستضافة بسجلات تقنية (عنوان IP، التاريخ، الصفحة المطلوبة) لأمان الخدمة، وفق سياسته الخاصة.</li></ul>
+  <h2>النتائج المنشورة</h2><p>لضمان شفافية المسابقات، ننشر أسماء الفرق ووسومها وأسماء اللاعبين داخل اللعبة (IGN) وإحصاءات المباريات. لا ننشر أبدًا رقم هاتف لاعب أو رقم UID أو وثيقة هوية أو صورة شخصية.</p><p>يمكنك أن تطلب في أي وقت حذف اسمك داخل اللعبة أو إخفاءه من النتائج المنشورة.</p>
+  <h2>التسجيل على المنصات الخارجية</h2><p>يتم التسجيل عبر ديسكورد أو واتساب. ما تشاركه هناك يخضع لقواعد تلك المنصات. لا يستعمل الطاقم معلومات التسجيل إلا لتنظيم الفعالية المعنية والتحقق من الأهلية.</p>
+  <h2>حقوقك</h2><p>لك الحق في الولوج إلى معطياتك وتصحيحها والاعتراض على معالجتها. راسلنا عبر صفحة <a href="#contact">تواصل</a>. ويمكنك أيضًا اللجوء إلى اللجنة الوطنية لمراقبة حماية المعطيات ذات الطابع الشخصي (CNDP): <a href="https://www.cndp.ma" rel="noopener noreferrer" target="_blank">www.cndp.ma</a>.</p>
+  <h2>التحديثات</h2><p>إذا أضفنا يومًا حسابات أو استمارات تسجيل إلى هذا الموقع، فسنقوم أولًا بالإجراءات المطلوبة لدى CNDP ونحدّث هذه الصفحة قبل أي جمع للمعطيات.</p>`},
  terms:{
   fr:`<h1>Conditions d'utilisation</h1><h2>Objet</h2><p>Ce site présente la communauté PUBG MOBILE MOROCCO (PMMC), ses événements et leurs résultats. Son accès est gratuit.</p>
   <h2>Organisation indépendante</h2><p>PMMC est une organisation communautaire indépendante. PUBG MOBILE et les marques associées appartiennent à leurs propriétaires respectifs (KRAFTON, Inc., Tencent / Level Infinite, Lightspeed Studios). La mention d'un soutien d'éditeur ne vaut que pour l'événement où elle figure. Les visuels officiels restent la propriété de leurs auteurs.</p>
@@ -148,16 +200,24 @@ const DOCS = {
   <h2>Information</h2><p>We publish dates, formats and results carefully, but they can change. Staff announcements on official channels prevail. Results become final after verification.</p>
   <h2>Prohibited use</h2><p>You may not use this site or its content to harass, impersonate PMMC or its staff, spread fake registration links or deceive players.</p>
   <h2>External links</h2><p>Links to Discord, WhatsApp and social networks lead to third-party services with their own terms.</p>
-  <h2>Governing law</h2><p>These terms are governed by Moroccan law. They may be updated; the update date is shown below.</p>`}
+  <h2>Governing law</h2><p>These terms are governed by Moroccan law. They may be updated; the update date is shown below.</p>`,
+  ar:`<h1>شروط الاستخدام</h1><h2>الغرض</h2><p>يعرّف هذا الموقع بمجتمع PUBG MOBILE MOROCCO (PMMC) وفعالياته ونتائجها. الولوج إليه مجاني.</p>
+  <h2>منظمة مستقلة</h2><p>PMMC منظمة مجتمعية مستقلة. PUBG MOBILE والعلامات المرتبطة بها ملك لأصحابها (KRAFTON, Inc. وTencent / Level Infinite وLightspeed Studios). أي إشارة إلى دعم ناشر تخص فقط الفعالية التي تظهر فيها. تبقى الصور الرسمية ملكًا لأصحابها.</p>
+  <h2>المعلومات</h2><p>ننشر التواريخ والأنظمة والنتائج بعناية، لكنها قد تتغير. إعلانات الطاقم على القنوات الرسمية هي المرجع. تصبح النتائج نهائية بعد التحقق.</p>
+  <h2>الاستخدام الممنوع</h2><p>يُمنع استخدام هذا الموقع أو محتواه للتحرش، أو لانتحال صفة PMMC أو طاقمها، أو لنشر روابط تسجيل مزيفة، أو لخداع اللاعبين.</p>
+  <h2>الروابط الخارجية</h2><p>تقود الروابط إلى ديسكورد وواتساب ومواقع التواصل الاجتماعي إلى خدمات خارجية لها شروطها الخاصة.</p>
+  <h2>القانون المطبق</h2><p>تخضع هذه الشروط للقانون المغربي. قد يتم تحديثها، ويظهر تاريخ التحديث أدناه.</p>`}
 };
 
 /* ---------- state ---------- */
-let lang = store.get('pmmc-lang') === 'en' ? 'en' : 'fr';
+const LANGS = ['en','fr','ar'];
+let lang = LANGS.includes(store.get('pmmc-lang')) ? store.get('pmmc-lang') : 'en';
 let SITE = null, EVENTS = [], liveLatest = null, loadFailed = false, tick = null, deferredInstall = null, evFilter = 'all', circFilter = 'all', resTab = 'overall';
-const t = k => (T[lang] && T[lang][k]) || T.fr[k] || k;
-const tr = v => v && typeof v === 'object' ? (v[lang] || v.fr || v.en || '') : (v || '');
+const t = k => (T[lang] && T[lang][k]) || T.en[k] || T.fr[k] || k;
+const tr = v => v && typeof v === 'object' ? (v[lang] || v.en || v.fr || '') : (v || '');
 const todayMA = () => new Intl.DateTimeFormat('en-CA', {timeZone:TZ, year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date());
-const dLoc = () => lang === 'fr' ? 'fr-MA' : 'en-GB';
+const dLoc = () => lang === 'fr' ? 'fr-MA' : lang === 'ar' ? 'ar-MA' : 'en-GB';
+const ARW = () => lang === 'ar' ? '←' : '→';
 const fmtDay = iso => { try { return new Intl.DateTimeFormat(dLoc(), {day:'numeric', month:'short', timeZone:'UTC'}).format(new Date(iso + 'T12:00:00Z')); } catch(e){ return iso; } };
 const fmtDate = iso => { try { return new Intl.DateTimeFormat(dLoc(), {day:'numeric', month:'long', year:'numeric', timeZone:'UTC'}).format(new Date(iso + 'T12:00:00Z')); } catch(e){ return iso; } };
 const range = e => e.when ? tr(e.when) : e.start ? (e.end && e.end !== e.start ? fmtDay(e.start) + ' – ' + fmtDate(e.end) : fmtDate(e.start)) : (e.recurring ? t('recurring') : t('tbd'));
@@ -182,13 +242,13 @@ function toast(m){ const el = $('#toast'); el.textContent = m; el.classList.add(
 const NAV = [['home','home',I.home],['events','events',I.cal],['community','community',I.people],['rules','rules',I.shield]];
 function shell(route){
   document.documentElement.lang = lang;
-  $('#langBtn').textContent = lang === 'fr' ? 'EN' : 'FR';
-  $('#langBtn').setAttribute('aria-label', lang === 'fr' ? 'Switch to English' : 'Passer en français');
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  const ls = $('#langBtn'); if (ls && ls.value !== lang) ls.value = lang;
   const top = route === 'event' ? 'events' : route;
   const s = SITE;
   const platLinks = `<a href="results.html">${esc(t('results'))}</a><a href="captain.html">${esc(t('captainPortal'))}</a>`;
   $('#nav').innerHTML = [['home','home'],['events','events']].map(([h, k]) => `<a href="#${h}" class="${top === h ? 'on' : ''}">${esc(t(k))}</a>`).join('') + platLinks + [['community','community'],['rules','rules'],['contact','contact']].map(([h, k]) => `<a href="#${h}" class="${top === h ? 'on' : ''}">${esc(t(k))}</a>`).join('');
-  $('#tabbar').innerHTML = `<a href="#home" class="${top === 'home' ? 'on' : ''}">${I.home}<span>${esc(t('home'))}</span></a><a href="#events" class="${top === 'events' ? 'on' : ''}">${I.cal}<span>${esc(t('events'))}</span></a><a href="results.html">${I.shield}<span>${esc(t('results'))}</span></a><a href="captain.html">${I.people}<span>${lang === 'fr' ? 'Joueur' : 'Player'}</span></a>`;
+  $('#tabbar').innerHTML = `<a href="#home" class="${top === 'home' ? 'on' : ''}">${I.home}<span>${esc(t('home'))}</span></a><a href="#events" class="${top === 'events' ? 'on' : ''}">${I.cal}<span>${esc(t('events'))}</span></a><a href="results.html">${I.shield}<span>${esc(t('results'))}</span></a><a href="captain.html">${I.people}<span>${t('playerTab')}</span></a>`;
   $('#foot').innerHTML = `<nav><a href="#events">${t('events')}</a>${platLinks}<a href="#community">${t('community')}</a><a href="#rules">${t('rules')}</a><a href="#contact">${t('contact')}</a><a href="#privacy">${t('privacy')}</a><a href="#terms">${t('terms')}</a></nav>
    <div>${esc(t('noTrack'))}</div><div class="small">${esc(t('footNote'))}</div><div class="small">© ${new Date().getFullYear()} ${esc(s ? s.name : 'PUBG MOBILE MOROCCO')} · ${esc(s ? s.city : 'Casablanca')}</div>`;
   updateInstall();
@@ -246,7 +306,7 @@ function liven(){
 function evCard(e){
   const img = e.image ? `<img class="cover" src="${esc(e.image)}" alt="" loading="lazy">` : art(e.circuit);
   const facts = [e.mode === 'lan' ? t('lan') : t('online'), e.teams ? e.teams + ' ' + t('teams').toLowerCase() : '', e.time ? e.time : ''].filter(Boolean).join(' · ');
-  return `<a class="ev" style="--cc:${cc(e.circuit)}" href="#event/${encodeURIComponent(e.id)}"><div class="im">${img}<div class="ov">${circ(e.circuit)}${chip(e)}</div></div><div class="bd"><h3>${esc(e.title)}</h3><div class="when">${esc(range(e))}${facts ? ' · ' + esc(facts) : ''}</div><span class="go">${t('details')} →</span></div></a>`;
+  return `<a class="ev" style="--cc:${cc(e.circuit)}" href="#event/${encodeURIComponent(e.id)}"><div class="im">${img}<div class="ov">${circ(e.circuit)}${chip(e)}</div></div><div class="bd"><h3>${esc(e.title)}</h3><div class="when">${esc(range(e))}${facts ? ' · ' + esc(facts) : ''}</div><span class="go">${t('details')} ${ARW()}</span></div></a>`;
 }
 function countdown(e){
   if (!e.start || status(e) !== 'upcoming' && status(e) !== 'open') return '';
@@ -351,21 +411,19 @@ function boardData(){
   return {live:false, title:last.title, sub:range(last), maps:playedCount(last.results), rows, href:'#event/' + encodeURIComponent(last.id)};
 }
 function boardHTML(b){
-  const L = lang === 'fr';
-  if (!b) return `<div class="board blank"><div class="board-h"><div><div class="eyebrow">${L ? 'Classement' : 'Standings'}</div><h1>${L ? 'Les classements arrivent' : 'Standings coming soon'}</h1></div></div>
-    <p class="mut" style="margin:0">${L ? 'Dès le premier match publié.' : 'From the first published match.'}</p>
-    <div class="board-f"><a class="btn sm" href="results.html">${esc(t('liveResults'))} →</a></div></div>`;
-  const head = `<tr><th class="rk">#</th><th>${t('team')}</th><th class="num hide-s">${L ? 'Maps' : 'Maps'}</th><th class="num">${t('wwcd')}</th><th class="num hide-s">${t('place')}</th><th class="num">${t('kills')}</th><th class="num">${t('total')}</th></tr>`;
+  if (!b) return `<div class="board blank"><div class="board-h"><div><div class="eyebrow">${t('boardKick')}</div><h1>${t('boardSoon')}</h1></div></div>
+    <p class="mut" style="margin:0">${t('boardSoonD')}</p>
+    <div class="board-f"><a class="btn sm" href="results.html">${esc(t('liveResults'))} ${ARW()}</a></div></div>`;
+  const head = `<tr><th class="rk">#</th><th>${t('team')}</th><th class="num hide-s">${t('mapsCol')}</th><th class="num">${t('wwcd')}</th><th class="num hide-s">${t('place')}</th><th class="num">${t('kills')}</th><th class="num">${t('total')}</th></tr>`;
   const top = b.rows[0] ? b.rows[0].total || 1 : 1;
   const body = b.rows.map(r => `<tr class="${r.rank <= 3 ? 'p' + r.rank : ''}"><td class="rk"><span>${r.rank}</span></td><td><div class="tm">${logoHTML(r)}<span class="tx"><b>${esc(r.name)}</b>${r.tag ? `<small>${esc(r.tag)}</small>` : ''}</span></div></td><td class="num hide-s">${r.mp}</td><td class="num">${r.wwcd}</td><td class="num hide-s">${r.place}</td><td class="num">${r.kills}</td><td class="num tot"><b>${r.total}</b><i style="--w:${Math.max(6, Math.round(r.total / top * 100))}%"></i></td></tr>`).join('');
-  const chipHTML = b.live ? `<span class="chip st-live">${L ? 'En direct' : 'Live'}</span>` : `<span class="chip st-finished">${esc(t('archive'))}</span>`;
+  const chipHTML = b.live ? `<span class="chip st-live">${t('liveChip')}</span>` : `<span class="chip st-finished">${esc(t('archive'))}</span>`;
   const meta = [b.sub, b.maps ? b.maps + ' ' + (b.maps > 1 ? 'maps' : 'map') : ''].filter(Boolean).join(' · ');
-  return `<div class="board"><div class="board-h"><div><div class="eyebrow">${b.live ? (L ? 'Classement en direct' : 'Live standings') : esc(t('latest'))}</div><h1>${esc(b.title)}</h1><p class="meta">${chipHTML}<span>${esc(meta)}</span></p></div></div>
+  return `<div class="board"><div class="board-h"><div><div class="eyebrow">${b.live ? t('boardLive') : esc(t('latest'))}</div><h1>${esc(b.title)}</h1><p class="meta">${chipHTML}<span>${esc(meta)}</span></p></div></div>
     <div class="board-t"><table class="lb"><thead>${head}</thead><tbody>${body}</tbody></table></div>
-    <div class="board-f"><a class="btn sm cta" href="${esc(b.href)}">${L ? 'Classement complet' : 'Full standings'} →</a><a class="btn sm" href="results.html">${esc(t('liveResults'))}</a></div></div>`;
+    <div class="board-f"><a class="btn sm cta" href="${esc(b.href)}">${t('fullStandings')} ${ARW()}</a><a class="btn sm" href="results.html">${esc(t('liveResults'))}</a></div></div>`;
 }
 function nextHTML(feat){
-  const L = lang === 'fr';
   if (!feat) return '';
   const reg = ['open','live','ongoing','upcoming'].includes(status(feat));
   const facts = [range(feat), feat.mode === 'lan' ? t('lan') : t('online'), feat.time || ''].filter(Boolean).join(' · ');
@@ -374,22 +432,21 @@ function nextHTML(feat){
     <div class="actions"><a class="btn sm" href="#event/${encodeURIComponent(feat.id)}">${t('details')}</a>${reg ? `<a class="btn sm cta" href="captain.html">${t('register')}</a>` : ''}</div></div>`;
 }
 function viewHome(){
-  const L = lang === 'fr';
   const list = sorted(EVENTS);
   const feat = list.find(e => ['live','open','ongoing'].includes(status(e))) || list.find(e => status(e) === 'upcoming') || list[0];
   const dUrl = discordURL();
   const quick = `<div class="quick">
-     <a class="qk lg" href="captain.html"><span class="bl pm"><img src="assets/img/pmmc-logo-96.webp" alt="" width="34" height="40"></span><b>${esc(t('captainPortal'))}</b><span>${L ? 'Gérer votre équipe' : 'Manage your team'}</span></a>
-     ${dUrl ? `<a class="qk lg" href="${esc(dUrl)}" target="_blank" rel="noopener">${brandLogo('discord')}<b>Discord</b><span>${L ? 'Annonces et rooms' : 'News and rooms'}</span></a>` : ''}</div>`;
-  const howHTML = `<section class="band"><div class="wrap"><div class="rowh"><h2>${esc(t('howTitle'))}</h2><a class="link" href="captain.html">${esc(t('captainPortal'))} →</a></div><div class="cols">${[['s1t','s1d'],['s2t','s2d'],['s3t','s3d'],['s4t','s4d']].map(([k1,k2]) => `<div class="panel"><h3>${esc(t(k1))}</h3><p class="mut" style="margin:0">${esc(t(k2))}</p></div>`).join('')}</div></div></section>`;
+     <a class="qk lg" href="captain.html"><span class="bl pm"><img src="assets/img/pmmc-logo-96.webp" alt="" width="34" height="40"></span><b>${esc(t('captainPortal'))}</b><span>${t('manageTeam')}</span></a>
+     ${dUrl ? `<a class="qk lg" href="${esc(dUrl)}" target="_blank" rel="noopener">${brandLogo('discord')}<b>Discord</b><span>${t('newsRooms')}</span></a>` : ''}</div>`;
+  const howHTML = `<section class="band"><div class="wrap"><div class="rowh"><h2>${esc(t('howTitle'))}</h2><a class="link" href="captain.html">${esc(t('captainPortal'))} ${ARW()}</a></div><div class="cols">${[['s1t','s1d'],['s2t','s2d'],['s3t','s3d'],['s4t','s4d']].map(([k1,k2]) => `<div class="panel"><h3>${esc(t(k1))}</h3><p class="mut" style="margin:0">${esc(t(k2))}</p></div>`).join('')}</div></div></section>`;
   return `<section class="scene board-scene"><div class="sky">${sceneSVG()}<div class="hero-img" aria-hidden="true"></div></div><div class="wrap board-grid">${boardHTML(boardData())}<aside class="board-side">${nextHTML(feat)}${quick}</aside></div><div class="zfloor" aria-hidden="true"></div></section>
-   <section class="band"><div class="wrap"><div class="rowh"><h2>${t('events')}</h2><a class="link" href="#events">${t('allEvents')} →</a></div>${list.length ? `<div class="rail">${list.map(evCard).join('')}</div>` : soonHTML()}</div></section>
+   <section class="band"><div class="wrap"><div class="rowh"><h2>${t('events')}</h2><a class="link" href="#events">${t('allEvents')} ${ARW()}</a></div>${list.length ? `<div class="rail">${list.map(evCard).join('')}</div>` : soonHTML()}</div></section>
    ${howHTML}
    <section class="band"><div class="wrap"><h2>${t('circuits')}</h2><div class="circ-list">${circuitsHTML()}</div></div></section>
    <section class="band"><div class="wrap two"><div><h2>${t('followUs')}</h2>${socialsHTML()}</div><div>${safetyHTML(true)}</div></div></section>`;
 }
 const circuitsHTML = () => (SITE.circuits || []).map(c => `<div class="circ-item"><div>${circ(c.id)}</div><div><h3>${esc(c.t)}</h3><p class="mut">${esc(tr(c.d))}</p></div></div>`).join('');
-const soonHTML = () => `<div class="empty soon"><b>${lang === 'fr' ? 'Nouvelle saison bientôt' : 'New season coming soon'}</b><span>${lang === 'fr' ? 'Dates annoncées sur Discord.' : 'Dates announced on Discord.'}</span></div>`;
+const soonHTML = () => `<div class="empty soon"><b>${esc(t('seasonSoon'))}</b><span>${esc(t('seasonSoonD'))}</span></div>`;
 function viewEvents(){
   const circs = ['all', ...new Set(EVENTS.map(e => e.circuit))], sts = ['all', 'live', 'open', 'upcoming', 'ongoing', 'finished'].filter(s => s === 'all' || EVENTS.some(e => status(e) === s));
   const list = sorted(EVENTS).filter(e => (evFilter === 'all' || status(e) === evFilter) && (circFilter === 'all' || e.circuit === circFilter));
@@ -451,14 +508,14 @@ function viewCommunity(){
    <section class="band" style="padding-top:0"><h2>${t('followUs')}</h2>${socialsHTML()}</section></div>`;
 }
 function viewContact(){
-  const tpl = lang === 'fr' ? 'SIGNALEMENT PMMC\nType : (triche / harcèlement / arnaque / usurpation / autre)\nÉvénement et map :\nIGN et UID concernés :\nDate et heure :\nCe qui s\'est passé :\nPreuves jointes : (captures, vidéo)' : 'PMMC REPORT\nType: (cheating / harassment / scam / impersonation / other)\nEvent and map:\nIGN and UID involved:\nDate and time:\nWhat happened:\nEvidence attached: (screenshots, video)';
+  const tpl = t('tpl');
   return `<div class="phead"><div class="wrap"><div><h1 style="font-size:clamp(36px,5.4vw,58px)">${t('contact')}</h1><p class="mut" style="margin-top:10px;max-width:640px">${t('contactText')}</p></div></div></div><div class="wrap"><section class="band" style="padding-top:22px">
    ${discordURL() ? `<div style="margin-top:16px"><a class="btn gold" href="${esc(discordURL())}" target="_blank" rel="noopener noreferrer" data-leave>${I.chat}${t('contactDiscord')}</a></div>` : ''}<h2 style="margin-top:28px">${t('staff')}</h2><div class="cols">${(SITE.staff || []).map(p => `<div class="panel"><h3>${esc(p.name)} <span class="mut">(${esc(p.ign)})</span></h3><p class="mut" style="margin:0">${esc(tr(p.role))}</p><div style="display:flex;gap:8px;flex-wrap:wrap">${p.whatsapp ? `<a class="btn sm" href="https://wa.me/${esc(p.whatsapp)}" target="_blank" rel="noopener noreferrer" data-leave>${I.phone}WhatsApp</a>` : ''}${p.email ? `<a class="btn sm" href="mailto:${esc(p.email)}">${I.mail}${esc(p.email)}</a>` : ''}</div></div>`).join('')}</div></section>
    <section class="band" style="padding-top:0"><div class="safety">${I.alert}<div><h3>${t('reportTitle')}</h3><p>${t('reportText')}</p><pre id="tpl" style="white-space:pre-wrap;background:#0e1115;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px;margin:10px 0">${esc(tpl)}</pre>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-copytpl>${t('copyTpl')}</button>${SITE.reportEmail ? `<a class="btn sm gold" href="mailto:${esc(SITE.reportEmail)}?subject=${encodeURIComponent('PMMC report')}">${I.mail}${esc(SITE.reportEmail)}</a>` : ''}${discordURL() ? `<a class="btn sm gold" href="${esc(discordURL())}" target="_blank" rel="noopener noreferrer" data-leave>${I.chat}${t('reportDiscord')}</a>` : ''}</div></div></div></section>
    <section class="band" style="padding-top:0"><h2>${t('followUs')}</h2>${socialsHTML()}</section></div>`;
 }
-const viewDoc = k => `<div class="wrap"><section class="band doc">${DOCS[k][lang] || DOCS[k].fr}<p class="small mut" style="margin-top:24px">${t('updated')} ${esc(fmtDate(SITE.legalUpdated || todayMA()))}</p></section></div>`;
+const viewDoc = k => `<div class="wrap"><section class="band doc">${DOCS[k][lang] || DOCS[k].en}<p class="small mut" style="margin-top:24px">${t('updated')} ${esc(fmtDate(SITE.legalUpdated || todayMA()))}</p></section></div>`;
 
 /* ---------- router ---------- */
 function route(){
@@ -510,7 +567,7 @@ document.addEventListener('click', e => {
 });
 
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
-$('#langBtn').addEventListener('click', () => { lang = lang === 'fr' ? 'en' : 'fr'; store.set('pmmc-lang', lang); route(); });
+$('#langBtn').addEventListener('change', e => { const v = e.target.value; if (!LANGS.includes(v)) return; lang = v; store.set('pmmc-lang', lang); route(); });
 addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
 
 /* ---------- data ---------- */

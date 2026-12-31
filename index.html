@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -20,7 +20,7 @@
 <link rel="icon" type="image/png" href="favicon.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="preload" href="assets/fonts/archivo-cond-700.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="site.css?v=11">
+<link rel="stylesheet" href="site.css?v=12">
 </head>
 <body>
 <header class="top">
@@ -29,7 +29,7 @@
   <nav class="nav" id="nav" aria-label="Navigation principale"></nav>
   <div class="tools">
    <button class="btn sm ghost" id="installBtn" hidden></button>
-   <button class="btn sm ghost" id="langBtn" aria-label="Language">EN</button>
+   <select class="btn sm ghost lang-sel" id="langBtn" aria-label="Language"><option value="en">EN</option><option value="fr">FR</option><option value="ar">ع</option></select>
   </div>
  </div>
 </header>
@@ -41,6 +41,6 @@
 <noscript><div class="wrap" style="padding:40px 0">Activez JavaScript pour voir les événements PMMC. Enable JavaScript to view PMMC events.</div></noscript>
 <script src="config.js"></script>
 <script src="engine.js"></script>
-<script src="site.js?v=11"></script>
+<script src="site.js?v=12"></script>
 </body>
 </html>

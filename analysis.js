@@ -16,9 +16,14 @@
       noWwcd: "no WWCD", leader: "Leader", alive: "Alive", tieOnly: "Tie-break only", out: "Out", gap: "Gap", ceil: "Ceiling",
       status: "Status", next: "Next map to go top", leadBy: "Lead by", already: "Already level or ahead", kills1: "kill", killsN: "kills",
       onlyKills: "kills with no placement points", needMore: "Needs {n} pts: more than one map", audOk: "Every team's kills match its players on all {n} maps.",
-      audNone: "No player kills entered.", audTeam: "team", audPlayers: "players", place_: "Place", reset: "Reset", noTeams: "No teams." }
+      audNone: "No player kills entered.", audTeam: "team", audPlayers: "players", place_: "Place", reset: "Reset", noTeams: "No teams." },
+    ar: { noMaps: "لم تُنشر أي خريطة بعد.", team: "الفريق", total: "المجموع", place: "نقاط المركز", kills: "القتلات", mapTotals: "مجاميع الخريطة",
+      noWwcd: "بدون WWCD", leader: "المتصدر", alive: "ما زال ممكنًا", tieOnly: "التعادل في أحسن الأحوال", out: "خارج السباق", gap: "الفارق", ceil: "الحد الأقصى",
+      status: "الحالة", next: "للتقدم في الخريطة القادمة", leadBy: "متقدم بـ", already: "متعادل أو متقدم أصلًا", kills1: "قتلة", killsN: "قتلات",
+      onlyKills: "قتلات دون نقاط مركز", needMore: "يحتاج {n} نقطة: أكثر من خريطة واحدة", audOk: "قتلات كل فريق تطابق لاعبيه في {n} خرائط.",
+      audNone: "لم تُدخل أي قتلات للاعبين.", audTeam: "الفريق", audPlayers: "اللاعبون", place_: "المركز", reset: "إعادة الضبط", noTeams: "لا توجد فرق." }
   };
-  const tr = L => T[L] || T.fr;
+  const tr = L => T[L] || T.en;
 
   function standings(d, upTo, extra){
     let ms = d.matches.slice(0, upTo == null ? d.matches.length : upTo);

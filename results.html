@@ -1,22 +1,22 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PMMC - Résultats &amp; Classements</title>
+<title>PMMC - Results &amp; Standings</title>
 <link rel="icon" href="favicon.ico?v=2" sizes="any">
 <link rel="icon" type="image/png" href="favicon.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0a120e">
 <style>[data-staff][hidden],#ma[hidden]{display:none!important}</style>
-<link rel="stylesheet" href="styles.css?v=12">
+<link rel="stylesheet" href="styles.css?v=13">
 </head>
-<body data-page="results">
+<body data-page="results" data-rtl="1">
 <header class="hub-top">
   <div class="hub-top-in">
-    <a class="hub-logo" href="index.html#home" aria-label="PMMC accueil"><img src="assets/img/pmmc-logo-96.webp" alt="" width="34" height="40"><b>PMMC</b><span>PUBG MOBILE MOROCCO</span></a>
-    <nav class="hub-nav" id="hubTopNav" aria-label="Navigation principale"></nav>
+    <a class="hub-logo" href="index.html#home" aria-label="PMMC home"><img src="assets/img/pmmc-logo-96.webp" alt="" width="34" height="40"><b>PMMC</b><span>PUBG MOBILE MOROCCO</span></a>
+    <nav class="hub-nav" id="hubTopNav" aria-label="Main navigation"></nav>
     <div class="hub-tools">
       <a class="lnk" id="studioLink" data-staff hidden href="studio.html">Studio</a>
       <button type="button" id="hubLangBtn" aria-label="Language">EN</button>
@@ -93,9 +93,9 @@
 
 <nav class="hub-tabbar" id="hubTabbar" aria-label="Navigation"></nav>
 <script src="config.js"></script>
-<script src="nav.js?v=3"></script>
+<script src="nav.js?v=4"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="analysis.js?v=1"></script>
+<script src="analysis.js?v=2"></script>
 <script>
 (function(){
   const C = window.PMMC_CONFIG;
@@ -126,9 +126,16 @@
       matchTitle:"Match Results",fraggers:"Top 10 Fraggers",qualified:"Qualified Teams",fromStage:"Stage",none:"No published data yet.",
       analysis:"Analysis",anaBump:"Rank after each map",anaMatrix:"Points matrix",anaRace:"Title race",anaLeft:"Maps left",anaCap:"Max kills per map",
       anaPickGroup:"Pick a group to see the analysis.",anaBumpNote:"Current top 8: cumulative rank after every map.",anaMatrixNote:"Every team on every map. Cell colour follows the points scored on that map.",
-      anaRaceNote:"Ceiling = current points + maps left x (WWCD 10 + max kills). What each team needs next map if the leader scores nothing."}
+      anaRaceNote:"Ceiling = current points + maps left x (WWCD 10 + max kills). What each team needs next map if the leader scores nothing."},
+    ar:{ev:"الفعالية",st:"المرحلة",gr:"المجموعة",all:"كل المجموعات",standings:"الترتيب العام",
+      share:"نسخ الرابط",poster:"إنشاء الملصق",psExport:"Photoshop (CSV / JSX)",
+      copyDiscord:"نسخ لديسكورد",copied:"تم النسخ!",team:"الفريق",matches:"المباريات",placePts:"نقاط المركز",
+      matchTitle:"نتائج كل مباراة",fraggers:"أفضل 10 قنّاصين",qualified:"الفرق المتأهلة",fromStage:"المرحلة",none:"لا توجد بيانات منشورة بعد.",
+      analysis:"التحليل",anaBump:"الترتيب بعد كل خريطة",anaMatrix:"مصفوفة النقاط",anaRace:"السباق على اللقب",anaLeft:"الخرائط المتبقية",anaCap:"أقصى قتلات لكل خريطة",
+      anaPickGroup:"اختر مجموعة لعرض التحليل.",anaBumpNote:"أفضل 8 حاليًا: الترتيب التراكمي بعد كل خريطة.",anaMatrixNote:"كل فريق في كل خريطة. يتبع اللون نقاط تلك الخريطة.",
+      anaRaceNote:"الحد الأقصى = النقاط الحالية + الخرائط المتبقية × (WWCD 10 + أقصى القتلات). ما يحتاجه كل فريق في الخريطة القادمة إن لم يسجل المتصدر شيئًا."}
   };
-  let L = window.PMMC_LANG ? window.PMMC_LANG.get() : "fr", events = [], standingsRows = [], fraggersRows = [], qualifiedRows = [], matchRows = [], anaView = "bump", anaData = null;
+  let L = window.PMMC_LANG ? window.PMMC_LANG.get() : "en", events = [], standingsRows = [], fraggersRows = [], qualifiedRows = [], matchRows = [], anaView = "bump", anaData = null;
   const matchCache = {};
 
   function renderLang(){
@@ -138,7 +145,7 @@
     if (allOpt) allOpt.textContent = T[L].all;
   }
   window.addEventListener("pmmc-lang-change", ev => {
-    L = (ev && ev.detail && ev.detail.lang) || (window.PMMC_LANG ? window.PMMC_LANG.get() : "fr");
+    L = (ev && ev.detail && ev.detail.lang) || (window.PMMC_LANG ? window.PMMC_LANG.get() : "en");
     renderLang();
     drawStandings();
     drawAnalysis();

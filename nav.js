@@ -28,22 +28,35 @@
       community: 'Community',
       rules: 'Rules',
       contact: 'Contact'
+    },
+    ar: {
+      home: 'الرئيسية',
+      events: 'الفعاليات',
+      results: 'النتائج',
+      captain: 'فضاء اللاعب',
+      captainTab: 'اللاعب',
+      community: 'المجتمع',
+      rules: 'القواعد',
+      contact: 'تواصل'
     }
   };
+  const LANGS = ['en', 'fr', 'ar'];
 
   function getLang() {
-    try { return localStorage.getItem(KEY) === 'en' ? 'en' : 'fr'; } catch (e) { return 'fr'; }
+    try { const v = localStorage.getItem(KEY); return LANGS.includes(v) ? v : 'en'; } catch (e) { return 'en'; }
   }
   function saveLang(v) {
-    const l = v === 'en' ? 'en' : 'fr';
+    const l = LANGS.includes(v) ? v : 'en';
     try { localStorage.setItem(KEY, l); } catch (e) {}
     return l;
   }
 
   function renderNav(lang) {
-    const t = LABELS[lang] || LABELS.fr;
+    const t = LABELS[lang] || LABELS.en;
     const page = (document.body && document.body.dataset.page) || '';
     document.documentElement.lang = lang;
+    // right to left only on pages translated to Arabic (data-rtl="1"); staff tools stay in French
+    document.documentElement.dir = lang === 'ar' && document.body && document.body.dataset.rtl === '1' ? 'rtl' : 'ltr';
 
     const topNav = document.getElementById('hubTopNav');
     if (topNav) {
@@ -69,10 +82,7 @@
     }
 
     const langBtn = document.getElementById('hubLangBtn');
-    if (langBtn) {
-      langBtn.textContent = lang === 'fr' ? 'EN' : 'FR';
-      langBtn.setAttribute('aria-label', lang === 'fr' ? 'Switch to English' : 'Passer en français');
-    }
+    if (langBtn && langBtn.value !== lang) langBtn.value = lang;
   }
 
   function setLang(v, silent) {
@@ -90,11 +100,17 @@
     if (document.body && !document.body.classList.contains('live')) {
       document.body.classList.add('has-hub');
     }
+    // the language button becomes a 3-language select: EN, FR, AR
+    const old = document.getElementById('hubLangBtn');
+    if (old && old.tagName !== 'SELECT') {
+      const sel = document.createElement('select');
+      sel.id = 'hubLangBtn'; sel.className = old.className + ' lang-sel'; sel.setAttribute('aria-label', 'Language');
+      sel.innerHTML = '<option value="en">EN</option><option value="fr">FR</option><option value="ar">ع</option>';
+      old.replaceWith(sel);
+    }
     renderNav(getLang());
     const langBtn = document.getElementById('hubLangBtn');
-    if (langBtn) {
-      langBtn.addEventListener('click', () => setLang(getLang() === 'fr' ? 'en' : 'fr'));
-    }
+    if (langBtn) langBtn.addEventListener('change', e => setLang(e.target.value));
   }
 
   if (document.readyState === 'loading') {

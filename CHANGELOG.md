@@ -4,6 +4,7 @@
 - `captain.html` is the only login: "ID en jeu, ou e-mail staff". An e-mail signs in a staff account (checked with `staff_whoami`) and opens `staff.html`; an e-mail that is not staff is signed out with a message. An in-game ID signs in a player as before.
 - `staff.html` without a staff session (or with a non-staff one) goes to that login; its own form is gone; sign-out goes back to the login.
 - Captains are players: labels say "Espace joueur", "Joueur", "Créer un compte joueur". Team tools stay for the player who saves a team. No database change.
+- Languages: English is the default, with a EN / FR / AR switch in the header (home, rules, privacy, terms, contact, results, analysis, player space). Arabic is Modern Standard Arabic, right to left. Staff page and Studio stay in French. Old choice FR is kept for visitors who picked it.
 - Staff dashboard counts loaded once instead of twice after sign-in and after an event change.
 
 ## 2026-12-31: Home layout 3, results board first (branch design-zellige-results)

@@ -983,3 +983,16 @@ body { background: var(--bg); }
 .card.arch { border-radius: 16px; }
 .tabs button.on { box-shadow: inset 0 -3px 0 var(--acc); }
 .qg thead th, .qg-team { background: var(--bg); }
+
+/* ---------- languages: EN default, FR, AR (right to left on translated pages) ---------- */
+.hub-tools select.lang-sel { width: auto; min-width: 56px; min-height: 36px; padding: 5px 10px; font-size: 13px; font-weight: 700; background-image: none; text-align: center; text-align-last: center; cursor: pointer; }
+.hub-tools select.lang-sel option { background: #0d2219; color: #f5efe3; }
+[dir=rtl] body { font-family: Inter, 'Segoe UI', Tahoma, 'Noto Sans Arabic', 'Geeza Pro', system-ui, sans-serif; }
+[dir=rtl] h1, [dir=rtl] h2, [dir=rtl] h3, [dir=rtl] label, [dir=rtl] th { letter-spacing: 0; }
+[dir=rtl] select { padding-right: 12px; padding-left: 34px; background-position: left 10px center; }
+[dir=rtl] th, [dir=rtl] td { text-align: right; }
+[dir=rtl] .hub-nav { margin-left: 0; margin-right: 10px; }
+[dir=rtl] .hub-tools { margin-left: 0; margin-right: auto; }
+[dir=rtl] .card > h2:first-child { padding-right: 0; padding-left: 40px; }
+[dir=rtl] .card::after { right: auto; left: -20px; }
+[dir=rtl] .ana-issues { padding-left: 0; padding-right: 18px; }

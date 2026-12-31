@@ -496,3 +496,34 @@ table.lb td.tot i{position:absolute;right:0;bottom:3px;height:3px;width:var(--w)
 .empty.soon{display:grid;gap:6px;text-align:left;padding:22px;border:1px dashed rgba(227,178,60,.45);border-radius:14px;background:rgba(9,27,20,.6)}
 .empty.soon b{font-family:var(--disp);font-size:24px;color:var(--gold2)}
 .empty.soon span{color:var(--mut)}
+
+/* ---------- languages: EN default, FR, AR (right to left) ---------- */
+.lang-sel{appearance:none;-webkit-appearance:none;min-width:58px;padding:0 12px;text-align:center;text-align-last:center;cursor:pointer;font-weight:700}
+.lang-sel option{background:#0d2219;color:#f5efe3}
+[dir=rtl] body{font-family:Inter,'Segoe UI',Tahoma,'Noto Sans Arabic','Geeza Pro',system-ui,sans-serif}
+[dir=rtl] h1,[dir=rtl] h2,[dir=rtl] h3,[dir=rtl] .eyebrow,[dir=rtl] table.lb th{letter-spacing:0}
+[dir=rtl] .nav{margin-left:0;margin-right:12px}
+[dir=rtl] .tools{margin-left:0;margin-right:auto}
+[dir=rtl] .nav a::after{transform-origin:right}
+[dir=rtl] .logo b{margin-right:0;margin-left:4px}
+[dir=rtl] th,[dir=rtl] table.lb th{text-align:right}
+[dir=rtl] .num,[dir=rtl] .tot,[dir=rtl] table.lb .num,[dir=rtl] table.res-mini td.num,[dir=rtl] table.res-mini th.num{text-align:left}
+[dir=rtl] .tb{margin-right:0;margin-left:6px}
+[dir=rtl] .ev .ov{left:auto;right:12px}
+[dir=rtl] .safety ul,[dir=rtl] .sheet ul,[dir=rtl] .doc ul,[dir=rtl] .doc ol{padding-left:0;padding-right:20px}
+[dir=rtl] .note{border-left:0;border-right:3px solid var(--gold);border-radius:10px 0 0 10px}
+[dir=rtl] .mini li{padding-left:0;padding-right:20px}
+[dir=rtl] .mini li::before{left:auto;right:3px}
+[dir=rtl] .qk{padding:16px 62px 16px 18px}
+[dir=rtl] .qk::before{left:auto;right:16px}
+[dir=rtl] .qk.lg{padding:16px 70px 16px 18px}
+[dir=rtl] .qk.lg .bl{left:auto;right:16px}
+[dir=rtl] .empty.soon{text-align:right}
+[dir=rtl] table.lb td:first-child{border-radius:0 10px 10px 0;border-left:0;border-right:3px solid transparent}
+[dir=rtl] table.lb td:last-child{border-radius:10px 0 0 10px}
+[dir=rtl] table.lb tr.p1 td:first-child{border-right-color:var(--gold)}
+[dir=rtl] table.lb tr.p2 td:first-child{border-right-color:#c9d1cc}
+[dir=rtl] table.lb tr.p3 td:first-child{border-right-color:#c98b4e}
+[dir=rtl] table.lb td.tot i{right:auto;left:0;background:linear-gradient(270deg,transparent,var(--gold))}
+[dir=rtl] .panel::after{right:auto;left:-18px}
+[dir=rtl] .ticket .go{right:auto;left:14px}
