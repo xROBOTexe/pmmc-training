@@ -383,19 +383,20 @@ function viewHome(){
      ${dUrl ? `<a class="qk lg" href="${esc(dUrl)}" target="_blank" rel="noopener">${brandLogo('discord')}<b>Discord</b><span>${L ? 'Annonces, rooms et support' : 'News, rooms and support'}</span></a>` : ''}</div>`;
   const howHTML = `<section class="band"><div class="wrap"><div class="rowh"><h2>${esc(t('howTitle'))}</h2><a class="link" href="captain.html">${esc(t('captainPortal'))} →</a></div><div class="cols">${[['s1t','s1d'],['s2t','s2d'],['s3t','s3d'],['s4t','s4d']].map(([k1,k2]) => `<div class="panel"><h3>${esc(t(k1))}</h3><p class="mut" style="margin:0">${esc(t(k2))}</p></div>`).join('')}</div></div></section>`;
   return `<section class="scene board-scene"><div class="sky">${sceneSVG()}<div class="hero-img" aria-hidden="true"></div></div><div class="wrap board-grid">${boardHTML(boardData())}<aside class="board-side">${nextHTML(feat)}${quick}</aside></div><div class="zfloor" aria-hidden="true"></div></section>
-   <section class="band"><div class="wrap"><div class="rowh"><h2>${t('events')}</h2><a class="link" href="#events">${t('allEvents')} →</a></div><div class="rail">${list.map(evCard).join('')}</div></div></section>
+   <section class="band"><div class="wrap"><div class="rowh"><h2>${t('events')}</h2><a class="link" href="#events">${t('allEvents')} →</a></div>${list.length ? `<div class="rail">${list.map(evCard).join('')}</div>` : soonHTML()}</div></section>
    ${howHTML}
    <section class="band"><div class="wrap"><h2>${t('circuits')}</h2><div class="circ-list">${circuitsHTML()}</div></div></section>
    <section class="band"><div class="wrap two"><div><h2>${t('followUs')}</h2>${socialsHTML()}</div><div>${safetyHTML(true)}</div></div></section>`;
 }
 const circuitsHTML = () => (SITE.circuits || []).map(c => `<div class="circ-item"><div>${circ(c.id)}</div><div><h3>${esc(c.t)}</h3><p class="mut">${esc(tr(c.d))}</p></div></div>`).join('');
+const soonHTML = () => `<div class="empty soon"><b>${lang === 'fr' ? 'Nouvelle saison bientôt' : 'New season coming soon'}</b><span>${lang === 'fr' ? 'Les prochains événements PMMC s\'afficheront ici dès leur annonce. Suivez le Discord pour les dates.' : 'The next PMMC events show here as soon as they are announced. Follow the Discord for dates.'}</span></div>`;
 function viewEvents(){
   const circs = ['all', ...new Set(EVENTS.map(e => e.circuit))], sts = ['all', 'live', 'open', 'upcoming', 'ongoing', 'finished'].filter(s => s === 'all' || EVENTS.some(e => status(e) === s));
   const list = sorted(EVENTS).filter(e => (evFilter === 'all' || status(e) === evFilter) && (circFilter === 'all' || e.circuit === circFilter));
   return `<div class="phead"><div class="wrap"><div><h1 style="font-size:clamp(36px,5.4vw,58px)">${t('events')}</h1><p class="mut" style="margin-top:10px">${t('eventsLead')}</p></div></div></div><div class="wrap"><section class="band" style="padding-top:22px">
-   <div class="filters" role="group" aria-label="Status">${sts.map(s => `<button data-fs="${s}" class="${evFilter === s ? 'on' : ''}" aria-pressed="${evFilter === s}">${esc(t(s))}</button>`).join('')}</div>
-   <div class="filters" role="group" aria-label="Circuit">${circs.map(c => `<button data-fc="${esc(c)}" class="${circFilter === c ? 'on' : ''}" aria-pressed="${circFilter === c}">${esc(c === 'all' ? t('all') : c)}</button>`).join('')}</div>
-   ${list.length ? `<div class="grid">${list.map(evCard).join('')}</div>` : `<div class="empty">—</div>`}</section></div>`;
+   ${EVENTS.length ? `<div class="filters" role="group" aria-label="Status">${sts.map(s => `<button data-fs="${s}" class="${evFilter === s ? 'on' : ''}" aria-pressed="${evFilter === s}">${esc(t(s))}</button>`).join('')}</div>
+   <div class="filters" role="group" aria-label="Circuit">${circs.map(c => `<button data-fc="${esc(c)}" class="${circFilter === c ? 'on' : ''}" aria-pressed="${circFilter === c}">${esc(c === 'all' ? t('all') : c)}</button>`).join('')}</div>` : ''}
+   ${list.length ? `<div class="grid">${list.map(evCard).join('')}</div>` : EVENTS.length ? `<div class="empty">—</div>` : soonHTML()}</section></div>`;
 }
 function podiumHTML(e){
   const st = computeStandings(played(e.results)).filter(r => r.mp > 0).slice(0, 3); if (st.length < 3) return '';
@@ -547,7 +548,7 @@ async function load(){
   loadFailed = false; route();
   try {
     const [s, ev, live, lg] = await Promise.all([getJSON('data/site.json'), getJSON('data/events.json'), loadLiveLatest(), getJSON('assets/team-logos/index.json').catch(() => null)]);
-    setLogos(lg); SITE = s; EVENTS = (ev.events || []).filter(e => e && e.id && e.title); liveLatest = live;
+    setLogos(lg); SITE = s; const S0 = s.seasonStart || ''; EVENTS = (ev.events || []).filter(e => e && e.id && e.title && (!S0 || (e.start || '') >= S0)); liveLatest = live;
   }
   catch(err){ loadFailed = true; }
   route();

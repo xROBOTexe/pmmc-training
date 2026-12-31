@@ -491,3 +491,6 @@ table.lb td.tot i{position:absolute;right:0;bottom:3px;height:3px;width:var(--w)
 .qk.lg{padding-left:70px}
 .qk.lg::before{display:none}
 .qk.lg .bl{position:absolute;left:16px;top:50%;margin-top:-19px}
+.empty.soon{display:grid;gap:6px;text-align:left;padding:22px;border:1px dashed rgba(227,178,60,.45);border-radius:14px;background:rgba(9,27,20,.6)}
+.empty.soon b{font-family:var(--disp);font-size:24px;color:var(--gold2)}
+.empty.soon span{color:var(--mut)}

@@ -7,6 +7,7 @@
 - Under it: events posters rail, how to register, circuits, socials.
 - Optional photos: put `assets/img/home-hero.webp` (16:9) and `assets/img/home-hero-phone.webp` (9:16) and they show behind the board; until then the drawn night scene stays.
 - Real logos on links: Discord, TikTok, Instagram, YouTube, Linktree, Facebook, WhatsApp use their own marks (Simple Icons, CC0) on the brand colour, in the socials and the quick links; Espace capitaine uses the PMMC logo. The zellige star stays only on links with no logo.
+- Fresh season: `data/site.json` `seasonStart` (2027-01-01). The site only shows events from `data/events.json` whose `start` is on or after that date; undated and older events are hidden (nothing deleted; remove or change `seasonStart` to bring them back). Empty Événements tab and home rail show "Nouvelle saison bientôt". Supabase events (home board, Résultats) are hidden with Staff > Événements > "Passer privé".
 - Unused `miniStandings` / `miniLiveStandings` removed. `site.css?v=8`, `site.js?v=6`.
 
 ## 2026-12-24: Theme "Zellige Night" and new home layout
