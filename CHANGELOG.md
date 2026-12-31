@@ -12,7 +12,8 @@
 - Résultats par match: with no published match, the empty selector is hidden and "Aucune donnée publiée." shows.
 - Capitaine login: short note, "Mot de passe oublié ? Ouvrez un ticket" opens the Discord ticket invite (`TICKET_URL` in config.js overrides it).
 - Shorter texts: quick links, how-to steps, circuits, contact, report, empty states.
-- Unused `miniStandings` / `miniLiveStandings` removed. `site.css?v=8`, `site.js?v=6`.
+- Header menu compact between 900 and 1239 px (from main, 27 Dec).
+- Unused `miniStandings` / `miniLiveStandings` removed. `site.css?v=10`, `site.js?v=9`.
 
 ## 2026-12-24: Theme "Zellige Night" and new home layout
 - Home: full-width animated hero, Casablanca at night: Hassan II minaret with its green laser, lit lantern, stars, crescent, Atlantic waves and a zellige floor with a gold shine. The next event sits on the left (title, status, countdown, buttons).

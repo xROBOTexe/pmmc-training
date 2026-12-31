@@ -33,6 +33,8 @@ button,input,select{font:inherit;color:inherit}
 .nav a.on{color:var(--gold)}
 .nav a.on::after,.nav a:hover::after{transform:scaleX(1)}
 @media(min-width:900px){.nav{display:flex}}
+/* the full header needs 1114px in French, so it is compact until it fits */
+@media(min-width:900px) and (max-width:1239px){.logo span{display:none}.nav a{padding:8px 6px;font-size:15px}.nav a::after{left:6px;right:6px}}
 .tools{margin-left:auto;display:flex;gap:8px;align-items:center}
 .btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:rgba(26,32,40,.85);color:var(--ink);font-weight:700;font-size:15px;text-decoration:none;cursor:pointer;white-space:nowrap;transition:transform .15s,border-color .15s,background .15s,box-shadow .2s}
 .btn:hover{border-color:#4a5562;transform:translateY(-2px)}
