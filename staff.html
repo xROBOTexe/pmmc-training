@@ -28,7 +28,7 @@
 <div class="wrap wide">
   <div class="msg" id="msg"></div>
 
-  <div class="card arch" id="login">
+  <div class="card arch hide" id="login">
     <h2>Connexion staff</h2>
     <form id="lf">
       <label for="em">Email</label><input id="em" type="email" autocomplete="username" required>
@@ -384,7 +384,7 @@
 <nav class="hub-tabbar" id="hubTabbar" aria-label="Navigation"></nav>
 
 <script src="config.js"></script>
-<script src="nav.js?v=2"></script>
+<script src="nav.js?v=3"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="analysis.js?v=1"></script>
 <script src="xlsx-lite.js?v=1"></script>
@@ -467,19 +467,16 @@
 
   async function boot(){
     const { data: { session } } = await sb.auth.getSession();
-    if (!session){
-      $("login").classList.remove("hide"); $("app").classList.add("hide"); $("logout").classList.add("hide"); $("who").textContent = "";
-      return;
-    }
+    // one login page for everyone: without a staff session, go to the shared login (Capitaine page)
+    if (!session){ location.replace("captain.html"); return; }
     const { data: r, error } = await sb.rpc("staff_whoami");
-    if (error || !r){ show("err", ERR.NOT_STAFF); await sb.auth.signOut({ scope: "local" }); return boot(); }
+    if (error || !r){ await sb.auth.signOut({ scope: "local" }); location.replace("captain.html"); return; }
     role = r;
     $("who").textContent = `${session.user.email} (${role})`;
     $("tabOrgBtn").classList.toggle("hide", role !== "admin");
     $("tabAuditBtn").classList.toggle("hide", role !== "admin");
     $("login").classList.add("hide"); $("app").classList.remove("hide"); $("logout").classList.remove("hide");
-    await loadEvents();
-    loadDashboardCounts();
+    await loadEvents(); // also loads the dashboard counts
     loadPendingCaptains();
   }
 
@@ -489,7 +486,7 @@
     if (error) return show("err", "Email ou mot de passe incorrect.");
     $("pw").value = ""; boot();
   };
-  $("logout").onclick = async () => { await sb.auth.signOut({ scope: "local" }); boot(); };
+  $("logout").onclick = async () => { await sb.auth.signOut({ scope: "local" }); location.replace("captain.html"); };
 
   function activeEvents(){
     return $("hideClosed").checked ? eventsCache.filter(e => e.is_open) : eventsCache;
@@ -1439,7 +1436,7 @@
     show("ok", `Slot-list importée : ${data.imported} créée(s), ${data.matched} existante(s).`);
     $("impTxt").value = ""; $("impBody").innerHTML = ""; $("impWrap").classList.add("hide");
     $("impGoBtn").disabled = true; $("impMsg").textContent = ""; $("importSlotBox").open = false;
-    await loadEvents(); await loadDashboardCounts();
+    await loadEvents();
     $("resEv").value = data.event_id;
     renderLobby(data);
     await loadResStages();

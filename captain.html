@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PMMC Capitaine</title>
+<title>PMMC Espace joueur</title>
 <link rel="icon" href="favicon.ico?v=2" sizes="any">
 <link rel="icon" type="image/png" href="favicon.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
@@ -52,11 +52,11 @@
   <div class="card arch" id="auth">
     <nav class="tabs" id="authTabs">
       <button type="button" data-a="login" class="on">Connexion</button>
-      <button type="button" data-a="signup">Créer un compte capitaine</button>
+      <button type="button" data-a="signup">Créer un compte joueur</button>
     </nav>
     <form id="lf">
-      <label for="lUid">ID en jeu (PUBG Mobile)</label><input id="lUid" inputmode="numeric" pattern="[0-9]{5,12}" autocomplete="username" required>
-      <label for="lPw">Mot de passe PMMC</label><input id="lPw" type="password" autocomplete="current-password" required>
+      <label for="lUid">ID en jeu, ou e-mail staff</label><input id="lUid" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      <label for="lPw">Mot de passe</label><input id="lPw" type="password" autocomplete="current-password" required>
       <div style="margin-top:14px"><button class="pri" type="submit">Se connecter</button></div>
       <p class="notice">Nouveau compte : validé par le staff. 3 essais faux = blocage 15 min. Mot de passe oublié ? <a class="ticketLink" target="_blank" rel="noopener noreferrer">Ouvrez un ticket</a>.</p>
     </form>
@@ -129,7 +129,7 @@
 
 <nav class="hub-tabbar" id="hubTabbar" aria-label="Navigation"></nav>
 <script src="config.js"></script>
-<script src="nav.js?v=2"></script>
+<script src="nav.js?v=3"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 (function(){
@@ -150,7 +150,7 @@
     UID_TAKEN: "Un compte existe déjà pour cet ID en jeu. Si ce n'est pas vous, ouvrez un ticket sur le Discord PMMC.",
     BAD_LOGIN: "ID en jeu ou mot de passe incorrect.", LOCKED: "Compte bloqué 15 minutes après 3 essais.",
     PENDING: "Votre compte attend la validation du staff PMMC. Vous recevrez la confirmation sur le Discord PMMC, puis vous pourrez vous connecter.",
-    NOT_CAPTAIN: "Ce compte n'est pas un compte capitaine.", NO_TEAM: "Enregistrez d'abord votre équipe.",
+    NOT_CAPTAIN: "Ce compte n'est pas un compte joueur.", NO_TEAM: "Enregistrez d'abord votre équipe.",
     EVENT_CLOSED: "Les inscriptions sont fermées.", EVENT_FULL: "Événement complet.", ALREADY_REGISTERED: "Votre équipe est déjà inscrite.",
     TEAM_TAKEN: "Une autre équipe inscrite utilise déjà ce nom ou ce tag.", UID_TAKEN_EV: "Un joueur de votre roster est déjà inscrit dans une autre équipe pour cet événement",
     BAD_TEAM: "Nom (2 à 30) ou tag (2 à 6, sans espace) invalide.", BAD_PLAYERS: "4 à 6 joueurs requis.", BAD_PLAYER: "Joueur invalide (IGN 2 à 20 caractères, ID 5 à 12 chiffres) : ligne",
@@ -196,7 +196,20 @@
 
   $("lf").onsubmit = async e => {
     e.preventDefault();
-    const r = await fx({ action: "login", uid: $("lUid").value.trim(), password: $("lPw").value });
+    const who = $("lUid").value.trim();
+    // one login for everyone: an e-mail is a staff account (ADMIN / ORGANISER) and opens the staff page; an in-game ID is a captain
+    if (who.includes("@")){
+      const staffSb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_PUBLISHABLE_KEY, { auth: { storageKey: "pmmc-staff-auth" } });
+      const { error } = await staffSb.auth.signInWithPassword({ email: who, password: $("lPw").value });
+      $("lPw").value = "";
+      if (error) return show("err", "E-mail ou mot de passe incorrect.");
+      const w = await staffSb.rpc("staff_whoami");
+      if (w.error || !w.data){ await staffSb.auth.signOut({ scope: "local" }); return show("err", "Ce compte n'est pas un compte staff PMMC."); }
+      location.href = "staff.html";
+      return;
+    }
+    if (!/^[0-9]{5,12}$/.test(who)) return show("err", ERR.BAD_UID);
+    const r = await fx({ action: "login", uid: who, password: $("lPw").value });
     $("lPw").value = "";
     if (r.error === "PENDING") return showSticky(ERR.PENDING);
     if (r.error) return show("err", errText(r));

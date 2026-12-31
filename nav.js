@@ -13,8 +13,8 @@
       home: 'Accueil',
       events: 'Événements',
       results: 'Résultats',
-      captain: 'Espace capitaine',
-      captainTab: 'Capitaine',
+      captain: 'Espace joueur',
+      captainTab: 'Joueur',
       community: 'Communauté',
       rules: 'Règles',
       contact: 'Contact'
@@ -23,8 +23,8 @@
       home: 'Home',
       events: 'Events',
       results: 'Results',
-      captain: 'Captain portal',
-      captainTab: 'Captain',
+      captain: 'Player space',
+      captainTab: 'Player',
       community: 'Community',
       rules: 'Rules',
       contact: 'Contact'

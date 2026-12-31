@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-31: One login for everyone (branch one-login)
+- `captain.html` is the only login: "ID en jeu, ou e-mail staff". An e-mail signs in a staff account (checked with `staff_whoami`) and opens `staff.html`; an e-mail that is not staff is signed out with a message. An in-game ID signs in a player as before.
+- `staff.html` without a staff session (or with a non-staff one) goes to that login; its own form is gone; sign-out goes back to the login.
+- Captains are players: labels say "Espace joueur", "Joueur", "Créer un compte joueur". Team tools stay for the player who saves a team. No database change.
+- Staff dashboard counts loaded once instead of twice after sign-in and after an event change.
+
 ## 2026-12-31: Home layout 3, results board first (branch design-zellige-results)
 - Home opens on a full results board over the Zellige Night scene: top 10 of the latest published stage (first group) from Supabase, with team logos (saved logo first, then name/tag match from `assets/team-logos/index.json`), Maps, WWCD, Place, Kills, Total and a points bar; top 3 marked gold, silver, bronze. Phone hides Maps and Place.
 - No live standings: the last finished event in `data/events.json` shows with an Archive chip; no results at all: a clean "standings coming soon" card.

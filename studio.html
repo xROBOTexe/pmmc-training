@@ -141,7 +141,7 @@
 <nav class="hub-tabbar" id="hubTabbar" aria-label="Navigation"></nav>
 
 <script src="config.js"></script>
-<script src="nav.js?v=2"></script>
+<script src="nav.js?v=3"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 (function(){
@@ -689,7 +689,7 @@ alert("Enregistré dans :\\n" + folder.fsName + "\\n" + BASE + ".png\\n" + BASE 
       await initStaff();
       if (!isStaff){
         const w = document.querySelector(".wrap.wide");
-        w.innerHTML = '<div class="card gate"><h2>Réservé au staff PMMC</h2><p class="mut">Connectez-vous sur la page <a href="staff.html">Staff</a> avec un compte staff, puis revenez ici.</p><p><a class="btn" href="results.html">Voir les résultats</a></p></div>';
+        w.innerHTML = '<div class="card gate"><h2>Réservé au staff PMMC</h2><p class="mut"><a href="captain.html">Connectez-vous</a> avec votre compte staff, puis revenez ici.</p><p><a class="btn" href="results.html">Voir les résultats</a></p></div>';
         document.body.classList.remove("gating");
         return;
       }
