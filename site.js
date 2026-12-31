@@ -352,7 +352,7 @@ function boardData(){
 }
 function boardHTML(b){
   const L = lang === 'fr';
-  if (!b) return `<div class="board empty"><div class="board-h"><div><div class="eyebrow">${L ? 'Classement' : 'Standings'}</div><h1>${L ? 'Les classements arrivent' : 'Standings coming soon'}</h1></div></div>
+  if (!b) return `<div class="board blank"><div class="board-h"><div><div class="eyebrow">${L ? 'Classement' : 'Standings'}</div><h1>${L ? 'Les classements arrivent' : 'Standings coming soon'}</h1></div></div>
     <p class="mut" style="margin:0">${L ? 'Dès le premier match publié.' : 'From the first published match.'}</p>
     <div class="board-f"><a class="btn sm" href="results.html">${esc(t('liveResults'))} →</a></div></div>`;
   const head = `<tr><th class="rk">#</th><th>${t('team')}</th><th class="num hide-s">${L ? 'Maps' : 'Maps'}</th><th class="num">${t('wwcd')}</th><th class="num hide-s">${t('place')}</th><th class="num">${t('kills')}</th><th class="num">${t('total')}</th></tr>`;
